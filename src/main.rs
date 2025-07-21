@@ -3,6 +3,7 @@
 #![no_main]
 #![feature(likely_unlikely)]
 #![feature(abi_avr_interrupt)]
+#![feature(bigint_helper_methods)]
 
 mod buttons;
 mod debug;
@@ -10,7 +11,9 @@ mod screen;
 mod stepper;
 mod timer;
 
+use arduino_hal::Delay;
 use buttons::{ButtonEvent, Buttons};
+use embedded_hal::delay::DelayNs;
 use screen::Screen;
 use stepper::Stepper;
 
@@ -25,6 +28,8 @@ const STEP_PER_MM: i32 = 1024; // Key configuration, how many steps do we signal
 const LARGE_STEP: i32 = STEP_PER_MM; // How big a large step is, typically 1mm
 const SMALL_STEP: i32 = STEP_PER_MM / 10; // how many steps do a small click correspond to
 const MAX_SPEED: i32 = STEP_PER_MM * 4; // Max velocity of the spindle ever
+const MAX_ACCELERATION: i32 = MAX_SPEED; // Maximum acceleration in step/s^2 we will use
+const STEPPER_SIGNAL_DT: u32 = 6; // How long signals pulses we will send to the stepper
 const BASE_SPEED: i32 = STEP_PER_MM * 2; // Base oscilating speed
 const MIN_DIST: i32 = STEP_PER_MM * 5; // Minimum distance between lower and upper turning point
 const MAX_UPPER: i32 = i32::MAX; // MAximum vertical pos to ensure no overflow
@@ -55,7 +60,7 @@ fn main() -> ! {
     let mut last_was_lower = false; // I flast cycle was hitting the lower soft limit
 
     // Initiate the timer, including enabling interrupts
-    timer::init_millis(dp.TC0);
+    timer::init_timer(dp.TC0);
     unsafe { avr_device::interrupt::enable() };
 
     // Create the button structure that we will use for events
@@ -71,13 +76,17 @@ fn main() -> ! {
     const BTN_OPTION: u8 = 3;
 
     // Initiate the stepper engine such that we can move stuff as we want
-    let mut stepper = Stepper::new();
+    let en = pins.d6.into_output();
+    let dir = pins.d7.into_output();
+    let step = pins.d8.into_output();
+    let mut stepper: Stepper<_, _, _, MAX_SPEED, MAX_ACCELERATION, STEPPER_SIGNAL_DT> =
+        Stepper::new(en, dir, step);
 
     // Initiate the screen so we can display stuff to the user
     let mut screen = Screen::new(pins.a5.into_output(), pins.a4.into_output());
 
     // Prepare the input to read the extrem position sensors
-    let extreme = pins.d8.into_pull_up_input();
+    let extreme = pins.a2.into_pull_up_input();
 
     debug::debug("", "will start loop");
 
