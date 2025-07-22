@@ -4,8 +4,7 @@ use embedded_hal::{delay::DelayNs, digital::OutputPin};
 use crate::timer::{self, MicroSeconds};
 
 // Class to handle the interaction with the stepper engine and provide an easier interface for the code
-pub struct Stepper<E, D, S, const MAX_V: i32, const MAX_A: i32, const DELAY: u32, const TOL: i32> {
-    e: E,
+pub struct Stepper<D, S, const MAX_V: i32, const MAX_A: i32, const DELAY: u32, const TOL: i32> {
     d: D,
     s: S,
     w: Delay,
@@ -22,14 +21,13 @@ enum StepperTarget {
     Pos(i32),
 }
 
-impl<E, D, S, const MAX_V: i32, const MAX_A: i32, const DELAY: u32, const TOL: i32>
-    Stepper<E, D, S, MAX_V, MAX_A, DELAY, TOL>
+impl<D, S, const MAX_V: i32, const MAX_A: i32, const DELAY: u32, const TOL: i32>
+    Stepper<D, S, MAX_V, MAX_A, DELAY, TOL>
 where
-    E: OutputPin,
     D: OutputPin,
     S: OutputPin,
 {
-    pub fn new(mut e: E, mut d: D, mut s: S) -> Self {
+    pub fn new<E: OutputPin>(mut e: E, mut d: D, mut s: S) -> Self {
         let mut delay = Delay::new();
         let _ = s.set_high();
         let _ = d.set_high();
@@ -37,7 +35,6 @@ where
         let _ = e.set_low();
         delay.delay_us(20);
         Self {
-            e,
             d,
             s,
             w: delay,
@@ -64,10 +61,11 @@ where
     }
 
     // Intended to be called in the main application loop to generate
-    // a step if desired
-    pub fn run(&mut self) {
+    // a step if desired, return the current position of the stepper so
+    // it can bbe synced to other code
+    pub fn run(&mut self) -> i32 {
         match self.target {
-            StepperTarget::Stopped => return, // Nothing to do, we are in stopped mode
+            StepperTarget::Stopped => return self.pos, // Nothing to do, we are in stopped mode
             StepperTarget::Velocity(v) => {
                 // So to reach the desired velocity we need to first check the delta
                 // and make sure to account for if the direction is different
@@ -81,7 +79,7 @@ where
                     let tv = self.v + dt * MAX_A;
                     tv.max(-MAX_V).min(MAX_V)
                 };
-                self.vel_step(now, dt, current_target_v);
+                self.vel_step(now, dt, current_target_v)
             }
             StepperTarget::Pos(x) => {
                 let now = timer::micros();
@@ -97,7 +95,7 @@ where
                     self.last_t = now;
                     self.v = 0;
                     self.pos = self.pos;
-                    return;
+                    return self.pos;
                 }
 
                 // Else we need to check of we are to the right / left of the magic lines in the
@@ -125,12 +123,12 @@ where
                     let tv = self.v + dt * a;
                     tv.max(-MAX_V).min(MAX_V)
                 };
-                self.vel_step(now, dt, current_target_v);
+                self.vel_step(now, dt, current_target_v)
             }
         }
     }
 
-    fn vel_step(&mut self, now: MicroSeconds, dt: i32, current_target_v: i32) {
+    fn vel_step(&mut self, now: MicroSeconds, dt: i32, current_target_v: i32) -> i32 {
         // So target_v now contains the target velocity we desire here, check if the time
         // change is large enough for us to issue a step or not
         let desired_time_between = 1_000_000 / current_target_v;
@@ -140,16 +138,16 @@ where
             if self.v.signum() != current_target_v.signum() {
                 // So we need to signal a direction change
                 if current_target_v > 0 {
-                    self.d.set_high();
+                    let _ = self.d.set_high();
                 } else {
-                    self.d.set_low();
+                    let _ = self.d.set_low();
                 }
                 self.w.delay_us(DELAY);
             }
             // Do the actual step
-            self.s.set_high();
+            let _ = self.s.set_high();
             self.w.delay_us(DELAY);
-            self.s.set_low();
+            let _ = self.s.set_low();
             current_target_v.signum()
         } else {
             0
@@ -157,5 +155,6 @@ where
         self.last_t = now;
         self.v = current_target_v;
         self.pos += dx;
+        self.pos
     }
 }

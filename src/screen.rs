@@ -1,4 +1,4 @@
-use embedded_hal::digital::{InputPin, OutputPin};
+use embedded_hal::digital::OutputPin;
 // Simple wrapper module to controll our LED screen to display messages to the user
 use arduino_hal::Delay;
 use tm1637_embedded_hal::{tokens::Blocking, Brightness, TM1637Builder, TM1637};

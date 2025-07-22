@@ -11,9 +11,7 @@ mod screen;
 mod stepper;
 mod timer;
 
-use arduino_hal::Delay;
 use buttons::{ButtonEvent, Buttons};
-use embedded_hal::delay::DelayNs;
 use screen::Screen;
 use stepper::Stepper;
 
@@ -34,6 +32,7 @@ const BASE_SPEED: i32 = STEP_PER_MM * 2; // Base oscilating speed
 const MIN_DIST: i32 = STEP_PER_MM * 5; // Minimum distance between lower and upper turning point
 const MAX_UPPER: i32 = i32::MAX; // MAximum vertical pos to ensure no overflow
 const OSC_MOVE: i32 = 5 * STEP_PER_MM; // How much the oscillation endpoints should move on one click
+const TOL: i32 = STEP_PER_MM / 200; // Tolerance when a position is considered reached
 
 #[arduino_hal::entry]
 fn main() -> ! {
@@ -52,7 +51,6 @@ fn main() -> ! {
     let mut state = State::Manual;
     let mut current_pos = 0 as i32; // The current position represented in steps
     let mut target_pos = current_pos; // The target position represented in steps
-    let mut target_vel = Some(0 as i32); // If we instead are in target velocity mode
     let mut oscilating_vel = BASE_SPEED; // The velocity with which we move up and down
     let mut saved_pos = 0 as i32; // Where we have our saved position
     let mut end_points = (0 as i32, 25 * STEP_PER_MM); // (lower, upper) end-point for oscillaion in steps
@@ -79,7 +77,7 @@ fn main() -> ! {
     let en = pins.d6.into_output();
     let dir = pins.d7.into_output();
     let step = pins.d8.into_output();
-    let mut stepper: Stepper<_, _, _, MAX_SPEED, MAX_ACCELERATION, STEPPER_SIGNAL_DT> =
+    let mut stepper: Stepper<_, _, MAX_SPEED, MAX_ACCELERATION, STEPPER_SIGNAL_DT, TOL> =
         Stepper::new(en, dir, step);
 
     // Initiate the screen so we can display stuff to the user
@@ -112,7 +110,7 @@ fn main() -> ! {
         // figured out a good design for that yet
         let last_shift = last_event_shift;
         last_event_shift = false;
-        target_vel = None;
+        let mut target_vel = None; // If we instead are in target velocity mode
         for e in btns.run(now) {
             match e {
                 ButtonEvent::Click { btn, mods } => {
@@ -344,6 +342,13 @@ fn main() -> ! {
 
         // Now we are at the stage where we actually should interact with the
         // stepper enginge and see if we should send it any signals to move.
+        match target_vel {
+            Some(v) => stepper.set_target_vel(v),
+            None => {
+                stepper.set_target_pos(target_pos);
+            }
+        };
+        current_pos = stepper.run();
     }
 }
 

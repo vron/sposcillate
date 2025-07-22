@@ -2,10 +2,8 @@
 // one does not seem to exist in rust / avr-hal so we use what we found written
 // at: https://blog.rahix.de/005-avr-hal-millis/
 
-use arduino_hal::pac::tc0;
 use core::{
-    cell::{self, Cell, OnceCell},
-    fmt::Display,
+    cell::{Cell, OnceCell},
     ops::Sub,
 };
 use ufmt::{uDisplay, uwrite};
