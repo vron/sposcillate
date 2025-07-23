@@ -22,11 +22,11 @@ fn TIMER0_COMPA() {
 
 use panic_halt as _;
 
-const STEP_PER_MM: i32 = 1024; // Key configuration, how many steps do we signal for 1 millimeter motion of the spindle
+const STEP_PER_MM: i32 = 800; // Key configuration, how many steps do we signal for 1 millimeter motion of the spindle
 const LARGE_STEP: i32 = STEP_PER_MM; // How big a large step is, typically 1mm
 const SMALL_STEP: i32 = STEP_PER_MM / 10; // how many steps do a small click correspond to
-const MAX_SPEED: i32 = STEP_PER_MM * 4; // Max velocity of the spindle ever
-const MAX_ACCELERATION: i32 = MAX_SPEED; // Maximum acceleration in step/s^2 we will use
+const MAX_SPEED: i32 = STEP_PER_MM * 3; // Max velocity of the spindle ever
+const MAX_ACCELERATION: i32 = MAX_SPEED * 2; // Maximum acceleration in step/s^2 we will use
 const STEPPER_SIGNAL_DT: u32 = 6; // How long signals pulses we will send to the stepper
 const BASE_SPEED: i32 = STEP_PER_MM * 2; // Base oscilating speed
 const MIN_DIST: i32 = STEP_PER_MM * 5; // Minimum distance between lower and upper turning point
@@ -43,8 +43,8 @@ fn main() -> ! {
     debug::init(arduino_hal::default_serial!(dp, pins, 57600));
 
     // Get the ports we will be using for the soft limits
-    let soft_lower = pins.d4.into_floating_input();
-    let soft_upper = pins.d5.into_floating_input();
+    let soft_lower = pins.a3.into_floating_input();
+    let soft_upper = pins.a2.into_floating_input();
 
     // The state variables representing tagets etc. Much of this should be stored to and
     // reloaded from eeperom
@@ -84,14 +84,15 @@ fn main() -> ! {
     let mut screen = Screen::new(pins.a5.into_output(), pins.a4.into_output());
 
     // Prepare the input to read the extrem position sensors
-    let extreme = pins.a2.into_pull_up_input();
+    let extreme_high = pins.a0.into_pull_up_input();
+    let extreme_low = pins.a1.into_pull_up_input();
 
     debug::debug("", "will start loop");
 
     'outer: loop {
         // First check the extrem limits sensors and kick into locked state if so
         // TODO: Consider also introducing an interrupt to force the state as soon as the sensor triggers
-        if state == State::Locked || extreme.is_low() {
+        if state == State::Locked || extreme_low.is_low() || extreme_high.is_low() {
             // force everything into safe modes and then loop forever
             stepper.force_stop();
             screen.show("LOC ");
