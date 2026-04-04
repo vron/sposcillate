@@ -12,32 +12,30 @@ use arduino_hal::{
 use avr_device::interrupt;
 use ufmt::{uDisplay, uwriteln};
 
-/// Simple module to do write some debugging infomration over a serial
-/// interface when not compiled in release mode.
-
-// Global lock to do the debug writing from any module
 type Serial = Usart<USART0, Pin<Input, PD0>, Pin<Output, PD1>>;
 
 static SERIAL: interrupt::Mutex<RefCell<Option<Serial>>> =
     interrupt::Mutex::new(RefCell::new(None));
 
-pub fn init(s: Serial) {
+/// Store the serial port for debug output. Only active in debug builds.
+pub fn init(serial: Serial) {
     #[cfg(debug_assertions)]
-    interrupt::free(|cs| SERIAL.borrow(cs).replace(Some(s)));
+    interrupt::free(|cs| {
+        SERIAL.borrow(cs).replace(Some(serial));
+    });
 }
 
-pub fn debug<T: uDisplay>(ss: &str, s: T) {
+/// Write a debug message over serial. Only active in debug builds.
+///
+/// Accepts a static label and any `uDisplay` value, e.g.:
+///   `debug::debug("position", 42);`
+pub fn debug<T: uDisplay>(label: &str, value: T) {
     #[cfg(debug_assertions)]
-    {
-        // Does this really need to be interrupt free? Not sure - but for debugging only so who cares for now..
-        interrupt::free(|cs| {
-            let v = SERIAL.borrow(cs);
-            if let Ok(mut v) = v.try_borrow_mut() {
-                let v = v.as_mut();
-                if let Some(v) = v {
-                    let _ = uwriteln!(v, "{}{}", ss, s);
-                }
+    interrupt::free(|cs| {
+        if let Ok(mut slot) = SERIAL.borrow(cs).try_borrow_mut() {
+            if let Some(serial) = slot.as_mut() {
+                let _ = uwriteln!(serial, "{}{}", label, value);
             }
-        })
-    }
+        }
+    });
 }

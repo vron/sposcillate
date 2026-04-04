@@ -1,100 +1,123 @@
-// In normal arduino code there is a millis() function that is used to time and debounce etc., however, such a
-// one does not seem to exist in rust / avr-hal so we use what we found written
-// at: https://blog.rahix.de/005-avr-hal-millis/
+//! Millisecond and microsecond timing for AVR.
+//!
+//! Uses Timer0 in CTC mode with a prescaler of 64 and overflow at 250 counts,
+//! giving exactly 1ms per interrupt at 16MHz. Sub-millisecond resolution
+//! (4µs per TCNT0 tick) is available via `micros()`.
+//!
+//! Based on: https://blog.rahix.de/005-avr-hal-millis/
 
-use core::{
-    cell::{Cell, OnceCell},
-    ops::Sub,
-};
-use ufmt::{uDisplay, uwrite};
+use core::cell::{Cell, OnceCell};
 
 use crate::debug;
 
+// ---------------------------------------------------------------------------
+// Timestamp types
+// ---------------------------------------------------------------------------
+
+/// A millisecond timestamp. Wraps every ~49.7 days.
 #[repr(transparent)]
 #[derive(Clone, Copy, Default)]
-pub struct MilliSeconds(u32);
+pub struct Millis(u32);
 
-impl Sub<Self> for MilliSeconds {
-    type Output = u32;
-    fn sub(self, rhs: Self) -> Self::Output {
-        self.0 - rhs.0
+impl Millis {
+    /// Wrapping elapsed time in milliseconds since `earlier`.
+    ///
+    /// Correct even if the internal counter has wrapped once, as long as
+    /// the true elapsed time is less than ~49.7 days.
+    #[inline]
+    pub fn elapsed_since(self, earlier: Self) -> u32 {
+        self.0.wrapping_sub(earlier.0)
     }
 }
 
-impl uDisplay for MilliSeconds {
-    fn fmt<W>(&self, f: &mut ufmt::Formatter<'_, W>) -> Result<(), W::Error>
-    where
-        W: ufmt::uWrite + ?Sized,
-    {
-        uwrite!(f, "{}ms", self.0)
-    }
-}
-
+/// A microsecond timestamp. Wraps every ~71.6 minutes.
 #[repr(transparent)]
 #[derive(Clone, Copy, Default)]
-pub struct MicroSeconds(u32);
+pub struct Micros(u32);
 
-impl Sub<Self> for MicroSeconds {
-    type Output = u32;
-    fn sub(self, rhs: Self) -> Self::Output {
-        self.0 - rhs.0
+impl Micros {
+    /// Wrapping elapsed time in microseconds since `earlier`.
+    ///
+    /// Correct even if the internal counter has wrapped once, as long as
+    /// the true elapsed time is less than ~71.6 minutes.
+    #[inline]
+    pub fn elapsed_since(self, earlier: Self) -> u32 {
+        self.0.wrapping_sub(earlier.0)
     }
 }
 
-impl uDisplay for MicroSeconds {
-    fn fmt<W>(&self, f: &mut ufmt::Formatter<'_, W>) -> Result<(), W::Error>
-    where
-        W: ufmt::uWrite + ?Sized,
-    {
-        uwrite!(f, "{}us", self.0)
-    }
-}
+// ---------------------------------------------------------------------------
+// Global state (shared with the ISR)
+// ---------------------------------------------------------------------------
 
+/// Millisecond counter, incremented by the Timer0 compare-match ISR.
 static COUNTER: avr_device::interrupt::Mutex<Cell<u32>> =
     avr_device::interrupt::Mutex::new(Cell::new(0));
+
+/// Handle to the Timer0 peripheral so `micros()` can read TCNT0.
 static TIMER: avr_device::interrupt::Mutex<OnceCell<arduino_hal::pac::TC0>> =
     avr_device::interrupt::Mutex::new(OnceCell::new());
 
-pub fn init_timer(tc0: arduino_hal::pac::TC0) {
-    // Configure timere 0 to use a prescaler of 64 and to overflow
-    // every 250 counds, this gives us a "overflow count" of exact milliseconds
-    // and a possibility to measure down do 4us resolution by using the
-    // count register state. We could (at the cost of more cpu time spent
-    // in the interrup routiner) increase the resolution to 0.5us by using
-    // a prescaler of 8 instead.)
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+/// Configure Timer0 for 1ms CTC interrupts and store the peripheral handle.
+///
+/// Must be called before `millis()` / `micros()` and before global interrupts
+/// are enabled.
+pub fn init(tc0: arduino_hal::pac::TC0) {
+    // CTC mode: clear timer on compare match with OCR0A
     tc0.tccr0a.write(|w| w.wgm0().ctc());
+    // Compare value: 250 counts × 4µs/count = 1000µs = 1ms
     tc0.ocr0a.write(|w| w.bits(250));
+    // Prescaler /64  →  16 MHz / 64 = 250 kHz  →  4µs per tick
     tc0.tccr0b.write(|w| w.cs0().prescale_64());
+    // Enable the compare-match A interrupt
     tc0.timsk0.write(|w| w.ocie0a().set_bit());
+
     avr_device::interrupt::free(|cs| {
         COUNTER.borrow(cs).set(0);
         TIMER.borrow(cs).get_or_init(|| tc0);
     });
 }
 
-pub fn millis() -> MilliSeconds {
-    MilliSeconds(avr_device::interrupt::free(|cs| COUNTER.borrow(cs).get()))
+/// Current time in whole milliseconds since `init()`.
+#[inline]
+pub fn millis() -> Millis {
+    Millis(avr_device::interrupt::free(|cs| COUNTER.borrow(cs).get()))
 }
 
-pub fn micros() -> MicroSeconds {
-    MicroSeconds(avr_device::interrupt::free(|cs| {
-        let millis = COUNTER.borrow(cs).get();
-        let micros = match TIMER.borrow(cs).get() {
-            Some(p) => p.tcnt0.read().bits() as u8,
+/// Current time in microseconds since `init()` (4µs resolution).
+///
+/// Combines the millisecond counter with the current TCNT0 value to
+/// provide sub-millisecond precision.
+pub fn micros() -> Micros {
+    Micros(avr_device::interrupt::free(|cs| {
+        let ms = COUNTER.borrow(cs).get();
+        let sub_ms_ticks: u8 = match TIMER.borrow(cs).get() {
+            Some(tc) => tc.tcnt0.read().bits(),
             None => {
-                debug::debug("non initialized timing", "");
+                debug::debug("timer not initialized", "");
                 0
             }
         };
-        millis.widening_mul(10).0 + (micros as u32) * 4
+        // ms × 1000  →  microseconds from the whole-millisecond part
+        // ticks × 4  →  microseconds within the current millisecond
+        ms.wrapping_mul(1000).wrapping_add(sub_ms_ticks as u32 * 4)
     }))
 }
 
+// ---------------------------------------------------------------------------
+// ISR helper (called from the TIMER0_COMPA interrupt vector in main.rs)
+// ---------------------------------------------------------------------------
+
+/// Increment the millisecond counter. Must be called from the Timer0
+/// compare-match ISR and nowhere else.
 #[inline(always)]
 pub fn interrupt() {
     avr_device::interrupt::free(|cs| {
-        let counter_cell = COUNTER.borrow(cs);
-        let counter = counter_cell.get();
-        counter_cell.set(counter + 1);
-    })
+        let cell = COUNTER.borrow(cs);
+        cell.set(cell.get().wrapping_add(1));
+    });
 }
