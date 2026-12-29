@@ -68,7 +68,7 @@ def board():
     for x in (-6.4, 6.4):
         b -= Pos(kx + x, ky) * Box(1.4, 2.2, 10)
     for i in range(4):                                      # display pins
-        b -= Pos(d.CARD_W - 7.4, 70 - 3.81 + 2.54 * i) * Cylinder(0.5, 10)
+        b -= Pos(d.CARD_W - 7.4, d.DISPLAY_ON_CARD - 3.81 + 2.54 * i) * Cylinder(0.5, 10)
     return b
 
 
@@ -172,9 +172,13 @@ def knob():
     z0 = d.DISPLAY_FACE + 2                                 # 2 mm from the panel, so that it can be pushed
     r = d.KNOB_D / 2
     k = chamfer(extrude(Pos(0, 0, z0) * Circle(r), d.KNOB_H).edges().sort_by(Axis.Z)[-1], 1.5)
-    for i in range(24):
-        a = 2 * pi * i / 24
+    for i in range(40):
+        a = 2 * pi * i / 40
         k -= Pos((r + 1.2) * cos(a), (r + 1.2) * sin(a), z0 + d.KNOB_H / 2) * Cylinder(2, d.KNOB_H + 2)
+    hollow = Pos(0, 0, z0 - 1) * extrude(Circle(r - 4) - Circle(8), d.KNOB_H - 2)       # light: a 3 mm face, a rim, a hub, six ribs
+    for i in range(3):
+        hollow -= Pos(0, 0, z0 + d.KNOB_H / 2) * Rot(0, 0, 60 * i) * Box(2 * r, 2, 2 * d.KNOB_H)
+    k -= hollow
     k -= Pos(0, 0, 21) * (Cylinder(3.05, 13) & Pos(-1.45, 0, 0) * Box(6, 8, 13))      # flat 1.55 from the middle
     k -= Pos(0, 0, 15) * Cylinder(3.6, 3.0)
     return PLACE * Pos(*d.KNOB) * k

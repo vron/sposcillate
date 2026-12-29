@@ -46,7 +46,7 @@ def wires():
     # motor to the card, between the supply and the plugs
     side, low = d.GB_WORM_OFFSET - d.M_SQ / 2, -d.GB_AXIS_TO_MOTOR - d.M_LEN + 5
     for i, (col, (ex, ey, ez)) in enumerate(zip([BLACK, GREEN, RED, BLUE], card.plug_ends("Motor plug"))):
-        z, x, lane = low + 2.4 * i, -9.0 - 2.4 * i, -158.0 + 2.4 * i
+        z, x, lane = low + 2.4 * i, -9.0 - 2.4 * i, d.CARD_Z - 30.5 + 2.4 * i
         out.append(("Motor wires", f"Motor wire {i + 1}",
                     route([(side, -43, z), (x, -43, z), (x, -43, lane), (ex, -43, lane), (ex, ey, lane), (ex, ey, ez)], 1.9, 1.2), col))
     # the eight existing wires from the height switches, from inside the machine
@@ -55,7 +55,7 @@ def wires():
     colours = [BLACK, BROWN, RED, "#e08a2c", "#e2c931", GREEN, BLUE, "#8a52b5"]
     for i, (c, (ex, ey, ez)) in enumerate(zip(colours, card.plug_ends("Height switches plug"))):
         s = (hx - 1.95 + 1.3 * (i % 4), y0, hz + (-0.65 if i > 3 else 0.65))
-        lane = hz + 0.5 - 1.4 * i
+        lane = d.CARD_Z - 20.5 - 1.4 * i
         out.append(("Height switch wires", f"Switch wire {i + 1}",
                     route([s, (s[0], -63, lane), (ex, -63, lane), (ex, ey, lane), (ex, ey, ez)], 1.2, 3), c))
     return out

@@ -175,8 +175,12 @@ def plywood():
 
 
 # ---------------------------------------------------------------- printed parts
-def posts():
-    return [(x, z) for x, z, _ in d.POSTS]
+def lid_screws():
+    """For each lid screw: its place on the outside of the box, with local z out of the box, and its block's size."""
+    (x0, x1), (z0, z1), w, y = d.BOX_X, d.BOX_Z, d.WALL, d.LID_SCREW_Y
+    walls = {"left": lambda s: Pos(x0 - w, y, s) * Rot(0, -90, 0), "right": lambda s: Pos(x1 + w, y, s) * Rot(0, 90, 0),
+             "bottom": lambda s: Pos(s, y, z0 - w) * Rot(180, 0, 0)}
+    return [(walls[wall](s), size) for wall, s, size in d.LID_SCREWS]
 
 
 def _psu(x, z):
@@ -201,10 +205,8 @@ def _along_y(profile, y0, y1):
 def box_body():
     w, back, front = d.WALL, d.BOX_BACK_Y, d.PANEL_IN_Y
     b = Pos(0, back, 0) * extrude(_outline(w, 6), back - front) - Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0, 3), 200)
-    for x, z, size in d.POSTS:
-        h = size / 2
-        b += box(x - h, x + h, d.BOX_IN_Y, front, z - h, z + h) & Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0.5, 3), 200)
-        b -= cyl_y(d.M3_PRINT_D, front - 1, front + 12, x, z)
+    for at, _ in lid_screws():                             # countersunk, flush with the box
+        b -= at * (Cylinder(d.M3_CLEAR_D / 2, 9) + Pos(0, 0, -0.85) * Cone(1.6, 3.3, 1.72))
     b -= plate_holes(d.BOX_IN_Y - 1, back + 1)
     for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the wood
         b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
@@ -232,15 +234,22 @@ def front_panel():
 
     def at(x, y):
         return d.CARD_X + x, d.CARD_Z + y
-    # ribs: a frame just inside the box's walls, and a grid over the supply and around the card
-    rim, e, post, w = 0.4, y1 + d.RIB_H, 9.6, d.RIB_W
+    # a frame that goes inside the box's walls and takes the screws, and a grid over the supply and around the card
+    rim, e, w = d.LID_GAP, y1 + d.RIB_H, d.RIB_W
     low, mid = bz0 + 34.0, d.CARD_Z - 8.0                  # none in front of motor and gearbox, there is no room
-    ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + w), (bx1 - rim - w, bx1 - rim, bz0 + post, mid)]
-    ribs += [(bx0 + rim, bx0 + rim + w, a, b) for a, b in ((bz0 + post, bz1 - post),)]
+    ribs = [(bx0 + 2, bx1 - 2, bz0 + rim, bz0 + rim + w), (bx0 + 2, -44.0, bz1 - rim - w, bz1 - rim),
+            (bx0 + rim, bx0 + rim + w, bz0 + 2, bz1 - 2), (bx1 - rim - w, bx1 - rim, bz0 + 2, -64.0),
+            (bx1 - rim - w, bx1 - rim, -48.0, bz1 - 2)]
     ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, bx1 - 1, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
     ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-82.0, -46.0, -10.0, 26.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-98.0, -70.0)]
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
+    inside = Pos(0, y1 + 20, 0) * extrude(_outline(-rim, 3), 21)
+    for wall, s, size in d.LID_SCREWS:
+        h, a = size / 2, y1 - 0.5
+        c = d.LID_SCREW_Y + (4.0 if size > 8 else 3.0)
+        p += {"left": lambda: box(bx0, bx0 + size, a, c, s - h, s + h), "right": lambda: box(bx1 - size, bx1, a, c, s - h, s + h),
+              "bottom": lambda: box(s - h, s + h, a, c, bz0, bz0 + size)}[wall]() & inside
     bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
     for (x, z), end in bosses:
         p += cyl_y(7 if end == d.CARD_FRONT_Y else 6, y1, end, x, z)
@@ -250,8 +259,8 @@ def front_panel():
     p -= cyl_y(7.6, y0 - 1, y1 + 1, x, z)
     for (x, z), end in bosses:
         p -= cyl_y(d.M3_PRINT_D, y0 + 1, end + 1, x, z)
-    for x, z in posts():
-        p -= cyl_y(d.M3_CLEAR_D, y0 - 1, y1 + 1, x, z)
+    for at, _ in lid_screws():
+        p -= at * Pos(0, 0, -d.WALL - 5) * Cylinder(d.M3_PRINT_D / 2, 10)
     return p
 
 
@@ -328,8 +337,9 @@ def screws():
         out.append((f"M5 x 20 box screw {i + 1}", Pos(x, d.BOX_IN_Y, z) * FRONT * _socket_screw(5, 20, 8.5, 5, 4)))
         nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
         out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
-    for i, (x, z) in enumerate(posts()):
-        out.append((f"M3 x 10 panel screw {i + 1}", Pos(x, d.PANEL_OUT_Y, z) * FRONT * _socket_screw(3, 10, 5.5, 3, 2.5)))
+    for i, (at, _) in enumerate(lid_screws()):
+        s = Pos(0, 0, -1.7) * Cone(1.5, 3.0, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN)) + extrude(Circle(1.5), -8)
+        out.append((f"M3 x 8 countersunk lid screw {i + 1}", at * (s - extrude(RegularPolygon(1 / cos(radians(30)), 6), -1.2))))
     head = extrude(Circle(4.8), -0.2) + Pos(0, 0, -3) * Cone(2.5, 4.8, 2.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
     y = d.SHAFT_END_Y - 0.5
     out.append(("M5 x 70 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -70))))

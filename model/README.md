@@ -40,10 +40,11 @@ gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box'
 The 10 mm leave room for the shaft adapter's transition. The box has a hole in its back where the gearbox lies on the wood.
 
 The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
-owner's 250 mm printer. The card carries the display and, straight below it, the knob. It hangs on the front panel in front of
+owner's 250 mm printer. The card carries the display and, straight below it, the 80 mm knob. It hangs on the front panel in front of
 the supply, so parts on its back must stay under 22 mm.
 
-The **lid** comes off with five screws. No mains goes to it. Three cables do: 48 V, the motor and the height switches. Each ends in
+The **lid** has a frame that sits inside the box's walls. Seven countersunk M3 x 8 screws go into it from the sides
+and the bottom, so none is seen from the front. No mains goes to it. Three cables do: 48 V, the motor and the height switches. Each ends in
 a screw terminal block that pulls off the card's lower edge as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
 about 15 cm longer than drawn, so that the lid can be turned over before the blocks are pulled off. Always switch off first: a
 motor plug pulled under power can destroy the driver.

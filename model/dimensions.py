@@ -83,23 +83,26 @@ BOX_IN_Y = BOX_BACK_Y - WALL                        # what is screwed to its bac
 BACK_OPENING = ((-39.0, 39.0), (-39.0, 39.0))       # the gearbox lies on the wood through this hole
 PANEL_IN_Y = GB_FRONT_Y - 1.5                       # the gearbox decides the box's depth
 PANEL_OUT_Y = PANEL_IN_Y - WALL
-POSTS = [(-113.5, -196.7, 9.0), (-113.5, 36.1, 9.0), (57.5, -196.7, 9.0), (-47.0, 36.1, 9.0),
-         (58.4, -44.3, 7.0)]        # panel screws: x, z, size; the last fits between gearbox and motor flange
+LID_SCREWS = [("left", 35.5, 9.0), ("left", -80.0, 9.0), ("left", -188.0, 9.0), ("right", 8.0, 7.0), ("right", -44.3, 7.0),
+              ("right", -190.0, 9.0), ("bottom", -28.0, 9.0)]     # wall, x or z along it, size of the block in the lid
+LID_SCREW_Y = PANEL_IN_Y + 5.0      # the frame's screws go in from the sides, none is seen from the front
+LID_GAP = 0.3                       # between the lid's frame and the box's walls
 PSU_X, PSU_Z = -100.0, -200.7       # the supply's lower left corner; it stands with the terminals down
 
-# --- the card (draft 6 of 2026-12-29) ------------------------------------------------------------------
-CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
-CARD_X, CARD_Z = -102.0, -127.5      # lower left corner seen from the front
+# --- the card (draft 6 of 2026-12-29, 9 mm higher for the 80 mm knob) ------------------------------------------------------------------
+CARD_W, CARD_H, CARD_T = 100.0, 94.0, 1.6
+CARD_X, CARD_Z = -102.0, -136.5      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
-KNOB_D, KNOB_H = 50.0, 17.0
+KNOB_D, KNOB_H = 80.0, 17.0         # the diameter is the owner's wish
 CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
 PLUG_OUT = 15.0                     # estimate: a plug sticks out this far past the card's edge
 CAPACITOR_H = 16.5                  # the supply is right behind: nothing on the back may be higher than 22
 
 # --- the display, soldered to the card again ---------------------------------------------------------------
-DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + 70.0      # its middle, straight above the knob
+DISPLAY_ON_CARD = 79.0              # its middle, from the card's lower edge: 5 mm between the knob and the window
+DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + DISPLAY_ON_CARD      # its middle, straight above the knob
 DISPLAY_HOLES = [(DISPLAY_X + x, DISPLAY_Z + z) for x in (-42.0, 42.0) for z in (-10.0, 10.0)]
 
 # --- mains switch Marquardt 1935.3112, two-pole (maker's drawing; the tabs' places are estimates) ----------

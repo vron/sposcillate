@@ -50,7 +50,7 @@ def items(out: Path) -> list[Item]:
              "front-panel", (-90, 0, 0)),
         Item("Printed parts", "Shaft adapter", p.adapter(), "#e25fa8", DRAFT,
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
-        Item("Printed parts", "Knob, 50 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
+        Item("Printed parts", "Knob, 80 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
         Item("Printed parts", "Motor shaft sleeve", p.motor_sleeve(), "#c9a94e", DRAFT,
              "First version, 8 to 11 mm, glued on. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 0, 0)),
         Item("Mains", "Mains switch", sw, frame, DRAWING, "Marquardt 1935.3112, two-pole. Cuts both mains wires."),
