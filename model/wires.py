@@ -26,16 +26,15 @@ def wires():
     hx, hz, _ = parts.CABLE_HOLES["mains"]
     y0 = d.BOX_IN_Y - 3
     out.append(("Mains", "Mains cable 230 V", route([(hx, 40, hz), (hx, y0, hz)], 7.5, 5), GREY))
-    (ilx, iz), (inx, _), (olx, oz), (onx, _) = parts.switch_tabs()
-    end = d.PANEL_OUT_Y + d.SW_DEPTH + d.SW_TAB + 1
+    il, in_, ol, on = parts.switch_tabs()
     (xl, y, z), (xn, _, _), (xe, _, _) = (parts.psu_terminal(t) for t in ("L", "N", "earth"))
-    a, b, c = hz + 2.9, hz, hz - 2.9
+    a, b, c = hx + 2.9, hx, hx - 2.9
     for name, col, pts in [
-        ("L to the switch", BROWN, [(hx, y0, a), (hx, -36, a), (ilx, -36, a), (ilx, -36, iz), (ilx, end, iz)]),
-        ("N to the switch", BLUE, [(hx, y0, b), (hx, -32, b), (inx, -32, b), (inx, -32, iz), (inx, end, iz)]),
-        ("L to the supply", BROWN, [(olx, end, oz), (olx, -34, oz), (olx, -34, z), (4, -34, z), (4, -40, z), (xl, -40, z), (xl, y, z)]),
-        ("N to the supply", BLUE, [(onx, end, oz), (onx, -29, oz), (onx, -29, z + 4), (9, -29, z + 4), (9, -43, z + 4), (9, -43, z), (xn, -43, z), (xn, y, z)]),
-        ("earth", EARTH, [(hx, y0, c), (hx, -24, c), (14, -24, c), (14, -46, c), (14, -46, z), (xe, -46, z), (xe, y, z)]),
+        ("L to the switch", BROWN, [(a, y0, hz), (a, il[1], hz), il]),
+        ("N to the switch", BLUE, [(b, y0, hz), (b, in_[1], hz), in_]),
+        ("L to the supply", BROWN, [ol, (24, *ol[1:]), (24, ol[1], z), (xl, ol[1], z), (xl, y, z)]),
+        ("N to the supply", BLUE, [on, (20, *on[1:]), (20, on[1], z), (20, -45.2, z), (xn, -45.2, z), (xn, y, z)]),
+        ("earth", EARTH, [(c, y0, hz), (c, -20, hz), (c, -20, -180), (c, -48.4, -180), (c, -48.4, z), (xe, -48.4, z), (xe, y, z)]),
     ]:
         out.append(("Mains", f"Mains {name}", route(pts, 2.6, 1.6), col))
     # 48 V from the supply up along the box's left side to the card

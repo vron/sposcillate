@@ -102,14 +102,15 @@ DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + 70.0      # its middle, straig
 DISPLAY_HOLES = [(DISPLAY_X + x, DISPLAY_Z + z) for x in (-42.0, 42.0) for z in (-10.0, 10.0)]
 
 # --- mains switch Marquardt 1935.3112, two-pole (maker's drawing; the tabs' places are estimates) ----------
-SW_X, SW_Z = 42.0, -176.0           # below the motor, where the whole depth is free
+SW_Y, SW_Z = -47.0, -165.0          # in the box's right side, below the motor
 SW_CUT_W, SW_CUT_H = 22.1, 30.5     # for a 3 mm panel
 SW_BEZEL_W, SW_BEZEL_H = 27.6, 36.4
 SW_DEPTH, SW_TAB = 26.65, 8.64
-SW_TAB_X, SW_TAB_Z = 5.0, 7.0
+SW_TAB_Y, SW_TAB_Z = 5.0, 7.0
 
-# --- air by convection, no fan: in through the bottom, out high up on both sides (draft) --------------------
+# --- air by convection, no fan: in through the bottom, out through the sides (draft) --------------------
 SLOT_W, SLOT_PITCH = 4.0, 7.0
 SLOT_Y = (-66.0, -19.0)             # what the plywood leaves free
 SLOT_BOTTOM_X, SLOT_BOTTOM_SUPPLY_Y = (-101.0, 48.0), -40.0      # only in front of the supply where it stands above
-SLOT_SIDE_Z = (-34.0, 29.0)         # these slope down and outwards, so that dust doesn't fall in
+SLOT_LEFT_Z = (-34.0, 29.0)         # high up; all side slots slope down and outwards, so that dust doesn't fall in
+SLOT_RIGHT_Z = (-116.0, -60.0)      # beside the motor, up to the gearbox flange, which stops the air

@@ -152,7 +152,7 @@ def adapter():
 
 # ---------------------------------------------------------------- what goes through wood and plate
 PLATE_SCREWS = [(-95.0, 20.0), (-55.0, -27.0), (-109.0, -75.0), (-109.0, -178.0), (44.0, -148.0), (8.0, -186.0)]     # hold the box
-CABLE_HOLES = {"mains": (22.0, -158.0, 9.0), "switches": (-105.0, -150.0, 7.0)}      # x, z, diameter: into the machine
+CABLE_HOLES = {"mains": (14.0, -158.0, 9.0), "switches": (-105.0, -150.0, 7.0)}      # x, z, diameter: into the machine
 
 
 def plate_holes(y0, y1):
@@ -213,12 +213,14 @@ def box_body():
     for i in range(int((x1 - x0) / d.SLOT_PITCH) + 1):
         x = x1 - i * d.SLOT_PITCH
         b -= box(x - t, x + t, y0, y1 if x - t > d.PSU_X + d.PSU_W else d.SLOT_BOTTOM_SUPPLY_Y, d.BOX_Z[0] - w - 1, d.BOX_Z[0] + 1)
-    (z0, z1), o = d.SLOT_SIDE_Z, w + 1
-    for wall, out in ((d.BOX_X[0], -1), (d.BOX_X[1], 1)):
+    o = w + 1
+    for wall, out, (z0, z1) in ((d.BOX_X[0], -1, d.SLOT_LEFT_Z), (d.BOX_X[1], 1, d.SLOT_RIGHT_Z)):
         for i in range(int((z1 - z0) / d.SLOT_PITCH) + 1):
             z = z0 + i * d.SLOT_PITCH
             prof = Polygon((wall - out, z - t + 1), (wall - out, z + t + 1), (wall + out * o, z + t - o), (wall + out * o, z - t - o), align=None)
             b -= _along_y(prof, y0, y1)
+    b -= box(d.BOX_X[1] - 1, d.BOX_X[1] + w + 1, d.SW_Y - d.SW_CUT_W / 2, d.SW_Y + d.SW_CUT_W / 2,
+             d.SW_Z - d.SW_CUT_H / 2, d.SW_Z + d.SW_CUT_H / 2)
     (x0, x1), (z0, z1) = d.BACK_OPENING
     return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
 
@@ -235,15 +237,13 @@ def front_panel():
     low, mid = bz0 + 34.0, d.CARD_Z - 8.0                  # none in front of motor and gearbox, there is no room
     ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + w), (bx1 - rim - w, bx1 - rim, bz0 + post, mid)]
     ribs += [(bx0 + rim, bx0 + rim + w, a, b) for a, b in ((bz0 + post, bz1 - post),)]
-    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, 26.0, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
-    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-84.0, -46.0, -8.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-98.0, -70.0)]
+    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, bx1 - 1, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
+    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-82.0, -46.0, -10.0, 26.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-98.0, -70.0)]
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
     bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
     for (x, z), end in bosses:
         p += cyl_y(7 if end == d.CARD_FRONT_Y else 6, y1, end, x, z)
-    x, z = d.SW_X, d.SW_Z
-    p -= box(x - d.SW_CUT_W / 2, x + d.SW_CUT_W / 2, y0 - 1, y1 + 10, z - d.SW_CUT_H / 2, z + d.SW_CUT_H / 2)
     x, z = d.DISPLAY_X, d.DISPLAY_Z
     p -= box(x - 38.4, x + 38.4, y0 - 1, y1 + 10, z - 9.9, z + 9.9)
     x, z = at(*d.KNOB)
@@ -288,22 +288,25 @@ def supply():
 
 
 def mains_switch():
-    x, z, y = d.SW_X, d.SW_Z, d.PANEL_OUT_Y
+    """Drawn facing the viewer, then turned into the box's right side."""
+    x = y = z = 0.0
     w, h = d.SW_BEZEL_W / 2, d.SW_BEZEL_H / 2
     body = box(x - w, x + w, y - 3, y, z - h, z + h) - box(x - 8, x + 8, y - 4, y - 1, z - 13, z + 13)
     body += box(x - 10.9, x + 10.9, y - 0.5, y + d.SW_DEPTH, z - 15, z + 15)
     rocker = extrude(Plane((x, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Polygon(
         (y - 1, z - 12.8), (y - 3.5, z - 12.8), (y - 4, z), (y - 7, z + 12.8), (y - 1, z + 12.8), align=None), 7.8, both=True)
     tabs = None
-    for tx, tz in switch_tabs():
+    for tx, tz in [(sx * d.SW_TAB_Y, sz * d.SW_TAB_Z) for sx in (1, -1) for sz in (1, -1)]:
         t = box(tx - 3.15, tx + 3.15, y + d.SW_DEPTH, y + d.SW_DEPTH + d.SW_TAB, tz - 0.4, tz + 0.4)
         tabs = t if tabs is None else tabs + t
-    return body, rocker, tabs
+    side = Pos(d.BOX_X[1] + d.WALL, d.SW_Y, d.SW_Z) * Rot(0, 0, 90)
+    return side * body, side * rocker, side * tabs
 
 
 def switch_tabs():
-    """In L, in N, out L, out N."""
-    return [(d.SW_X + sx * d.SW_TAB_X, d.SW_Z + sz * d.SW_TAB_Z) for sz in (1, -1) for sx in (1, -1)]
+    """Where the wires end: in L, in N, out L, out N."""
+    x = d.BOX_X[1] + d.WALL - d.SW_DEPTH - d.SW_TAB - 1
+    return [(x, d.SW_Y + sy * d.SW_TAB_Y, d.SW_Z + sz * d.SW_TAB_Z) for sz in (1, -1) for sy in (1, -1)]
 
 
 # ---------------------------------------------------------------- screws (plain shanks, no thread)

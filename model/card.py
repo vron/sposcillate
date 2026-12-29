@@ -74,6 +74,12 @@ def mock_components():
             for i in range(n_w):
                 at = (d.CARD_W - x - w, y + step * (i + .5)) if left else (d.CARD_W - x - w + step * (i + .5), y)
                 s -= Pos(*at, -d.CARD_T - depth / 2) * (Box(14, 2.8, 4) if left else Box(2.8, 12, 4))
+            # the outer part pulls off with its wires, the rest stays on the card
+            x0, cut = d.CARD_W - x - w, 5.0
+            stays = Pos(x0 + w - cut, y - 1, -30) * Box(cut + 1, h + 2, 40, align=LOW) if left else \
+                Pos(x0 - 1, y + h - 4, -30) * Box(w + 2, 5, 40, align=LOW)
+            out.append((f"{n}, socket on the card", s & stays, "#1d5c33"))
+            n, s = f"{n}, pull-off part", s - stays
         out.append((n, s, colour))
     x, y, w, h, depth = TRANSISTORS
     for i in range(8):

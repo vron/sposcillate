@@ -43,11 +43,16 @@ The motor points down from the gearbox, with the supply standing beside it. The 
 owner's 250 mm printer. The card carries the display and, straight below it, the knob. It hangs on the front panel in front of
 the supply, so parts on its back must stay under 22 mm.
 
-The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits at the bottom right, below the motor. It needs
-about 35 mm behind the panel. Where its tabs sit is a guess.
+The **lid** comes off with five screws. No mains goes to it. Three cables do: 48 V, the motor and the height switches. Each ends in
+a screw terminal block that pulls off the card as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
+about 15 cm longer than drawn, so that the lid can be turned over before the blocks are pulled off. Always switch off first: a
+motor plug pulled under power can destroy the driver.
 
-**Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on both
-sides, which slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
+The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits in the box's right side, below the motor, and
+needs about 35 mm behind the wall. Where its tabs sit is a guess.
+
+**Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on the
+left side and beside the motor on the right. The gearbox blocks the air above the motor. The side slots slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
 and 45 °C at 77 W (6 Nm at 2 turns per second), so print in PETG or ASA, not PLA. There is no dust filter.
 
 The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
