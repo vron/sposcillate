@@ -2,6 +2,7 @@
 
 The components of the original machine, read from their labels on 2026-12-29, and what happens to them in the redesign.
 Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/references](../docs/references/README.md).
+The new circuit card is in [card](card/README.md).
 
 | Part | Exact model | In the redesign |
 |---|---|---|
