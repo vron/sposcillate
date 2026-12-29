@@ -1,0 +1,5 @@
+[toolchain]
+# A fixed day, so that every computer builds the same file.
+channel = "nightly-2026-12-28"
+components = ["rust-src", "rustfmt", "clippy", "llvm-tools"]
+targets = ["thumbv6m-none-eabi"]

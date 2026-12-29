@@ -1,2 +1,7 @@
 /target
+target/
 .DS_Store
+*-backups/
+*.kicad_prl
+fp-info-cache
+__pycache__/
