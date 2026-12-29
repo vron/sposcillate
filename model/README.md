@@ -1,0 +1,83 @@
+# 3D model
+
+The machine's front, the drive, the box, the card and the wires, built by script with
+[build123d](https://build123d.readthedocs.io).
+
+```sh
+./build           # everything, about ten seconds
+./build --quick   # only the viewer
+```
+
+It needs [uv](https://docs.astral.sh/uv/), which fetches Python and the packages by itself. The results land in `out/`,
+and what is printed and milled in [mechanical](../mechanical/README.md), which is in git:
+
+| File | Use |
+|---|---|
+| `viewer.html` | Open in a browser: turn, cut, measure, hide parts. One file, works without a network |
+| `sposcillate.step` | The whole model with names and colours, for Onshape, Fusion, FreeCAD and the like |
+| `../mechanical/stl/*.stl` | The printed parts, lying on the print bed |
+| `../mechanical/plywood.dxf` | The plywood in 2D, for the router |
+| `report.md` | Sizes of the printed parts, and parts that run into each other |
+
+The build fails if a shape is broken or if two parts collide.
+
+## Changing something
+
+| File | Holds |
+|---|---|
+| `dimensions.py` | Every size, and whether it is measured, from a drawing, estimated or our own draft. Start here |
+| `parts.py` | Machine, gearbox, motor, supply, printed parts, screws |
+| `card.py` | The card, the display and the knob |
+| `wires.py` | Cables and wires, as points along their route |
+| `assembly.py` | The list of parts: name, group, colour, source, and which ones are printed |
+| `viewer.py`, `viewer_template.html` | The viewer. The cut and the measuring follow the one in [trebodar](https://github.com/vron/trebodar) |
+
+Axes, seen from the front of the machine: x to the right, y into the machine, z up. The origin is on the lift shaft's
+axis, at the front face of the white plate.
+
+## The box and the drive
+
+Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it and to 10 mm under the gearbox. The
+gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box's front is 59.5 mm in front of the plywood.
+The 10 mm leave room for the shaft adapter's transition. The box has a hole in its back where the gearbox lies on the wood.
+
+The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
+owner's 250 mm printer. The card carries the display and, straight below it, the 80 mm knob, whose rim
+is 0.8 mm from the lid, so that a knock on it lands on the lid and not on the encoder's solder joints. It hangs on the front panel in front of
+the supply, so parts on its back must stay under 22 mm.
+
+The **lid** has a frame that sits inside the box's walls. Seven countersunk M3 x 8 screws go into it from the sides
+and the bottom, so none is seen from the front. No mains goes to it. Three cables do: 48 V, the motor and the height switches. Each ends in
+a screw terminal block that pulls off the card's lower edge as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
+about 15 cm longer than drawn, so that the lid can be turned over before the blocks are pulled off. Always switch off first: a
+motor plug pulled under power can destroy the driver.
+
+The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits in the box's right side, below the motor, and
+needs about 35 mm behind the wall. Where its tabs sit is a guess.
+
+**Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on the
+left side and beside the motor on the right. The gearbox blocks the air above the motor. The side slots slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
+and 45 °C at 77 W (6 Nm at 2 turns per second), so print in PETG or ASA, not PLA. There is no dust filter.
+
+The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
+12 MPa in shear at 6 Nm, the torque measured at the lift shaft, and about 30 MPa at 15 Nm, roughly what the motor can give at
+standstill. Bambu's carbon fibre nylon (PAHT-CF) takes 47 MPa in tension across the layers when dry, and less in shear, so limit
+the motor current. An M5 bolt through it squeezes the layers together. Print it standing on its wide end, without support.
+
+## The card
+
+There is no KiCad board for this card yet, so the card is a mock-up from the placement draft: true sizes, simple shapes.
+When there is a board, set `KICAD_PCB` in `card.py`. The build then has KiCad (`kicad-cli`) export it with its components,
+and the box, the wires, the display and the knob stay. The board's front in KiCad is the side with the display. The
+wires end where the mock-up has its plugs, so check those points in `wires.py`.
+
+## How far to trust it
+
+- The **shaft adapter** and the **motor sleeve** (8 to 11 mm, glued on) are first versions. Measure the gearbox's holes and key
+  slots, and print short test pieces, first.
+- The gearbox is from the shop's drawing. Its depth, 63 mm, is from another maker's NMRV030. Measure it when it arrives.
+- The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's
+  printer, 250 × 250 mm.
+- The **plywood** is 18 mm, milled down behind the box. Its outline is only a guess.
+- The machine around the lift shaft is partly read from photos. Click a part in the viewer to see its source.
+- Screws are drawn without thread.
