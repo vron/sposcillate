@@ -61,7 +61,7 @@ def items(out: Path) -> list[Item]:
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
     ]
     source = DRAWING if card.KICAD_PCB else DRAFT
-    note = "From KiCad." if card.KICAD_PCB else "Placement draft 3. Not a routed board yet."
+    note = "From KiCad." if card.KICAD_PCB else "Placement draft 4. Not a routed board yet."
     r += [Item("Card", n, s, c, source, note) for n, s, c in card.components(out)]
     r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) else DRAWING)
           for n, s, c in card.front_parts()]

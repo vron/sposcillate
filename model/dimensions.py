@@ -86,7 +86,7 @@ PANEL_OUT_Y = PANEL_IN_Y - WALL
 POST = 9.0
 PSU_X, PSU_Z = -108.0, -161.0       # the supply's lower left corner; it lies with the terminals to the right
 
-# --- the card (draft 3 of 2026-12-29) ------------------------------------------------------------------
+# --- the card (draft 4 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
 CARD_X, CARD_Z = -158.0, -146.0      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
