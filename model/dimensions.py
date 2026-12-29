@@ -36,6 +36,7 @@ GB_FLANGE_SQ, GB_FLANGE_T = 60.0, 6.5    # thickness scaled
 GB_BOLT_CIRCLE, GB_BOLT_D, GB_BOLT_DEEP = 65.0, 6.0, 11.0     # M6 threads in the round face
 GB_OUT_D, GB_KEY_W, GB_KEY_TOP = 14.0, 5.0, 9.3               # through hole with a key slot; the slot is standard size
 GB_IN_D = 11.0                           # NOT 8: the 8 mm motor shaft needs a sleeve
+GB_IN_KEY_W = 4.0                        # standard for 11 mm; not on the drawing
 GB_RECESS_D = 38.2
 
 # --- motor 57HS76-3004A08-A20-02 (drawing of a similar motor; the shaft is measured) --------------
@@ -57,7 +58,15 @@ WOOD_FRONT_Y = -WOOD_T
 GB_BACK_Y = -WOOD_POCKET_T               # the gearbox's round face lies on the milled wood
 GB_MID_Y = GB_BACK_Y - GB_FACE_D / 2     # the motor's axis
 GB_FRONT_Y = GB_BACK_Y - GB_FACE_D
-ADAPTER_D = 34.0         # PLACEHOLDER: metal piece from the 18 mm lift shaft to the gearbox's 14 mm hole; not designed
+
+# --- printed adapter, lift shaft to gearbox, and motor sleeve (draft) --------------------------------
+ADAPTER_D = 44.0         # passes the 48 hole
+ADAPTER_END_Y = 26.0     # the inner plate is at 30.5
+ADAPTER_BORE, ADAPTER_SLOT_W, ADAPTER_SLOT_R = 18.3, 5.4, 15.3     # slot on both sides, the pin may stick out of both
+STUB_D, STUB_KEY_W, STUB_KEY_TOP = 13.8, 4.8, 9.0
+STUB_END_Y = GB_FRONT_Y + 9.0            # room in the gearbox's hole for the nut
+STUB_BOLT_D = 5.5                        # an M5 bolt squeezes the layers together
+SLEEVE_L = 18.0
 
 # --- printed parts (draft) -------------------------------------------------------------------------
 PRINTER = 250.0          # the owner's printer: 250 x 250 on the bed
@@ -65,24 +74,20 @@ RIB_W, RIB_H = 2.4, 5.0  # stiffening ribs on the large sides
 M3_PRINT_D = 2.6         # the owner's baseline for M3 straight into the print, no inserts
 M3_CLEAR_D, M5_CLEAR_D = 3.4, 5.5
 
-HOOD_WALL = 3.0          # hood over motor and gearbox, open towards the plywood
-HOOD_X, HOOD_Z = (-149.0, 43.0), (-61.5, 41.0)      # inside
-HOOD_IN_Y = GB_FRONT_Y - 1.5                         # no ribs over the gearbox, they would cost depth
-
-WALL = 3.0               # electronics box, below the drive
-BOX_X, BOX_Z = (-193.0, 42.0), (-253.0, -68.5)      # inside
+WALL = 3.0               # one box for drive, supply and card
+BOX_X, BOX_Z = (-173.0, 62.0), (-166.0, 41.5)       # inside
 BOX_BACK_Y = -WOOD_POCKET_T                         # the box's back, on the milled wood
 BOX_IN_Y = BOX_BACK_Y - WALL                        # what is screwed to its back wall starts here
+BACK_OPENING = ((-135.0, 44.0), (-61.0, 41.5))      # no back wall behind motor and gearbox, it would cost 3 mm of depth
+PANEL_IN_Y = GB_FRONT_Y - 1.5                       # the gearbox decides the box's depth
+PANEL_OUT_Y = PANEL_IN_Y - WALL
 POST = 9.0
-PSU_X, PSU_Z = -183.0, -251.0       # the supply's lower left corner; it stands with the terminals up
+PSU_X, PSU_Z = -108.0, -161.0       # the supply's lower left corner; it lies with the terminals to the right
 
 # --- the card (draft 3 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
-CARD_X, CARD_Z = -62.0, -226.0      # lower left corner seen from the front
+CARD_X, CARD_Z = -158.0, -146.0      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # card front to the digits' face
-CARD_BACK_DEPTH = 27.0              # its tallest parts, the capacitors
-PANEL_OUT_Y = BOX_IN_Y - 1.4 - CARD_BACK_DEPTH - CARD_T - DISPLAY_FACE     # the card decides the box's depth
-PANEL_IN_Y = PANEL_OUT_Y + WALL
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 DISPLAY_Y = 70.0

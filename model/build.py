@@ -35,8 +35,7 @@ def threads(a, b):
     screw = a if a.group == "Screws" else b
     other = b if screw is a else a
     return "Screws" in pair and (other.stl is not None and screw.name.startswith("M3") or
-                                 other.name.startswith("Gearbox NMRV") and screw.name.startswith(("M4", "M6 x")) or
-                                 other.group == "Wood" and "wood screw" in screw.name)
+                                 other.name.startswith("Gearbox NMRV") and screw.name.startswith(("M4", "M6 x")))
 
 
 def check(items):

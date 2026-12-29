@@ -1,7 +1,7 @@
 """Shapes of everything but the card and the wires, already in the machine's axes."""
 from math import cos, radians, sin
 
-from build123d import (Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded,
+from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded,
                        RegularPolygon, Rot, chamfer, extrude, loft)
 
 import dimensions as d
@@ -89,6 +89,7 @@ def gearbox():
     body += M * extrude(RectangleRounded(d.GB_FLANGE_SQ, d.GB_FLANGE_SQ, 3), d.GB_FLANGE_T)
     body += M * Cylinder(24, 20, align=low)
     body -= M * Cylinder(d.GB_RECESS_D / 2, 4, align=low) + M * Cylinder(d.GB_IN_D / 2, 32, align=low)
+    body -= M * Pos(-3.7, 0, 0) * Box(7.4, d.GB_IN_KEY_W, 32, align=low)
     for sx in (-1, 1):
         for sy in (-1, 1):
             body -= M * Pos(sx * d.M_HOLES / 2, sy * d.M_HOLES / 2, 0) * Cylinder(1.65, 12, align=low)
@@ -106,8 +107,10 @@ def gearbox_hollow_shaft():
 
 
 def motor_sleeve():
+    """To be glued on the 8 mm motor shaft; the key is part of it. Local -x is up in the machine."""
     M, low = _motor_frame(), (Align.CENTER, Align.CENTER, Align.MIN)
-    return M * Pos(0, 0, 4) * (Cylinder(d.GB_IN_D / 2, 22, align=low) - Cylinder(d.M_SHAFT_D / 2, 30, align=low))
+    s = Cylinder(d.GB_IN_D / 2 - 0.05, d.SLEEVE_L, align=low) + Pos(-3.6, 0, 0) * Box(7, d.GB_IN_KEY_W - 0.1, d.SLEEVE_L, align=low)
+    return M * Pos(0, 0, 2) * (s - Cylinder(d.M_SHAFT_D / 2 + 0.05, 60))
 
 
 def _motor_frame():
@@ -132,19 +135,21 @@ def motor():
     return M * metal, M * stack, M * shaft
 
 
-def adapter_placeholder():
-    """NOT a design: a keyed 14 mm end for the gearbox and a sleeve over the lift shaft and its pin."""
-    y0, y1 = d.GB_BACK_Y + 0.5, 24.0
-    a = cyl_y(d.GB_OUT_D, d.GB_FRONT_Y + 1, y0) + _key_slot(d.GB_FRONT_Y + 10, d.GB_BACK_Y - 5)
-    a += cyl_y(d.ADAPTER_D, y0, y1) - cyl_y(d.SHAFT_D + 0.1, d.SHAFT_END_Y - 0.4, y1 + 1)
-    y = d.SHAFT_END_Y + d.PIN_FROM_END
-    return a - Rot(0, -d.PIN_ANGLE, 0) * box(-15.1, 15.1, y - 1, y1 + 1, -2.6, 2.6)
+def adapter():
+    """Keyed end in the gearbox, sleeve over the lift shaft and its pin. Printed standing on the sleeve."""
+    y0, web = d.GB_BACK_Y + 0.5, d.SHAFT_END_Y - 0.4
+    k = d.STUB_KEY_W / 2
+    a = cyl_y(d.STUB_D, d.STUB_END_Y, y0) + box(-k, k, d.STUB_END_Y, y0, 0, d.STUB_KEY_TOP)
+    a += cyl_y(d.ADAPTER_D, y0, d.ADAPTER_END_Y) - cyl_y(d.ADAPTER_BORE, web, d.ADAPTER_END_Y + 1)
+    a -= cyl_y(d.STUB_BOLT_D, d.STUB_END_Y - 1, web + 1)
+    a -= Pos(0, web - 3, 0) * IN * Cone(2.75, 5.75, 3.001, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    y, w, r = d.SHAFT_END_Y + d.PIN_FROM_END, d.ADAPTER_SLOT_W / 2, d.ADAPTER_SLOT_R
+    return a - Rot(0, -d.PIN_ANGLE, 0) * box(-r, r, y - 1, d.ADAPTER_END_Y + 1, -w, w)
 
 
 # ---------------------------------------------------------------- what goes through wood and plate
-PLATE_SCREWS = [(-175.0, -80.0), (-76.0, -86.0), (-76.0, -243.0), (30.0, -88.0), (25.0, -243.0)]    # hold the box
-CABLE_HOLES = {"mains": (-158.0, -79.0, 9.0), "switches": (6.0, -244.0, 7.0)}      # x, z, diameter: into the machine
-MOTOR_HOLE = (-140.0, -27.0, 11.0)                         # x, y, diameter: motor wires from the hood to the box
+PLATE_SCREWS = [(-155.0, 20.0), (53.0, 20.0), (53.0, -44.0), (-160.0, -72.0), (-118.0, -155.0)]     # hold the box
+CABLE_HOLES = {"mains": (56.5, -72.0, 9.0), "switches": (-140.0, -155.0, 7.0)}      # x, z, diameter: into the machine
 
 
 def plate_holes(y0, y1):
@@ -160,37 +165,12 @@ def plywood():
     w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
-    (x0, x1), (z0, z1) = d.HOOD_X, d.HOOD_Z
-    w -= box(x0, x1, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0, z1)     # motor and gearbox sink into the wood
     w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
     return w - plate_holes(-30, 5)
 
 
 # ---------------------------------------------------------------- printed parts
-def _tabs():
-    """Wood screws that hold the hood: (x, z, direction outwards)."""
-    (x0, x1), w = d.HOOD_X, d.HOOD_WALL
-    return [(x, z, s) for x, s in ((x0 - w, -1), (x1 + w, 1)) for z in (-24.0, 25.0)]
-
-
-def hood():
-    (x0, x1), (z0, z1), w = d.HOOD_X, d.HOOD_Z, d.HOOD_WALL
-    y0, y1 = d.HOOD_IN_Y, d.WOOD_FRONT_Y
-    cx, cz, lx, lz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
-    outer = extrude(Pos(cx, y1, cz) * Rot(90, 0, 0) * RectangleRounded(lx + 2 * w, lz + 2 * w, 5), y1 - y0 + w)
-    h = outer - extrude(Pos(cx, y1 + 1, cz) * Rot(90, 0, 0) * RectangleRounded(lx, lz, 2.6), y1 + 1 - y0)
-    r, t = d.RIB_H, d.RIB_W / 2
-    for x in (-122, -90, -58):                             # along the top, beside the gearbox
-        h += box(x - t, x + t, y0 - 0.5, y1, z1 - r, z1 + 0.5)
-    for x, z, s in _tabs():                                # each tab grows out at 45 degrees, so it prints without support
-        prof = Polygon((0, y1), (14 * s, y1), (14 * s, y1 - 4), (0, y1 - 18), align=None)
-        h += Pos(x - 0.5 * s, 0, z) * extrude(prof, 8, both=True)
-        h -= cyl_y(4.5, y1 - 30, y1 + 1, x + 7.5 * s, z) + cyl_y(9, y1 - 30, y1 - 4, x + 7.5 * s, z)
-    x, y, dia = MOTOR_HOLE
-    return h - Pos(x, y, z0) * Cylinder(dia / 2, 12)
-
-
 def posts():
     (x0, x1), (z0, z1), p = d.BOX_X, d.BOX_Z, d.POST
     return [(x, z) for x in (x0 + p / 2, x1 - p / 2) for z in (z0 + p / 2, z1 - p / 2)]
@@ -198,7 +178,7 @@ def posts():
 
 def _psu(x, z):
     """From along the supply (from the terminal end) and across it to the machine's x and z."""
-    return d.PSU_X + z, d.PSU_Z + d.PSU_L - x
+    return d.PSU_X + d.PSU_L - x, d.PSU_Z + d.PSU_W - z
 
 
 def _psu_holes():
@@ -221,8 +201,8 @@ def box_body():
     for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the wood
         b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
         b -= loft([Pos(x, back + .01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, back - 1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
-    x, y, dia = MOTOR_HOLE
-    return b - Pos(x, y, d.BOX_Z[1]) * Cylinder(dia / 2, 12)
+    (x0, x1), (z0, z1) = d.BACK_OPENING
+    return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
 
 
 def front_panel():
@@ -234,12 +214,13 @@ def front_panel():
         return d.CARD_X + x, d.CARD_Z + y
     # ribs: a frame just inside the box's walls, and a grid over the supply and around the card
     rim, e, post = 0.4, y1 + d.RIB_H, d.POST + 0.6
-    ribs = [(bx0 + post, bx1 - post, z, z + s * d.RIB_W) for z, s in ((bz0 + rim, 1), (bz1 - rim, -1))]
+    ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + d.RIB_W), (bx0 + post, -46.0, bz1 - rim - d.RIB_W, bz1 - rim)]
     ribs += [(x, x + s * d.RIB_W, bz0 + post, bz1 - post) for x, s in ((bx0 + rim, 1), (bx1 - rim, -1))]
-    ribs += [(x - t, x + t, bz0 + 1, bz1 - 1) for x in (-142.0, -92.0)]
-    mid, top = d.CARD_Z + 46.0, d.CARD_Z + 96.0
-    ribs += [(bx0 + 1, bx1 - 1, z - t, z + t) for z in (mid, top)]
-    ribs += [(x - t, x + t, a, b) for x in (-26.0, 18.0) for a, b in ((bz0 + 1, mid), (top, bz1 - 1))]
+    mid = d.CARD_Z + 46.0
+    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t)]
+    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (d.CARD_X + 36, d.CARD_X + 80, -20.0, 22.0)]
+    ribs += [(x - t, x + t, mid, -63.0) for x in (-20.0, 22.0)] + [(x - t, x + t, 4.0, bz1 - 1) for x in (-130.0, -90.0)]
+    ribs += [(bx0 + 1, -50.0, 19.0 - t, 19.0 + t)]         # none in front of motor and gearbox
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
     bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(at(*h), d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
@@ -257,7 +238,7 @@ def front_panel():
 
 
 # ---------------------------------------------------------------- bought parts
-PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # upwards in the box
+PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # downwards in the box
 
 
 def psu_terminal(name):
@@ -267,7 +248,7 @@ def psu_terminal(name):
 
 
 def supply():
-    """Drawn lying down with the terminals to the left, then stood up with the terminals at the top."""
+    """Drawn lying down with the terminals to the left, then turned so that they are to the right."""
     y1 = 0.0
     y0 = y1 - d.PSU_H
     case = box(0, d.PSU_L, y0, y1, 0, d.PSU_W)
@@ -284,7 +265,7 @@ def supply():
     for i in range(7):
         s = cyl_y(6, y1 - 13.2, y1 - 12, 7, 16 + 10 * i)
         screws = s if screws is None else screws + s
-    stand = Pos(d.PSU_X, d.BOX_IN_Y, d.PSU_Z + d.PSU_L) * Rot(0, 90, 0)
+    stand = Pos(d.PSU_X + d.PSU_L, d.BOX_IN_Y, d.PSU_Z + d.PSU_W) * Rot(0, 180, 0)
     return stand * case, stand * block, stand * screws
 
 
@@ -309,9 +290,12 @@ def screws():
         out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
     for i, (x, z) in enumerate(posts()):
         out.append((f"M3 x 10 panel screw {i + 1}", Pos(x, d.PANEL_OUT_Y, z) * FRONT * _socket_screw(3, 10, 5.5, 3, 2.5)))
-    for i, (x, z, s) in enumerate(_tabs()):
-        at = Pos(x + 7.5 * s, d.WOOD_FRONT_Y - 4, z) * FRONT
-        out.append((f"4 x 16 wood screw {i + 1}", at * _socket_screw(4, 16, 8, 2.5, 3)))
+    head = extrude(Circle(4.8), -0.2) + Pos(0, 0, -3) * Cone(2.5, 4.8, 2.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    y = d.SHAFT_END_Y - 0.5
+    out.append(("M5 x 60 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -60))))
+    out.append(("M5 washer in the gearbox", cyl_y(10, d.STUB_END_Y - 1, d.STUB_END_Y) - cyl_y(5, -90, 0)))
+    nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), -4.7)
+    out.append(("M5 nut in the gearbox", Pos(0, d.STUB_END_Y - 1, 0) * IN * nut))
     for i, (cx, cy) in enumerate(d.CARD_HOLES):
         y = d.CARD_FRONT_Y + d.CARD_T
         out.append((f"M3 x 6 card screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))

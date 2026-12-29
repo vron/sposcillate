@@ -33,11 +33,17 @@ The build fails if a shape is broken or if two parts collide.
 Axes, seen from the front of the machine: x to the right, y into the machine, z up. The origin is on the lift shaft's
 axis, at the front face of the white plate.
 
-## How far the drive sticks out
+## The box and the drive
 
-The NMRV030 has a hole through it instead of a shaft, so it can sit right in front of the lift shaft: its round face lies on
-the plywood, milled down to 5 mm. It is 63 mm deep, which puts the front of the hood 54.5 mm in front of the plywood. A metal
-adapter goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole.
+Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it. The gearbox decides the depth: it is
+63 mm deep and lies on the milled wood, so the box's front is 54.5 mm in front of the plywood. The box has no back wall behind
+the motor and the gearbox. The card hangs on the front panel, partly in front of the supply, so parts on the right half of its
+back must stay under about 15 mm.
+
+The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
+12 MPa in shear at 6 Nm, the torque measured at the lift shaft, and about 30 MPa at 15 Nm, roughly what the motor can give at
+standstill. Bambu's carbon fibre nylon (PAHT-CF) takes 47 MPa in tension across the layers when dry, and less in shear, so limit
+the motor current. An M5 bolt through it squeezes the layers together. Print it standing on its wide end, without support.
 
 ## The card
 
@@ -48,11 +54,11 @@ wires end where the mock-up has its plugs, so check those points in `wires.py`.
 
 ## How far to trust it
 
-- The **shaft adapter** between the lift shaft and the gearbox, and the **sleeve** from the 8 mm motor shaft to the gearbox's
-  11 mm hole, are placeholders, not designs.
+- The **shaft adapter** and the **motor sleeve** (8 to 11 mm, glued on) are first versions. Measure the gearbox's holes and key
+  slots, and print short test pieces, first.
 - The gearbox is from the shop's drawing. Its depth, 63 mm, is from another maker's NMRV030. Measure it when it arrives.
 - The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's
   printer, 250 × 250 mm.
-- The **plywood** is 18 mm, milled down to 5 mm behind the box and the drive. Its outline is only a guess.
+- The **plywood** is 18 mm, milled down to 5 mm behind the box. Its outline is only a guess.
 - The machine around the lift shaft is partly read from photos. Click a part in the viewer to see its source.
 - Screws are drawn without thread.
