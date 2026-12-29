@@ -62,6 +62,6 @@ Measured by the owner with a caliper on 2026-12-29, unless marked otherwise.
 
 - Diameter 18. One turn moves the spindle 2.
 - It comes through a Ø48 round hole in the white front plate, which is 3 thick. The shaft's end is 1 behind the plate's front face.
-- A pin through the shaft acts as the key. It is Ø5, and its near edge is 17.5 from the shaft end. How far it sticks out is not measured yet.
+- A pin through the shaft acts as the key. It is Ø5, and its near edge is 17.5 from the shaft end. It sticks out about 5, estimated by eye because a caliper doesn't reach. Make the coupling's slot at least 6 deep; deeper does no harm as long as the wall outside it stays thick enough. Whether it sticks out on one side or both is not known, so plan for a slot on both sides.
 - From the outer white plate to the inner white plate is 30.5. The inner plate has two screws whose heads stick out towards the front. They stay, so the coupling must clear them.
 - The planer has the same shaft. Its printed gear, which fits, has an 18.4 hole and one slot 5.0 wide and 5.9 deep ([planer drawings](https://github.com/vron/planify), private repository).
