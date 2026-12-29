@@ -1,0 +1,57 @@
+# Hardware
+
+The components of the original machine, read from their labels on 2026-12-29, and what happens to them in the redesign.
+Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/references](../docs/references/README.md).
+
+| Part | Exact model | In the redesign |
+|---|---|---|
+| 48 V supply | Mean Well LRS-150F-48 | Reused |
+| Stepper driver | Just Motion Control (JMC) 2DM542-06 | Open: on the new card, or reused, depending on cost |
+| 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
+| Motor | 57HS76-3004A08-A20-02 | Reused |
+| Angle gearbox, 10:1 | StepperOnline RYG23-G10-D8 | New; check the label when it arrives |
+
+## Dimensions for the box
+
+All in mm, from the makers' drawings. Nothing here has been checked with a caliper yet, except where it says so.
+Leave extra room for cables and for screwdriver access at the terminals.
+
+### Mean Well LRS-150F-48
+
+- Drawing: exact series, case 241A, tolerance ±1.
+- Case 159 × 97 × 30. The screw terminals are on a short side (97).
+- Bottom: two M3 threads, 78 apart along the length, 24 from the terminal end and 32 from the long side with the voltage screw. Screws may go in at most 3.
+- Side: three M3 threads (depth at most 5). One is 22 from the terminal end and 15 up; two are 139 from the terminal end, 6 and 24 up.
+- Terminals in order: L, N, earth, −V, −V, +V, +V.
+- 48 V, 3.3 A. Output adjustable from 43.2 to 52.8 V.
+- Open mesh case, so it must be kept away from sawdust and still get air. The earth terminal must be connected.
+
+### JMC 2DM542-06
+
+- **The drawing is for the 2DM542, not the -06.** That manual says 24–48 V and up to 4.2 A peak; the label on ours says 24–60 V and up to 5.6 A peak. Measure the case before relying on these numbers. For electrical limits, follow the label.
+- Case 118 × 75.5 × 34. The plugged-in green terminals stick out further; not in the drawing.
+- Flat mounting: four Ø3.5 holes, 112 apart along the length, 25.3 and 47.8 from the long side opposite the terminals.
+- Edge mounting: two 4.5 wide slots, 112 apart.
+
+### SL Power GB20S09K01
+
+- Drawing: exact series and "K" version.
+- Board 82 × 40; 20.5 above the board and at most 2.5 below it. The maker gives 86 × 41 × 25 overall.
+- Four Ø3.2 holes, 75 × 33 apart, 3.5 from the edges.
+- 9 V, 2.0 A.
+
+### Motor 57HS76-3004A08-A20-02
+
+- **The shop's drawing is for a similar motor, 57HS76-3004B08-A2323, which has a shaft at both ends.** Same frame, body length code, current and shaft diameter.
+- Body 57 × 57, at most 76 long. Four mounting holes 47.14 apart. Centring ring Ø38.1, 1.6 high.
+- Shaft Ø8, measured by the owner. **Shaft length not known:** 23 on the similar motor; "A20" in the name suggests 20 on ours. Measure it.
+
+### StepperOnline RYG23-G10-D8
+
+- Drawing: exact model.
+- Flange 60 × 60 with four Ø5.5 holes on a Ø70 circle. Centring ring Ø50, 2.5 high.
+- Body 99.5 long behind the flange, 97 from the top to the motor face.
+- Output shaft Ø14, 35 long, with a 5 wide key, 25 long, starting 3 from the shaft end. M4 thread, 12 deep, in the shaft end.
+- Motor side: Ø8 bore, 31 deep; four M4 threads, 47.14 apart; recess Ø38.06, 5 deep.
+- 10 Nm continuous, 20 Nm peak.
+- The drawing asks for a motor shaft of 30 ±0.5, while the shop page says 12 to 31. Our motor shaft is shorter than 30, so check that the clamp grips it.
