@@ -44,7 +44,7 @@ owner's 250 mm printer. The card carries the display and, straight below it, the
 the supply, so parts on its back must stay under 22 mm.
 
 The **lid** comes off with five screws. No mains goes to it. Three cables do: 48 V, the motor and the height switches. Each ends in
-a screw terminal block that pulls off the card as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
+a screw terminal block that pulls off the card's lower edge as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
 about 15 cm longer than drawn, so that the lid can be turned over before the blocks are pulled off. Always switch off first: a
 motor plug pulled under power can destroy the driver.
 

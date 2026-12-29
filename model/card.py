@@ -19,14 +19,14 @@ MAC_KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 GREEN, BLACK, CHIP, METAL, CAN = "#2f8f4e", "#26282b", "#33363b", "#b9bdc2", "#3b4a63"
 # name, x, y, width, height (seen from the BACK, as in the draft), depth, colour, shape (a number: a plug with that many wires)
 BACK = [
-    ("48 V in", 87, 64, 13, 12, 12, GREEN, 2), ("Fuse", 74, 12.5, 12, 11, 4, "#d9c9a3", "box"),
-    ("Motor plug", 87, 30, 13, 22, 12, GREEN, 4),
+    ("48 V in", 55, 0, 12.2, 13, 15, GREEN, 2), ("Fuse", 79, 14.5, 12, 11, 4, "#d9c9a3", "box"),
+    ("Motor plug", 69.5, 0, 22.4, 13, 15, GREEN, 4),
     ("Driver TMC5160A", 33, 48, 14, 12, 2, CHIP, "box"), ("Current sense resistors", 33, 61.5, 14, 7, 2, CHIP, "box"),
     ("Capacitor 1", 69, 65, 17, 19, d.CAPACITOR_H, CAN, "can"), ("Capacitor 2", 51, 65, 17, 19, d.CAPACITOR_H, CAN, "can"),
     ("Overvoltage guard", 29, 70, 20, 12, 3, CHIP, "box"), ("5 V and 3.3 V supply", 60, 25, 18, 16, 5, CHIP, "box"),
-    ("STM32", 18, 34, 12, 12, 2, CHIP, "box"), ("Height switches plug", 9, 0, 32, 11, 11, GREEN, 8),
-    ("Old driver plug (bypass)", 45, 0, 26, 11, 11, GREEN, 6),
-    ("Switch filters", 12, 14, 24, 6, 2, CHIP, "box"), ("Signal buffer", 59, 12.5, 14, 8, 2, CHIP, "box"),
+    ("STM32", 18, 34, 12, 12, 2, CHIP, "box"), ("Height switches plug", 9, 0, 29.4, 11, 11, GREEN, 8),
+    ("Old driver plug (bypass)", 89, 30, 11, 22.4, 11, GREEN, "box"),
+    ("Switch filters", 12, 14, 24, 6, 2, CHIP, "box"), ("Signal buffer", 62, 14.5, 14, 8, 2, CHIP, "box"),
     ("USB-C", 0, 36, 9, 10, 4, METAL, "box"), ("Boot and reset buttons", 1, 14, 8, 14, 3, METAL, "box"),
 ]
 TRANSISTORS = (50, 42, 34, 22, 2)
@@ -45,6 +45,17 @@ def world(x, y, z):
 def _behind(x, y, w, h, depth):
     """A block on the back of the card; x as seen from the back, as in the draft."""
     return Pos(d.CARD_W - x - w, y, -d.CARD_T - depth) * Box(w, h, depth, align=LOW)
+
+
+def plug_wires(x, w, n):
+    """Where a plug's wires go in, along the card's lower edge, seen from the front."""
+    return [d.CARD_W - x - w + w / n * (i + .5) for i in range(n)]
+
+
+def plug_ends(name):
+    """The same as points in the machine's axes, 5 mm inside the plug."""
+    x, _, w, _, depth, _, n = next(b[1:] for b in BACK if b[0] == name)
+    return [world(px, 5 - d.PLUG_OUT, -d.CARD_T - depth / 2) for px in plug_wires(x, w, n)]
 
 
 def board():
@@ -68,18 +79,11 @@ def mock_components():
         if shape == "can":
             s = Pos(d.CARD_W - x - w / 2, y + h / 2, -d.CARD_T) * (
                 Pos(0, 0, -1) * Box(w, h, 2) + Pos(0, 0, -depth / 2) * Cylinder(w / 2 - 0.5, depth))
-        elif isinstance(shape, int):                      # screw openings on the side the wires come from
-            left, n_w = x > 80, shape
-            step = (h if left else w) / n_w
-            for i in range(n_w):
-                at = (d.CARD_W - x - w, y + step * (i + .5)) if left else (d.CARD_W - x - w + step * (i + .5), y)
-                s -= Pos(*at, -d.CARD_T - depth / 2) * (Box(14, 2.8, 4) if left else Box(2.8, 12, 4))
-            # the outer part pulls off with its wires, the rest stays on the card
-            x0, cut = d.CARD_W - x - w, 5.0
-            stays = Pos(x0 + w - cut, y - 1, -30) * Box(cut + 1, h + 2, 40, align=LOW) if left else \
-                Pos(x0 - 1, y + h - 4, -30) * Box(w + 2, 5, 40, align=LOW)
-            out.append((f"{n}, socket on the card", s & stays, "#1d5c33"))
-            n, s = f"{n}, pull-off part", s - stays
+        elif isinstance(shape, int):                      # the screw part pulls off downwards with its wires
+            out.append((f"{n}, socket on the card", s, "#1d5c33"))
+            n, s = f"{n}, pull-off part", _behind(x, y - d.PLUG_OUT, w, d.PLUG_OUT, depth)
+            for px in plug_wires(x, w, shape):
+                s -= Pos(px, y - d.PLUG_OUT, -d.CARD_T - depth / 2) * Box(2.8, 12, 4)
         out.append((n, s, colour))
     x, y, w, h, depth = TRANSISTORS
     for i in range(8):
