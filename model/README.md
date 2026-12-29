@@ -40,7 +40,8 @@ gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box'
 The 10 mm leave room for the shaft adapter's transition. The box has a hole in its back where the gearbox lies on the wood.
 
 The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
-owner's 250 mm printer. The card carries the display and, straight below it, the 80 mm knob. It hangs on the front panel in front of
+owner's 250 mm printer. The card carries the display and, straight below it, the 80 mm knob, whose rim
+is 0.8 mm from the lid, so that a knock on it lands on the lid and not on the encoder's solder joints. It hangs on the front panel in front of
 the supply, so parts on its back must stay under 22 mm.
 
 The **lid** has a frame that sits inside the box's walls. Seven countersunk M3 x 8 screws go into it from the sides

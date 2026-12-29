@@ -172,9 +172,10 @@ def knob():
     z0 = d.DISPLAY_FACE + 2                                 # 2 mm from the panel, so that it can be pushed
     r = d.KNOB_D / 2
     k = chamfer(extrude(Pos(0, 0, z0) * Circle(r), d.KNOB_H).edges().sort_by(Axis.Z)[-1], 1.5)
+    k += Pos(0, 0, z0 - 2 + d.KNOB_RIM_GAP) * extrude(Circle(r) - Circle(r - 4), 2 - d.KNOB_RIM_GAP)      # the rim rests on the lid before the shaft tips
     for i in range(40):
         a = 2 * pi * i / 40
-        k -= Pos((r + 1.2) * cos(a), (r + 1.2) * sin(a), z0 + d.KNOB_H / 2) * Cylinder(2, d.KNOB_H + 2)
+        k -= Pos((r + 1.2) * cos(a), (r + 1.2) * sin(a), z0 + d.KNOB_H / 2) * Cylinder(2, d.KNOB_H + 5)
     hollow = Pos(0, 0, z0 - 1) * extrude(Circle(r - 4) - Circle(8), d.KNOB_H - 2)       # light: a 3 mm face, a rim, a hub, six ribs
     for i in range(3):
         hollow -= Pos(0, 0, z0 + d.KNOB_H / 2) * Rot(0, 0, 60 * i) * Box(2 * r, 2, 2 * d.KNOB_H)
