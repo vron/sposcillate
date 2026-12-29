@@ -22,7 +22,7 @@ BACK = [
     ("48 V in", 87, 64, 13, 12, 12, GREEN, 2), ("Fuse", 74, 12.5, 12, 11, 4, "#d9c9a3", "box"),
     ("Motor plug", 87, 30, 13, 22, 12, GREEN, 4),
     ("Driver TMC5160A", 33, 48, 14, 12, 2, CHIP, "box"), ("Current sense resistors", 33, 61.5, 14, 7, 2, CHIP, "box"),
-    ("Capacitor 1", 69, 66, 17, 17, d.CAPACITOR_H, CAN, "can"), ("Capacitor 2", 51, 66, 17, 17, d.CAPACITOR_H, CAN, "can"),
+    ("Capacitor 1", 69, 65, 17, 19, d.CAPACITOR_H, CAN, "can"), ("Capacitor 2", 51, 65, 17, 19, d.CAPACITOR_H, CAN, "can"),
     ("Overvoltage guard", 29, 70, 20, 12, 3, CHIP, "box"), ("5 V and 3.3 V supply", 60, 25, 18, 16, 5, CHIP, "box"),
     ("STM32", 18, 34, 12, 12, 2, CHIP, "box"), ("Height switches plug", 9, 0, 32, 11, 11, GREEN, 8),
     ("Old driver plug (bypass)", 45, 0, 26, 11, 11, GREEN, 6),

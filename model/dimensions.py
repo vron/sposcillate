@@ -87,7 +87,7 @@ POSTS = [(-113.5, -196.7, 9.0), (-113.5, 36.1, 9.0), (57.5, -196.7, 9.0), (-47.0
          (58.4, -44.3, 7.0)]        # panel screws: x, z, size; the last fits between gearbox and motor flange
 PSU_X, PSU_Z = -100.0, -200.7       # the supply's lower left corner; it stands with the terminals down
 
-# --- the card (draft 4 of 2026-12-29) ------------------------------------------------------------------
+# --- the card (draft 5 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
 CARD_X, CARD_Z = -102.0, -127.5      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
@@ -95,7 +95,7 @@ CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 KNOB_D, KNOB_H = 50.0, 17.0
 CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
-CAPACITOR_H = 22.0                  # at most; the supply is right behind (draft 4 has 27)
+CAPACITOR_H = 16.5                  # the supply is right behind: nothing on the back may be higher than 22
 
 # --- the display, soldered to the card again ---------------------------------------------------------------
 DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + 70.0      # its middle, straight above the knob

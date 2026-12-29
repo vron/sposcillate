@@ -41,7 +41,7 @@ The 10 mm leave room for the shaft adapter's transition. The box has a hole in i
 
 The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
 owner's 250 mm printer. The card carries the display and, straight below it, the knob. It hangs on the front panel in front of
-the supply, so parts on its back must stay under 22 mm. Draft 4 of the card has 27 mm capacitors, so those must change.
+the supply, so parts on its back must stay under 22 mm.
 
 The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits at the bottom right, below the motor. It needs
 about 35 mm behind the panel. Where its tabs sit is a guess.
