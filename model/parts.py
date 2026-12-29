@@ -155,9 +155,18 @@ PLATE_SCREWS = [(-95.0, 20.0), (-55.0, -27.0), (-109.0, -75.0), (-109.0, -178.0)
 CABLE_HOLES = {"mains": (14.0, -158.0, 9.0), "switches": (-105.0, -150.0, 7.0)}      # x, z, diameter: into the machine
 
 
+def plate_hole_list():
+    """x, z, diameter of every hole through box, wood and white plate."""
+    return [(*b, 6.6) for b in BOLTS] + [(*b, d.M5_CLEAR_D) for b in PLATE_SCREWS] + list(CABLE_HOLES.values())
+
+
+def rect(x0, x1, y0, y1):
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
+
+
 def plate_holes(y0, y1):
     s = None
-    for x, z, dia in [(*b, 6.6) for b in BOLTS] + [(*b, d.M5_CLEAR_D) for b in PLATE_SCREWS] + list(CABLE_HOLES.values()):
+    for x, z, dia in plate_hole_list():
         c = cyl_y(dia, y0, y1, x, z)
         s = c if s is None else s + c
     return s

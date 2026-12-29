@@ -2,6 +2,7 @@
 
 viewer.html        the model in a browser: turn, cut, measure. One file, works without a network
 sposcillate.step   the whole model with names and colours, for Onshape, Fusion, FreeCAD ...
+plywood.dxf        the plywood in 2D for the router, in ../mechanical/
 *.stl              the printed parts, lying on the print bed. They are in git: commit them with the change
 report.md          sizes of the printed parts, and parts that run into each other
 
@@ -13,10 +14,11 @@ import time
 from itertools import combinations
 from pathlib import Path
 
-from build123d import Color, Compound, Rot, Pos, export_step, export_stl
+from build123d import Circle, Color, Compound, ExportDXF, Unit, Rot, Pos, export_step, export_stl
 
 import assembly
 import dimensions as d
+import parts
 import viewer
 
 HERE = Path(__file__).parent
@@ -67,6 +69,23 @@ def step(items, path):
     export_step(Compound(label="Sposcillate", children=[Compound(label=g, children=c) for g, c in groups.items()]), path)
 
 
+def plywood(path):
+    """Outline, pockets and holes, seen from the front, in mm from the lift shaft. One layer per depth."""
+    x = ExportDXF(unit=Unit.MM)
+    cut, (x0, x1), (z0, z1), g = d.WOOD_T - d.WOOD_POCKET_T, d.BOX_X, d.BOX_Z, d.WALL + 0.5
+    for layer, shapes in {
+        "OUTLINE_GUESS": [parts.rect(-210, 200, -260, 45)],
+        "OPENING_THROUGH": [parts.rect(74, 146, -38, 34)],
+        f"POCKET_{cut:.0f}_DEEP": [parts.rect(x0 - g, x1 + g, z0 - g, min(z1 + g, 45))],
+        f"ISLAND_{d.WOOD_T - d.GB_PAD_T:.0f}_DEEP": [parts.rect(-38.5, 38.5, -38.5, 38.5)],
+        "HOLES_THROUGH": [Pos(a, b) * Circle(dia / 2) for a, b, dia in [(0, 0, d.PLATE_HOLE_D), *parts.plate_hole_list()]],
+    }.items():
+        x.add_layer(layer)
+        for s in shapes:
+            x.add_shape(s, layer=layer)
+    x.write(str(path))
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--out", type=Path, default=HERE / "out")
@@ -91,6 +110,7 @@ def main():
             if max(b.X, b.Y, b.Z) > d.PRINTER:
                 too_big.append(i.name)
             lines.append(f"| {i.name} | {b.X:.1f} × {b.Y:.1f} × {b.Z:.1f} | {s.volume / 1000:.0f} |")
+    plywood(STL.parent / "plywood.dxf")
     broken, hits = check(items)
     lines += [""] + [f"{n} does not fit the printer ({d.PRINTER:.0f} mm)." for n in too_big]
     lines += [f"{len(items)} parts. Broken shapes: {', '.join(broken) or 'none'}.", ""]

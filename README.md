@@ -1,6 +1,60 @@
-sposcillate
-===========
+# Sposcillate
 
-Project to power our automatic spindle oscillation hardware on an arduino nano.
+Raises and lowers the spindle of an SCM woodworking machine with a motor. It moves the spindle to a set height, or steadily
+up and down (oscillation). One knob and one display on the front of the machine control it.
 
-The machine's components, with measurements for the boxes, are in [hardware](hardware/README.md). Their manuals are in [docs/references](docs/references/README.md).
+![The box on the machine](mechanical/pictures/closed.png)
+
+## Status
+
+**Being designed. It can't be built from this repository yet.** Last updated 2026-12-29.
+
+| Part | State |
+|---|---|
+| [Box, lid, adapter, plywood](mechanical/README.md) | First versions, ready for test prints. Not printed yet |
+| [Parts to buy](hardware/bom.csv) | Listed |
+| [Assembly](mechanical/assembly.md) | Written from the model, not tried |
+| [Circuit card](hardware/card/README.md) | **Layout draft only.** The schematic, the board and the order files for JLCPCB are missing |
+| Firmware for the new card | **Missing.** The code in `src/` is for the old electronics, an Arduino Nano |
+
+## Building one
+
+1. Read [hardware](hardware/README.md) and order what is in the [parts list](hardware/bom.csv).
+2. Order the [card](hardware/card/README.md) from JLCPCB. *Not possible yet.*
+3. Measure the gearbox when it arrives, then [print and mill](mechanical/README.md) the parts.
+4. Follow the [assembly](mechanical/assembly.md), which ends with the first start.
+
+## How it works
+
+```mermaid
+flowchart LR
+  mains[230 V] --> switch[Mains switch] --> psu[48 V supply]
+  psu --> card[Card: processor<br/>and motor driver]
+  knob[Knob] --> card
+  limits[Height switches] --> card
+  card --> display[Display]
+  card --> motor[Stepper motor]
+  motor --> gear[Worm gearbox 10:1] --> adapter[Printed adapter] --> shaft[Lift shaft<br/>2 mm per turn]
+```
+
+Everything sits in one printed box, let into a plywood front on the machine. The card hangs in the lid. The box has no fan, only air slots.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| [hardware/](hardware/README.md) | The components with their sizes, the parts list, measurements and photos of the machine |
+| [hardware/card/](hardware/card/README.md) | The circuit card |
+| [mechanical/](mechanical/README.md) | What to print and mill, and the assembly steps |
+| [model/](model/README.md) | The scripts that make the 3D model, the files to print and a viewer to turn, cut and measure in |
+| [docs/references/](docs/references/README.md) | Manuals and drawings |
+| `src/`, `Cargo.toml` | The old firmware, in Rust, for the Arduino Nano |
+
+## Safety
+
+The box holds 230 V, and the motor can move the spindle without warning. Unplug the machine before opening it. The height
+switches are read by the firmware, so they are not an emergency stop.
+
+## License
+
+The firmware is under MIT or Apache 2.0, as stated in [Cargo.toml](Cargo.toml). The MIT text is in [LICENSE-MIT](LICENSE-MIT).

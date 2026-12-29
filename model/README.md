@@ -8,13 +8,15 @@ The machine's front, the drive, the box, the card and the wires, built by script
 ./build --quick   # only the viewer
 ```
 
-It needs [uv](https://docs.astral.sh/uv/), which fetches Python and the packages by itself. The results land in `out/`:
+It needs [uv](https://docs.astral.sh/uv/), which fetches Python and the packages by itself. The results land in `out/`,
+and what is printed and milled in [mechanical](../mechanical/README.md), which is in git:
 
 | File | Use |
 |---|---|
 | `viewer.html` | Open in a browser: turn, cut, measure, hide parts. One file, works without a network |
 | `sposcillate.step` | The whole model with names and colours, for Onshape, Fusion, FreeCAD and the like |
-| `stl/*.stl` | The printed parts, lying on the print bed |
+| `../mechanical/stl/*.stl` | The printed parts, lying on the print bed |
+| `../mechanical/plywood.dxf` | The plywood in 2D, for the router |
 | `report.md` | Sizes of the printed parts, and parts that run into each other |
 
 The build fails if a shape is broken or if two parts collide.
