@@ -10,6 +10,8 @@ Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/re
 | 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
 | Motor | 57HS76-3004A08-A20-02 | Reused |
 | Angle gearbox, 10:1 | StepperOnline RYG23-G10-D8 | New; check the label when it arrives |
+| Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. The owner solders it on the card |
+| Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. The owner solders it on the card |
 
 ## Dimensions for the box
 
@@ -55,6 +57,20 @@ Leave extra room for cables and for screwdriver access at the terminals.
 - Motor side: Ø8 bore, 31 deep; four M4 threads, 47.14 apart; recess Ø38.06, 5 deep.
 - 10 Nm continuous, 20 Nm peak.
 - The drawing asks for a motor shaft of 30 ±0.5, while the shop page accepts 12 to 31. Ours is about 20. Scaled from the drawing, the clamp screw sits about 10 from the motor face, so the shaft reaches about 10 past it. That should grip; try it by hand before running.
+
+### Knob Bourns PEC11H-4120F-S0020
+
+- Drawing: exact series. 4 = pins to the rear, 1 = 20 clicks per turn, 20 = 20 long shaft, F = flat on the shaft, S = push button, 0020 = 20 pulses per turn.
+- Holes in the card, measured from the shaft centre: A, common and B 7.5 below, at −2.5, 0 and +2.5; the two button pins 7.0 above, at −2.5 and +2.5. All Ø1.0. Two slots 1.4 × 2.2 for the metal lugs, 12.8 apart, level with the shaft.
+- Body 11.8 × 12, 6.5 high above the card. Thread M7 × 0.75, 7 long. Shaft Ø6 with the flat at 4.5, ending 26.5 above the card.
+- The datasheet does not recommend hand soldering (it specifies 260 °C for 3 s). The planer's knob was soldered by hand and works; keep it short.
+
+### Display AZDelivery TM1637, 6 digits
+
+- **No maker's drawing found.** Check with a caliper before the card is drawn for real.
+- Four holes 84 × 20 apart, and digits 76 × 19 standing 8 above the module's board: from the CAD model of the planer's lid, which this display is mounted in.
+- Board about 90 × 26, and four pins 2.54 apart, centred on one short side, about 0.6 outside the line between the holes: scaled from a photo, ±0.5.
+- Pins from the photo: CLK, DIO, GND, VCC. Runs on 5 V.
 
 ### Lift shaft on the machine
 
