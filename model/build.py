@@ -1,4 +1,4 @@
-"""Build everything: `./build` (or `uv run build.py`). About ten seconds. Results land in out/, the STL files in ../mechanical/stl/:
+"""Build everything: `./build` (or `uv run build.py`). About half a minute. Results land in out/, the STL files in ../mechanical/stl/:
 
 viewer.html        the model in a browser: turn, cut, measure. One file, works without a network
 sposcillate.step   the whole model with names and colours, for Onshape, Fusion, FreeCAD ...
@@ -94,7 +94,7 @@ def main():
     out, t = arg.out, time.time()
     out.mkdir(parents=True, exist_ok=True)
     STL.mkdir(parents=True, exist_ok=True)
-    items = assembly.items(out)
+    items = assembly.items()
     viewer.write(items, out / "viewer.html")
     if arg.quick:
         print(f"{len(items)} parts, {time.time() - t:.0f} s: {out / 'viewer.html'}")

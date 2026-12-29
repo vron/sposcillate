@@ -1,6 +1,5 @@
 """The whole model: every part with its name, group, colour and how far it can be trusted."""
 from dataclasses import dataclass
-from pathlib import Path
 
 import card
 import dimensions as d
@@ -22,7 +21,7 @@ class Item:
     bed: tuple[float, float, float] | None = None   # rotation that lays it on the print bed
 
 
-def items(out: Path) -> list[Item]:
+def items() -> list[Item]:
     metal, frame, alu, steel = "#b9bdc2", "#2b2d30", "#c9cdd2", "#8d939b"
     m_metal, m_stack, m_shaft = p.motor()
     psu, psu_block, psu_screws = p.supply()
@@ -60,9 +59,8 @@ def items(out: Path) -> list[Item]:
         Item("Supply", "Supply terminals", psu_block, frame, ESTIMATE, "The order of the terminals is from the drawing."),
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
     ]
-    source = DRAWING if card.KICAD_PCB else DRAFT
-    note = "From KiCad." if card.KICAD_PCB else "Placement draft 7. Not a routed board yet."
-    r += [Item("Card", n, s, c, source, note) for n, s, c in card.components(out)]
+    r += [Item("Card", n, s, c, DRAWING, "Place and size from the KiCad board. A plain block, its height from the data sheet or the package.")
+          for n, s, c in card.components()]
     r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) else DRAWING)
           for n, s, c in card.front_parts()]
     r += [Item(g, n, s, c, DRAFT, "Route is a suggestion.") for g, n, s, c in w.wires()]

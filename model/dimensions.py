@@ -89,7 +89,7 @@ LID_SCREW_Y = PANEL_IN_Y + 5.0      # the frame's screws go in from the sides, n
 LID_GAP = 0.3                       # between the lid's frame and the box's walls
 PSU_X, PSU_Z = -100.0, -200.7       # the supply's lower left corner; it stands with the terminals down
 
-# --- the card (draft 7 of 2026-12-29) ------------------------------------------------------------------
+# --- the card (checked against the KiCad board) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 94.0, 1.6
 CARD_X, CARD_Z = -102.0, -136.5      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
@@ -98,7 +98,6 @@ KNOB = (50.0, 24.0)                 # on the card, from its lower left corner se
 KNOB_D, KNOB_H = 80.0, 17.0         # the diameter is the owner's wish
 KNOB_RIM_GAP = 0.8                  # estimate: room for the button's push; a knock on the rim then lands on the lid
 CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
-PLUG_OUT = 15.0                     # estimate: a plug sticks out this far past the card's edge
 CAPACITOR_H = 16.5                  # the supply is right behind: nothing on the back may be higher than 22
 
 # --- the display, soldered to the card again ---------------------------------------------------------------
