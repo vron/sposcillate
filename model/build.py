@@ -1,8 +1,8 @@
-"""Build everything: `./build` (or `uv run build.py`). About ten seconds. Results land in out/:
+"""Build everything: `./build` (or `uv run build.py`). About ten seconds. Results land in out/, the STL files in ../mechanical/stl/:
 
 viewer.html        the model in a browser: turn, cut, measure. One file, works without a network
 sposcillate.step   the whole model with names and colours, for Onshape, Fusion, FreeCAD ...
-stl/*.stl          the printed parts, lying on the print bed
+*.stl              the printed parts, lying on the print bed. They are in git: commit them with the change
 report.md          sizes of the printed parts, and parts that run into each other
 
 Exit code 1 if a shape is broken, two parts collide or a printed part is larger than the printer.
@@ -20,6 +20,7 @@ import dimensions as d
 import viewer
 
 HERE = Path(__file__).parent
+STL = HERE.parent / "mechanical" / "stl"
 
 
 IGNORE = 5      # mm³: a ring 0.04 mm wider than its recess is not a collision
@@ -72,7 +73,8 @@ def main():
     a.add_argument("--quick", action="store_true", help="only the viewer, without checks, STEP and STL")
     arg = a.parse_args()
     out, t = arg.out, time.time()
-    (out / "stl").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    STL.mkdir(parents=True, exist_ok=True)
     items = assembly.items(out)
     viewer.write(items, out / "viewer.html")
     if arg.quick:
@@ -84,7 +86,7 @@ def main():
     for i in items:
         if i.stl:
             s = on_bed(i)
-            export_stl(s, out / "stl" / f"{i.stl}.stl", tolerance=0.05, angular_tolerance=0.2)
+            export_stl(s, STL / f"{i.stl}.stl", tolerance=0.05, angular_tolerance=0.2)
             b = s.bounding_box().size
             if max(b.X, b.Y, b.Z) > d.PRINTER:
                 too_big.append(i.name)

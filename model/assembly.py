@@ -47,7 +47,7 @@ def items(out: Path) -> list[Item]:
              "18 mm, milled down to 5 mm behind the box and 10 mm under the gearbox. Its outline is not decided."),
         Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Seventh rough version. Open behind the gearbox.", "box", (-90, 0, 0)),
         Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Seventh rough version. Carries the card. Ribs on the inside.",
-             "front-panel", (-90, 0, 0)),
+             "front-panel", (90, 0, 0)),
         Item("Printed parts", "Shaft adapter", p.adapter(), "#e25fa8", DRAFT,
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
         Item("Printed parts", "Knob, 80 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
@@ -61,7 +61,7 @@ def items(out: Path) -> list[Item]:
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
     ]
     source = DRAWING if card.KICAD_PCB else DRAFT
-    note = "From KiCad." if card.KICAD_PCB else "Placement draft 5. Not a routed board yet."
+    note = "From KiCad." if card.KICAD_PCB else "Placement draft 7. Not a routed board yet."
     r += [Item("Card", n, s, c, source, note) for n, s, c in card.components(out)]
     r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) else DRAWING)
           for n, s, c in card.front_parts()]
