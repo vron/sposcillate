@@ -28,9 +28,7 @@ def front_plate():
     # the large opening's near corner, read from a photo at about 1 mm per pixel
     opening = Plane.XZ * Polygon((52, -55), (108, -52), (260, 17), (260, -238), (52, -238), align=None)
     p -= extrude(opening, 20, both=True)
-    for x, z in BOLTS + PLATE_SCREWS:                       # new holes to drill
-        p -= cyl_y(d.M5_CLEAR_D, -1, 10, x, z)
-    return p
+    return p - plate_holes(-1, 10)
 
 
 def inner_plate():
@@ -99,7 +97,8 @@ def gearbox():
 
 def gearbox_shaft():
     f = d.FLANGE_Y
-    s = cyl_y(d.GB_SHAFT_D, f + d.GB_RING_H, f + d.GB_SHAFT_L)
+    end = f + d.GB_SHAFT_L - d.GB_SHAFT_CUT
+    s = cyl_y(d.GB_SHAFT_D, f + d.GB_RING_H, end)
     s = chamfer(s.edges().sort_by(Axis.Y)[-1], 0.6)
     s -= cyl_y(3.3, f + d.GB_SHAFT_L - 12, f + d.GB_SHAFT_L + 1)
     return s - gearbox_key()
@@ -111,7 +110,8 @@ def gearbox_key():
     k = box(-w / 2, w / 2, y0 + w / 2, y1 - w / 2, 4, d.GB_KEY_TOP)
     for y in (y0 + w / 2, y1 - w / 2):
         k += Pos(0, y, (4 + d.GB_KEY_TOP) / 2) * Cylinder(w / 2, d.GB_KEY_TOP - 4)
-    return k
+    end = d.FLANGE_Y + d.GB_SHAFT_L - d.GB_SHAFT_CUT
+    return k & box(-10, 10, d.FLANGE_Y, end, 0, 20)
 
 
 def _motor_frame():
@@ -148,10 +148,34 @@ def coupling_placeholder():
     return c - Rot(0, -d.PIN_ANGLE, 0) * slot
 
 
+# ---------------------------------------------------------------- what goes through wood and plate
+PLATE_SCREWS = [(-180.0, -56.0), (-80.0, -65.0), (-80.0, -222.0), (30.0, -60.0), (25.0, -222.0)]    # hold the box
+CABLE_HOLES = {"mains": (-160.0, -55.0, 9.0), "switches": (6.0, -223.0, 7.0)}      # x, z, diameter: into the machine
+MOTOR_HOLE = (-86.0, -27.0, 11.0)                          # x, y, diameter: motor wires from the hood to the box
+
+
+def plate_holes(y0, y1):
+    s = None
+    for x, z, dia in [(*b, d.M5_CLEAR_D) for b in BOLTS + PLATE_SCREWS] + list(CABLE_HOLES.values()):
+        c = cyl_y(dia, y0, y1, x, z)
+        s = c if s is None else s + c
+    return s
+
+
+def plywood():
+    """Same outline as the plate drawn behind it; its real outline is not decided."""
+    w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
+    (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
+    w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
+    w -= cyl_y(d.PLATE_HOLE_D + 3, -30, 5)                 # clears the gearbox's centring ring too
+    w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
+    return w - plate_holes(-30, 5)
+
+
 # ---------------------------------------------------------------- printed parts
 def spacer():
-    """Between the box's back wall and the gearbox flange; the four M5 bolts go right through it."""
-    y0, y1 = d.FLANGE_Y, -d.WALL
+    """Fills the gap between plywood and gearbox flange; the four M5 bolts go right through it."""
+    y0, y1 = d.FLANGE_Y, d.WOOD_FRONT_Y
     s = Pos(0, y0, 0) * IN * extrude(RectangleRounded(d.GB_SQ, d.GB_SQ, 4), y1 - y0)
     s -= cyl_y(d.GB_RING_D + 0.4, y0 - 1, y1 + 1)
     for x, z in BOLTS:
@@ -159,8 +183,27 @@ def spacer():
     return s
 
 
-PLATE_SCREWS = [(-180.0, 18.0), (-180.0, -122.0)]           # hold the box's left end to the white plate
-GLANDS = {"mains": (-181.0, -60.0), "switches": (-30.0, -60.0)}     # x, y of the holes in the box's bottom
+def _tabs():
+    """Wood screws that hold the hood: (x, z, direction outwards)."""
+    (x0, x1), w = d.HOOD_X, d.HOOD_WALL
+    return [(x, z, s) for x, s in ((x0 - w, -1), (x1 + w, 1)) for z in (-24.0, 25.0)]
+
+
+def hood():
+    (x0, x1), (z0, z1), w = d.HOOD_X, d.HOOD_Z, d.HOOD_WALL
+    y0, y1 = d.HOOD_IN_Y, d.WOOD_FRONT_Y
+    cx, cz, lx, lz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
+    outer = extrude(Pos(cx, y1, cz) * Rot(90, 0, 0) * RectangleRounded(lx + 2 * w, lz + 2 * w, 5), y1 - y0 + w)
+    h = outer - extrude(Pos(cx, y1 + 1, cz) * Rot(90, 0, 0) * RectangleRounded(lx, lz, 2.6), y1 + 1 - y0)
+    r, t = d.RIB_H, d.RIB_W / 2
+    for x in (x0 + lx * k / 4 for k in (1, 2, 3)):         # along the top, the largest side
+        h += box(x - t, x + t, y0 - 0.5, y1, z1 - r, z1 + 0.5)
+    for x, z, s in _tabs():                                # each tab grows out at 45 degrees, so it prints without support
+        prof = Polygon((0, y1), (14 * s, y1), (14 * s, y1 - 4), (0, y1 - 18), align=None)
+        h += Pos(x - 0.5 * s, 0, z) * extrude(prof, 8, both=True)
+        h -= cyl_y(4.5, y1 - 30, y1 + 1, x + 7.5 * s, z) + cyl_y(9, y1 - 30, y1 - 4, x + 7.5 * s, z)
+    x, y, dia = MOTOR_HOLE
+    return h - Pos(x, y, z0) * Cylinder(dia / 2, 12)
 
 
 def posts():
@@ -168,8 +211,13 @@ def posts():
     return [(x, z) for x in (x0 + p / 2, x1 - p / 2) for z in (z0 + p / 2, z1 - p / 2)]
 
 
+def _psu(x, z):
+    """From along the supply (from the terminal end) and across it to the machine's x and z."""
+    return d.PSU_X + z, d.PSU_Z + d.PSU_L - x
+
+
 def _psu_holes():
-    return [(d.PSU_X + d.PSU_HOLE_FROM_END + i * d.PSU_HOLE_PITCH, d.PSU_Z + d.PSU_HOLE_FROM_SIDE) for i in (0, 1)]
+    return [_psu(d.PSU_HOLE_FROM_END + i * d.PSU_HOLE_PITCH, d.PSU_HOLE_FROM_SIDE) for i in (0, 1)]
 
 
 def _outline(grow, r):
@@ -178,29 +226,37 @@ def _outline(grow, r):
 
 
 def box_body():
-    w, depth = d.WALL, -d.PANEL_IN_Y
-    b = extrude(_outline(w, 6), depth) - Pos(0, -w, 0) * extrude(_outline(0, 3), depth)
+    w, back, front = d.WALL, d.BOX_BACK_Y, d.PANEL_IN_Y
+    b = Pos(0, back, 0) * extrude(_outline(w, 6), back - front) - Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0, 3), 200)
     for x, z in posts():
         h = d.POST / 2
-        b += (box(x - h, x + h, -w, -depth, z - h, z + h) & Pos(0, -w, 0) * extrude(_outline(0.5, 3), depth))
-        b -= cyl_y(d.M3_PRINT_D, -depth - 1, -depth + 12, x, z)
-    b -= cyl_y(d.GB_RING_D + 0.4, -w - 1, 1)
-    for x, z in BOLTS + PLATE_SCREWS:
-        b -= cyl_y(d.M5_CLEAR_D, -w - 1, 1, x, z)
-    for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the plate
-        b -= cyl_y(d.M3_CLEAR_D, -w - 1, 1, x, z)
-        b -= loft([Pos(x, 0.01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, -1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
-    for (x, y), dia in zip(GLANDS.values(), (16.4, 12.4)):
-        b -= Pos(x, y, d.BOX_Z[0]) * Cylinder(dia / 2, 12)
-    return b
+        b += box(x - h, x + h, d.BOX_IN_Y, front, z - h, z + h) & Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0.5, 3), 200)
+        b -= cyl_y(d.M3_PRINT_D, front - 1, front + 12, x, z)
+    b -= plate_holes(d.BOX_IN_Y - 1, back + 1)
+    for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the wood
+        b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
+        b -= loft([Pos(x, back + .01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, back - 1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
+    x, y, dia = MOTOR_HOLE
+    return b - Pos(x, y, d.BOX_Z[1]) * Cylinder(dia / 2, 12)
 
 
 def front_panel():
-    p = Pos(0, d.PANEL_IN_Y, 0) * extrude(_outline(d.WALL, 6), d.WALL)
-    y0, y1 = d.PANEL_OUT_Y, d.PANEL_IN_Y
+    (bx0, bx1), (bz0, bz1) = d.BOX_X, d.BOX_Z
+    y0, y1, t = d.PANEL_OUT_Y, d.PANEL_IN_Y, d.RIB_W / 2
+    p = Pos(0, y1, 0) * extrude(_outline(d.WALL, 6), d.WALL)
 
     def at(x, y):
         return d.CARD_X + x, d.CARD_Z + y
+    # ribs: a frame just inside the box's walls, and a grid over the supply and around the card
+    rim, e, post = 0.4, y1 + d.RIB_H, d.POST + 0.6
+    ribs = [(bx0 + post, bx1 - post, z, z + s * d.RIB_W) for z, s in ((bz0 + rim, 1), (bz1 - rim, -1))]
+    ribs += [(x, x + s * d.RIB_W, bz0 + post, bz1 - post) for x, s in ((bx0 + rim, 1), (bx1 - rim, -1))]
+    ribs += [(x - t, x + t, bz0 + 1, bz1 - 1) for x in (-142.0, -92.0)]
+    mid, top = d.CARD_Z + 46.0, d.CARD_Z + 96.0
+    ribs += [(bx0 + 1, bx1 - 1, z - t, z + t) for z in (mid, top)]
+    ribs += [(x - t, x + t, a, b) for x in (-26.0, 18.0) for a, b in ((bz0 + 1, mid), (top, bz1 - 1))]
+    for a, b, c, f in ribs:
+        p += box(a, b, y1 - 0.5, e, c, f)
     bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(at(*h), d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
     for (x, z), end in bosses:
         p += cyl_y(7 if end == d.CARD_FRONT_Y else 6, y1, end, x, z)
@@ -220,39 +276,31 @@ PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # upward
 
 
 def psu_terminal(name):
-    i = PSU_TERMINALS.index(name)
-    return (d.PSU_X + 7, -d.WALL - 14, d.PSU_Z + 16 + 10 * i)
+    """Where the wire ends, in front of the screw."""
+    x, z = _psu(7, 16 + 10 * PSU_TERMINALS.index(name))
+    return x, d.BOX_IN_Y - 14, z
 
 
 def supply():
-    x0, z0, y1 = d.PSU_X, d.PSU_Z, -d.WALL
+    """Drawn lying down with the terminals to the left, then stood up with the terminals at the top."""
+    y1 = 0.0
     y0 = y1 - d.PSU_H
-    case = box(x0, x0 + d.PSU_L, y0, y1, z0, z0 + d.PSU_W)
-    case -= box(x0 - 1, x0 + 13, y0 - 1, y1 - 1.5, z0 + 4, z0 + d.PSU_W - 4)     # the open terminal end
-    for i in range(12):                                                          # the mesh, hinted at
+    case = box(0, d.PSU_L, y0, y1, 0, d.PSU_W)
+    case -= box(-1, 13, y0 - 1, y1 - 1.5, 4, d.PSU_W - 4)          # the open terminal end
+    for i in range(12):                                            # the mesh, hinted at
         for j in range(5):
-            case -= Pos(x0 + 28 + 10.5 * i, y0, z0 + 17 + 15 * j) * IN * Cylinder(3, 1.6)
-    for x, z in _psu_holes():
-        case -= cyl_y(2.5, y1 - 3, y1 + 1, x, z)
-    block = box(x0 + 1.5, x0 + 13, y1 - 12, y1 - 1.5, z0 + 9, z0 + 83)
+            case -= Pos(28 + 10.5 * i, y0, 17 + 15 * j) * IN * Cylinder(3, 1.6)
+    for i in (0, 1):
+        case -= cyl_y(2.5, y1 - 3, y1 + 1, d.PSU_HOLE_FROM_END + i * d.PSU_HOLE_PITCH, d.PSU_HOLE_FROM_SIDE)
+    block = box(1.5, 13, y1 - 12, y1 - 1.5, 9, 83)
     for i in range(8):
-        block += box(x0 + 1.5, x0 + 13, y1 - 17, y1 - 12, z0 + 10.2 + 10 * i, z0 + 11.8 + 10 * i)
+        block += box(1.5, 13, y1 - 17, y1 - 12, 10.2 + 10 * i, 11.8 + 10 * i)
     screws = None
-    for t in PSU_TERMINALS:
-        x, y, z = psu_terminal(t)
-        s = cyl_y(6, y + 0.8, y + 2, x, z)
+    for i in range(7):
+        s = cyl_y(6, y1 - 13.2, y1 - 12, 7, 16 + 10 * i)
         screws = s if screws is None else screws + s
-    return case, block, screws
-
-
-def gland(name, dia):
-    x, y = GLANDS[name]
-    z = d.BOX_Z[0]
-    G = Pos(x, y, z)
-    g = G * (Pos(0, 0, 0) * Cylinder(dia / 2, 14) + Pos(0, 0, 2) * extrude(RegularPolygon(dia * .68, 6), 4)
-             + Pos(0, 0, -d.WALL - 5) * extrude(RegularPolygon(dia * .68, 6), 5)
-             + Pos(0, 0, -d.WALL - 11) * Cylinder(dia * .55, 12))
-    return g - G * Cylinder(dia * .25 if name == "switches" else 4, 80)
+    stand = Pos(d.PSU_X, d.BOX_IN_Y, d.PSU_Z + d.PSU_L) * Rot(0, 90, 0)
+    return stand * case, stand * block, stand * screws
 
 
 # ---------------------------------------------------------------- screws (plain shanks, no thread)
@@ -273,11 +321,14 @@ def screws():
         nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
         out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
     for i, (x, z) in enumerate(PLATE_SCREWS):
-        out.append((f"M5 x 16 box screw {i + 1}", Pos(x, -d.WALL, z) * FRONT * _socket_screw(5, 16, 8.5, 5, 4)))
+        out.append((f"M5 x 20 box screw {i + 1}", Pos(x, d.BOX_IN_Y, z) * FRONT * _socket_screw(5, 20, 8.5, 5, 4)))
         nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
         out.append((f"M5 nut {i + 5}", Pos(x, d.PLATE_T, z) * IN * nut))
     for i, (x, z) in enumerate(posts()):
         out.append((f"M3 x 10 panel screw {i + 1}", Pos(x, d.PANEL_OUT_Y, z) * FRONT * _socket_screw(3, 10, 5.5, 3, 2.5)))
+    for i, (x, z, s) in enumerate(_tabs()):
+        at = Pos(x + 7.5 * s, d.WOOD_FRONT_Y - 4, z) * FRONT
+        out.append((f"4 x 16 wood screw {i + 1}", at * _socket_screw(4, 16, 8, 2.5, 3)))
     for i, (cx, cy) in enumerate(d.CARD_HOLES):
         y = d.CARD_FRONT_Y + d.CARD_T
         out.append((f"M3 x 6 card screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))

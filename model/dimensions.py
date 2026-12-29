@@ -48,28 +48,42 @@ M_SHAFT_D, M_SHAFT_L = 8.0, 20.1    # 18.5 from the ring, measured
 PSU_L, PSU_W, PSU_H = 159.0, 97.0, 30.0
 PSU_HOLE_FROM_END, PSU_HOLE_PITCH, PSU_HOLE_FROM_SIDE = 24.0, 78.0, 32.0
 
+# --- the plywood on the machine's front ----------------------------------------------------------
+WOOD_T = 18.0            # the owner's plywood
+WOOD_POCKET_T = 5.0      # left where it is milled down behind the electronics box, as the owner suggested
+WOOD_FRONT_Y = -WOOD_T
+
 # --- the drive's place (draft) -------------------------------------------------------------------
 SHAFT_GAP = 2.0          # between the gearbox shaft and the lift shaft
-FLANGE_Y = SHAFT_END_Y - SHAFT_GAP - GB_SHAFT_L + 0.0     # = -36: gearbox flange in front of the plate
+GB_SHAFT_CUT = 0.0       # how much is sawn off the gearbox shaft; every mm brings the drive 1 mm closer
+FLANGE_Y = SHAFT_END_Y - SHAFT_GAP - (GB_SHAFT_L - GB_SHAFT_CUT)     # -36 with the whole shaft
+SPACER_T = WOOD_FRONT_Y - FLANGE_Y                                   # printed ring between plywood and flange
 COUPLING_D = 46.0        # PLACEHOLDER: the largest that passes the 48 hole; the coupling is not designed
 
-# --- the box (draft) -------------------------------------------------------------------------------
-WALL = 3.0
-BOX_X = (-204.0, 40.0)   # inside
-BOX_Z = (-143.0, 33.0)   # inside; the plugs under the card need the room below
-BOX_CLEAR = 2.0          # gearbox to front panel
-PANEL_IN_Y = FLANGE_Y - GB_LEN - BOX_CLEAR
-PANEL_OUT_Y = PANEL_IN_Y - WALL
-POST = 9.0
+# --- printed parts (draft) -------------------------------------------------------------------------
+PRINTER = 250.0          # the owner's printer: 250 x 250 on the bed
+RIB_W, RIB_H = 2.4, 5.0  # stiffening ribs on the large sides
 M3_PRINT_D = 2.6         # the owner's baseline for M3 straight into the print, no inserts
 M3_CLEAR_D, M5_CLEAR_D = 3.4, 5.5
 
-PSU_X, PSU_Z = -201.0, -100.0       # the supply's lower left corner, terminals to the left
+HOOD_WALL = 3.0          # hood over motor and gearbox, open towards the plywood
+HOOD_X, HOOD_Z = (-149.0, 36.0), (-35.0, 36.0)      # inside
+HOOD_IN_Y = FLANGE_Y - GB_LEN - 1.5                 # no ribs over the gearbox, they would cost depth
+
+WALL = 3.0               # electronics box, below the drive
+BOX_X, BOX_Z = (-193.0, 42.0), (-232.0, -41.0)      # inside
+BOX_BACK_Y = -WOOD_POCKET_T                         # the box's back, on the milled wood
+BOX_IN_Y = BOX_BACK_Y - WALL                        # what is screwed to its back wall starts here
+POST = 9.0
+PSU_X, PSU_Z = -190.0, -222.5       # the supply's lower left corner; it stands with the terminals up
 
 # --- the card (draft 3 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
-CARD_X, CARD_Z = -160.0, -120.0     # lower left corner seen from the front
+CARD_X, CARD_Z = -62.0, -205.0      # lower left corner seen from the front; low, so the hood hides the display less
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # card front to the digits' face
+CARD_BACK_DEPTH = 27.0              # its tallest parts, the capacitors
+PANEL_OUT_Y = BOX_IN_Y - 1.4 - CARD_BACK_DEPTH - CARD_T - DISPLAY_FACE     # the card decides the box's depth
+PANEL_IN_Y = PANEL_OUT_Y + WALL
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 DISPLAY_Y = 70.0

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import card
+import dimensions as d
 import parts as p
 import wires as w
 
@@ -44,15 +45,17 @@ def items(out: Path) -> list[Item]:
         Item("Drive", "Motor shaft", m_shaft, metal, MEASURED),
         Item("Drive", "Coupling (placeholder)", p.coupling_placeholder(), "#e25fa8", PLACEHOLDER,
              "Not designed. It only shows the room there is."),
-        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "First rough version.", "box", (-90, 0, 0)),
-        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "First rough version. Carries the card.",
+        Item("Wood", "Plywood front, 18 mm", p.plywood(), "#d9b98a", ESTIMATE,
+             "18 mm, milled down to 5 mm behind the box. Its outline is not decided."),
+        Item("Printed parts", "Electronics box", p.box_body(), "#e08a3c", DRAFT, "Second rough version.", "electronics-box", (-90, 0, 0)),
+        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Second rough version. Carries the card. Ribs on the inside.",
              "front-panel", (-90, 0, 0)),
-        Item("Printed parts", "Gearbox spacer", p.spacer(), "#b5642a", DRAFT, "First rough version.", "gearbox-spacer", (-90, 0, 0)),
+        Item("Printed parts", "Drive hood", p.hood(), "#c9742c", DRAFT, "Second rough version. Covers motor and gearbox.", "drive-hood", (-90, 0, 0)),
+        *([Item("Printed parts", "Gearbox spacer", p.spacer(), "#b5642a", DRAFT, "Needed because the two shafts meet end to end.",
+                "gearbox-spacer", (-90, 0, 0))] if d.SPACER_T > 0.1 else []),
         Item("Supply", "Supply LRS-150F-48", psu, "#aeb4ba", DRAWING),
         Item("Supply", "Supply terminals", psu_block, frame, ESTIMATE, "The order of the terminals is from the drawing."),
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
-        Item("Cable entries", "Mains gland", p.gland("mains", 16), "#44484d", PLACEHOLDER, "Not chosen yet."),
-        Item("Cable entries", "Height switch gland", p.gland("switches", 12), "#44484d", PLACEHOLDER, "Not chosen yet."),
     ]
     source = DRAWING if card.KICAD_PCB else DRAFT
     note = "From KiCad." if card.KICAD_PCB else "Placement draft 3. Not a routed board yet."

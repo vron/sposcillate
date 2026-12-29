@@ -5,7 +5,7 @@ sposcillate.step   the whole model with names and colours, for Onshape, Fusion, 
 stl/*.stl          the printed parts, lying on the print bed
 report.md          sizes of the printed parts, and parts that run into each other
 
-Exit code 1 if a shape is broken or two parts collide.
+Exit code 1 if a shape is broken, two parts collide or a printed part is larger than the printer.
 """
 import argparse
 import sys
@@ -16,6 +16,7 @@ from pathlib import Path
 from build123d import Color, Compound, Rot, Pos, export_step, export_stl
 
 import assembly
+import dimensions as d
 import viewer
 
 HERE = Path(__file__).parent
@@ -34,7 +35,8 @@ def threads(a, b):
     screw = a if a.group == "Screws" else b
     other = b if screw is a else a
     return "Screws" in pair and (other.stl is not None and screw.name.startswith("M3") or
-                                 other.name.startswith("Gearbox RYG") and screw.name.startswith("M4"))
+                                 other.name.startswith("Gearbox RYG") and screw.name.startswith("M4") or
+                                 other.group == "Wood" and "wood screw" in screw.name)
 
 
 def check(items):
@@ -79,19 +81,23 @@ def main():
         return 0
     step(items, out / "sposcillate.step")
     lines = ["# Model report", "", "| Printed part | Size on the bed, mm | Volume, cm³ |", "|---|---|---|"]
+    too_big = []
     for i in items:
         if i.stl:
             s = on_bed(i)
             export_stl(s, out / "stl" / f"{i.stl}.stl", tolerance=0.05, angular_tolerance=0.2)
             b = s.bounding_box().size
+            if max(b.X, b.Y, b.Z) > d.PRINTER:
+                too_big.append(i.name)
             lines.append(f"| {i.name} | {b.X:.1f} × {b.Y:.1f} × {b.Z:.1f} | {s.volume / 1000:.0f} |")
     broken, hits = check(items)
-    lines += ["", f"{len(items)} parts. Broken shapes: {', '.join(broken) or 'none'}.", ""]
+    lines += [""] + [f"{n} does not fit the printer ({d.PRINTER:.0f} mm)." for n in too_big]
+    lines += [f"{len(items)} parts. Broken shapes: {', '.join(broken) or 'none'}.", ""]
     lines += [f"- {x} runs into {y}: {v:.0f} mm³" for x, y, v in hits] or ["No parts run into each other."]
     (out / "report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[2:]))
     print(f"{time.time() - t:.0f} s, files in {out}")
-    return 1 if broken or hits else 0
+    return 1 if broken or hits or too_big else 0
 
 
 if __name__ == "__main__":

@@ -22,39 +22,39 @@ def route(points, dia, bend):
 
 def wires():
     out = []
-    # mains: cable up through the gland, then three wires to the supply (230 V)
-    gx, gy = parts.GLANDS["mains"]
-    top = d.BOX_Z[0] + 10
-    out.append(("Mains", "Mains cable 230 V", route([(gx, gy, -235), (gx, gy, top)], 7.5, 5), GREY))
+    # mains: from inside the machine through plate, wood and box, then three wires to the supply (230 V)
+    hx, hz, _ = parts.CABLE_HOLES["mains"]
+    y0 = d.BOX_IN_Y - 3
+    out.append(("Mains", "Mains cable 230 V", route([(hx, 40, hz), (hx, y0, hz)], 7.5, 5), GREY))
     for i, (t, c) in enumerate([("L", BROWN), ("N", BLUE), ("earth", EARTH)]):
         x, y, z = parts.psu_terminal(t)
-        s = (gx + (1.7, -1.7, 0)[i], gy + (1, 1, -2.3)[i], top)
-        run = -d.WALL - d.PSU_H - 3 - 4.2 * i               # in front of the supply, each wire in its own lane
-        out.append(("Mains", f"Mains {t}", route([s, (s[0], s[1], top + 8), (x, run, top + 14 + 2.8 * i), (x, run, z), (x, y, z)], 2.6, 2.5), c))
+        s = (hx + (-1.7, 0, 1.7)[i], y0, hz + (1, -2.0, 1)[i])
+        run = y - (4, 0, 1)[i]
+        out.append(("Mains", f"Mains {t}", route([s, (s[0], run, s[2]), (x, run, s[2] - 6 * (i > 0)), (x, run, z)], 2.6, 2.5), c))
     # 48 V from the supply to the card
     for i, (t, c) in enumerate([("-V 2", BLACK), ("+V 1", RED)]):
         x, y, z = parts.psu_terminal(t)
         ex, ey, ez = card.world(0, 64 + 3 + 6 * i, -d.CARD_T - 6)
+        lane, bend = d.BOX_Z[1] - 7 - 4.5 * i, ex - 14 + 5 * i
         out.append(("48 V", f"48 V {'minus' if t[0] == '-' else 'plus'}",
-                    route([(x, y, z), (x, y - 14 - 4 * i, z), (x + 4, ey, ez), (ex + 6, ey, ez)], 2.6, 4), c))
-    # motor to the card
+                    route([(x, y, z), (x, y, lane), (bend, y, lane), (bend, ey, lane - 8), (bend, ey, ez), (ex + 6, ey, ez)], 2.6, 3), c))
+    # motor to the card, down through the hood and the top of the box
     mx, my = -d.GB_AXIS_TO_MOTOR - d.M_LEN + 8, d.FLANGE_Y - d.GB_MOTOR_AXIS
+    hx, hy, _ = parts.MOTOR_HOLE
     for i, c in enumerate([BLACK, GREEN, RED, BLUE]):
         ex, ey, ez = card.world(0, 30 + 2.75 + 5.5 * i, -d.CARD_T - 6)
-        yy = my + 18 - 2.2 * i
+        yy, zz = my + 18 - 3.4 * i, d.HOOD_Z[0] + 3
+        x = hx - 3.9 + 2.6 * i
         out.append(("Motor wires", f"Motor wire {i + 1}",
-                    route([(mx, yy, -d.M_SQ / 2), (mx, yy, -32 - 1.0 * i), (-166 - 2.2 * i, yy, -36),
-                           (-166 - 2.2 * i, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
-    # the eight existing wires from the height switches
-    sx, sy = parts.GLANDS["switches"]
-    up = d.BOX_Z[0] + 6.5
-    out.append(("Height switch wires", "Cable from the height switches", route([(sx, sy, -200), (sx, sy, up)], 5.6, 5), GREY))
+                    route([(mx, yy, -d.M_SQ / 2), (mx, yy, zz), (x, hy, zz), (x, hy, d.BOX_Z[1] - 24),
+                           (x, ey, d.BOX_Z[1] - 32), (x, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
+    # the eight existing wires from the height switches, from inside the machine
+    hx, hz, _ = parts.CABLE_HOLES["switches"]
+    out.append(("Height switch wires", "Cable from the height switches", route([(hx, 40, hz), (hx, y0, hz)], 5.6, 5), GREY))
     colours = [BLACK, BROWN, RED, "#e08a2c", "#e2c931", GREEN, BLUE, "#8a52b5"]
-    # the wires that have others behind them turn off first, so that none has to pass through another
-    slots = sorted(((1.3 * (k % 4) - 1.95, 1.3 * (k // 4) - 0.65) for k in range(8)), key=sum)
     for i, c in enumerate(colours):
         ex, ey, ez = card.world(d.CARD_W - 41 + 2 + 4 * i, 0, -d.CARD_T - 5.5)
-        x, y, lane = sx + slots[i][0], sy + slots[i][1], up + 2 + 1.3 * i
+        s = (hx - 1.95 + 1.3 * (i % 4), y0, hz + (0.65 if i > 3 else -0.65))
         out.append(("Height switch wires", f"Switch wire {i + 1}",
-                    route([(x, y, up), (x, y, lane), (ex, ey, lane), (ex, ey, ez + 5)], 1.2, 0.9), c))
+                    route([s, (ex, ey, ez - 14), (ex, ey, ez + 5)], 1.2, 3), c))
     return out

@@ -33,6 +33,11 @@ The build fails if a shape is broken or if two parts collide.
 Axes, seen from the front of the machine: x to the right, y into the machine, z up. The origin is on the lift shaft's
 axis, at the front face of the white plate.
 
+## How far the drive sticks out
+
+The gearbox shaft and the lift shaft meet end to end. So with its whole 35 mm shaft, the gearbox flange sits 36 mm in front
+of the white plate, whatever is between them. Set `GB_SHAFT_CUT` in `dimensions.py` to see what a shorter shaft gives.
+
 ## The card
 
 There is no KiCad board for this card yet, so the card is a mock-up from the placement draft: true sizes, simple shapes.
@@ -43,6 +48,8 @@ wires end where the mock-up has its plugs, so check those points in `wires.py`.
 ## How far to trust it
 
 - The **coupling** between the gearbox and the lift shaft is a placeholder. It shows the room there is, not a design.
-- The **box**, the **front panel** and the **gearbox spacer** are first rough versions. They have not been printed.
+- The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's
+  printer, 250 × 250 mm.
+- The **plywood** is 18 mm, milled down to 5 mm behind the electronics box. Its outline is only a guess.
 - The machine around the lift shaft is partly read from photos. Click a part in the viewer to see its source.
 - Screws are drawn without thread.
