@@ -4,7 +4,7 @@ The machine's front, the drive, the box, the card and the wires, built by script
 [build123d](https://build123d.readthedocs.io).
 
 ```sh
-./build           # everything, about ten seconds
+./build           # everything, about half a minute
 ./build --quick   # only the viewer
 ```
 
@@ -27,7 +27,7 @@ The build fails if a shape is broken or if two parts collide.
 |---|---|
 | `dimensions.py` | Every size, and whether it is measured, from a drawing, estimated or our own draft. Start here |
 | `parts.py` | Machine, gearbox, motor, supply, printed parts, screws |
-| `card.py` | The card, the display and the knob |
+| `board.py`, `card.py` | The card, read from the KiCad board, with the display and the knob |
 | `wires.py` | Cables and wires, as points along their route |
 | `assembly.py` | The list of parts: name, group, colour, source, and which ones are printed |
 | `viewer.py`, `viewer_template.html` | The viewer. The cut and the measuring follow the one in [trebodar](https://github.com/vron/trebodar) |
@@ -66,10 +66,10 @@ the motor current. An M5 bolt through it squeezes the layers together. Print it 
 
 ## The card
 
-There is no KiCad board for this card yet, so the card is a mock-up from the placement draft: true sizes, simple shapes.
-When there is a board, set `KICAD_PCB` in `card.py`. The build then has KiCad (`kicad-cli`) export it with its components,
-and the box, the wires, the display and the knob stay. The board's front in KiCad is the side with the display. The
-wires end where the mock-up has its plugs, so check those points in `wires.py`.
+`board.py` reads the KiCad board, [hardware/card](../hardware/card/README.md), directly, so KiCad isn't needed. Every part becomes a plain
+block with its true outline and place. Its height comes from the list in `card.py`; the build stops if a new kind of part is
+missing there. It also stops if the card's size, screw holes or knob have moved, since the lid is drawn for them. The wires end
+at the plugs' pins, wherever the board has them.
 
 ## How far to trust it
 

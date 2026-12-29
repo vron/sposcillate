@@ -38,24 +38,25 @@ def wires():
     ]:
         out.append(("Mains", f"Mains {name}", route(pts, 2.6, 1.6), col))
     # 48 V from the supply straight up to the card's lower edge
-    ends = card.plug_ends("48 V in")
-    for t, col, (ex, ey, ez), lane in [("-V 2", BLACK, ends[1], 16), ("+V 1", RED, ends[0], 12)]:
+    plus, minus = card.plug_ends("J1")
+    for t, col, (ex, ey, ez), lane, forward in [("-V 2", BLACK, minus, 12, 4), ("+V 1", RED, plus, 12, 0)]:     # they cross
         x, y, z = parts.psu_terminal(t)
         out.append(("48 V", f"48 V {'minus' if t[0] == '-' else 'plus'}",
-                    route([(x, y, z), (x, ey, z), (x, ey, z + lane), (ex, ey, z + lane), (ex, ey, ez)], 2.6, 1.6), col))
+                    route([(x, y, z), (x, ey - forward, z), (x, ey - forward, z + lane), (ex, ey - forward, z + lane),
+                           *([(ex, ey - forward, ez - 12), (ex, ey, ez - 12)] if forward else []), (ex, ey, ez)], 2.6, 1.6), col))
     # motor to the card, between the supply and the plugs
     side, low = d.GB_WORM_OFFSET - d.M_SQ / 2, -d.GB_AXIS_TO_MOTOR - d.M_LEN + 5
-    for i, (col, (ex, ey, ez)) in enumerate(zip([BLACK, GREEN, RED, BLUE], card.plug_ends("Motor plug"))):
+    for i, (pin, (ex, ey, ez)) in enumerate(zip(["B+", "B-", "A+", "A-"], card.plug_ends("J2")[::-1])):
         z, x, lane = low + 2.4 * i, -9.0 - 2.4 * i, d.CARD_Z - 30.5 + 2.4 * i
-        out.append(("Motor wires", f"Motor wire {i + 1}",
-                    route([(side, -43, z), (x, -43, z), (x, -43, lane), (ex, -43, lane), (ex, ey, lane), (ex, ey, ez)], 1.9, 1.2), col))
+        out.append(("Motor wires", f"Motor wire {pin}",
+                    route([(side, -43, z), (x, -43, z), (x, -43, lane), (ex, -43, lane), (ex, ey, lane), (ex, ey, ez)], 1.9, 1.2), [RED, BLUE, BLACK, GREEN][i]))
     # the eight existing wires from the height switches, from inside the machine
     hx, hz, _ = parts.CABLE_HOLES["switches"]
     out.append(("Height switch wires", "Cable from the height switches", route([(hx, 40, hz), (hx, y0, hz)], 5.6, 5), GREY))
     colours = [BLACK, BROWN, RED, "#e08a2c", "#e2c931", GREEN, BLUE, "#8a52b5"]
-    for i, (c, (ex, ey, ez)) in enumerate(zip(colours, card.plug_ends("Height switches plug"))):
+    for i, (c, (ex, ey, ez)) in enumerate(zip(colours, card.plug_ends("J3")[::-1])):
         s = (hx - 1.95 + 1.3 * (i % 4), y0, hz + (-0.65 if i > 3 else 0.65))
         lane = d.CARD_Z - 20.5 - 1.4 * i
-        out.append(("Height switch wires", f"Switch wire {i + 1}",
+        out.append(("Height switch wires", f"Switch wire, pin {8 - i}",
                     route([s, (s[0], -63, lane), (ex, -63, lane), (ex, ey, lane), (ex, ey, ez)], 1.2, 3), c))
     return out

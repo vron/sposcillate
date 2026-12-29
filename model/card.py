@@ -1,35 +1,28 @@
-"""The circuit card.
-
-Until the card is drawn in KiCad this is a mock-up from the placement draft: true sizes, simple shapes.
-Once there is a KiCad board, set KICAD_PCB to it: KiCad then exports the board with its components and
-everything else in the model (box, wires, display, knob) stays as it is.
-"""
-import shutil
-import subprocess
+"""The circuit card, read from the KiCad board: every part is a block of its true size, at its true place."""
 from math import cos, pi, sin
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Circle, Cylinder, Pos, Rectangle, RectangleRounded, Rot, chamfer, extrude, import_step
+from build123d import Align, Axis, Box, Circle, Compound, Cylinder, Pos, Rectangle, RectangleRounded, Rot, chamfer, extrude
 
+import board
 import dimensions as d
 
-KICAD_PCB: Path | None = None       # e.g. Path(__file__).parent.parent / "hardware/card/card.kicad_pcb"
-MAC_KICAD = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+PCB = Path(__file__).parent.parent / "hardware" / "card" / "sposcillate-card.kicad_pcb"
 
-GREEN, BLACK, CHIP, METAL, CAN = "#2f8f4e", "#26282b", "#33363b", "#b9bdc2", "#3b4a63"
-# name, x, y, width, height (seen from the BACK, as in the draft), depth, colour, shape (a number: a plug with that many wires)
-BACK = [
-    ("48 V in", 55, 0, 12.2, 13, 15, GREEN, 2), ("Fuse", 79, 14.5, 12, 11, 4, "#d9c9a3", "box"),
-    ("Motor plug", 69.5, 0, 22.4, 13, 15, GREEN, 4),
-    ("Driver TMC5160A", 33, 48, 14, 12, 2, CHIP, "box"), ("Current sense resistors", 33, 61.5, 14, 7, 2, CHIP, "box"),
-    ("Capacitor 1", 69, 65, 17, 19, d.CAPACITOR_H, CAN, "can"), ("Capacitor 2", 51, 65, 17, 19, d.CAPACITOR_H, CAN, "can"),
-    ("Overvoltage guard", 29, 70, 20, 12, 3, CHIP, "box"), ("5 V and 3.3 V supply", 60, 25, 18, 16, 5, CHIP, "box"),
-    ("STM32", 18, 34, 12, 12, 2, CHIP, "box"), ("Height switches plug", 9, 0, 29.4, 11, 11, GREEN, 8),
-    ("Old driver plug (bypass)", 89, 30, 11, 22.4, 11, GREEN, "box"),
-    ("Switch filters", 12, 14, 24, 6, 2, CHIP, "box"), ("Signal buffer", 62, 14.5, 14, 8, 2, CHIP, "box"),
-    ("USB-C", 0, 36, 9, 10, 4, METAL, "box"), ("Boot and reset buttons", 1, 14, 8, 14, 3, METAL, "box"),
-]
-TRANSISTORS = (50, 42, 34, 22, 2)
+GREEN, CHIP, METAL, CAN, TAN = "#2f8f4e", "#33363b", "#b9bdc2", "#3b4a63", "#c9b38a"
+# height above the card and colour, by the start of the footprint's name. The plugs are from the maker's drawings
+HEIGHTS = {
+    "KEFA_KF2EDGR-5.08": (15.1, "#1d5c33"), "KEFA_KF2EDGR-3.5": (11.1, "#1d5c33"), "CP_Elec_16x17.5": (d.CAPACITOR_H, CAN),
+    "C_0603": (0.9, TAN), "C_0805": (1.4, TAN), "C_1206": (1.8, TAN), "C_1210": (2.7, TAN), "R_0603": (0.5, CHIP), "R_2512": (0.7, CHIP),
+    "D_SMC": (2.6, CHIP), "D_SOD-123": (1.3, CHIP), "LED_0805": (1.0, "#8fd694"), "SOT-23": (1.4, CHIP), "SOIC-8": (1.75, CHIP),
+    "Texas_HSOP-8": (1.7, CHIP), "LQFP-48": (1.6, CHIP), "TQFP-48": (1.2, CHIP), "AO_DFN-8": (1.1, CHIP), "L_Sunlord": (4.5, CHIP),
+    "Fuse_0805": (1.1, "#d9c9a3"), "Fuseholder": (4.0, "#d9c9a3"), "USB_C": (3.3, METAL), "SW_Push": (2.0, METAL),
+}
+FRONT = ("Bourns_PEC11H", "TM1637")                         # soldered by hand on the front, drawn below
+EMPTY = ("PinHeader", "MountingHole", "TestPoint")          # nothing is fitted
+TOGETHER = {"R": "Resistors", "C": "Small capacitors"}      # one line each in the viewer's list
+PLUGS = {"J1": ("48 V plug", 10.0), "J2": ("Motor plug", 10.0), "J3": ("Height switches plug", 9.0)}     # and how far it sticks out
+SIZE, PARTS = board.read(PCB)
 
 # card frame: x right and y up seen from the front, z towards the viewer, z = 0 at the card's front face
 PLACE = Pos(d.CARD_X, d.CARD_FRONT_Y, d.CARD_Z) * Rot(90, 0, 0)
@@ -42,98 +35,68 @@ def world(x, y, z):
     return (d.CARD_X + x, d.CARD_FRONT_Y - z, d.CARD_Z + y)
 
 
-def _behind(x, y, w, h, depth):
-    """A block on the back of the card; x as seen from the back, as in the draft."""
-    return Pos(d.CARD_W - x - w, y, -d.CARD_T - depth) * Box(w, h, depth, align=LOW)
+def check():
+    """The box is drawn for these places. Stop if the board has moved away from them."""
+    holes = {(round(p[1], 1), round(p[2], 1)) for f in PARTS for p in f["pads"] if p[3] == 3.2}
+    want = {(round(x, 1), round(y, 1)) for x, y in d.CARD_HOLES + [(x - d.CARD_X, z - d.CARD_Z) for x, z in d.DISPLAY_HOLES]}
+    knob = next(f["at"] for f in PARTS if f["kind"].startswith(FRONT[0]))
+    if SIZE != (d.CARD_W, d.CARD_H) or holes != want or max(abs(a - b) for a, b in zip(knob, d.KNOB)) > 0.05:
+        raise SystemExit(f"The KiCad board and dimensions.py differ: size {SIZE}, screw holes {sorted(holes)}, knob {knob}")
 
 
-def plug_wires(x, w, n):
-    """Where a plug's wires go in, along the card's lower edge, seen from the front."""
-    return [d.CARD_W - x - w + w / n * (i + .5) for i in range(n)]
-
-
-def plug_ends(name):
-    """The same as points in the machine's axes, 5 mm inside the plug."""
-    x, _, w, _, depth, _, n = next(b[1:] for b in BACK if b[0] == name)
-    return [world(px, 5 - d.PLUG_OUT, -d.CARD_T - depth / 2) for px in plug_wires(x, w, n)]
-
-
-def board():
+def bare_board():
     b = extrude(Pos(d.CARD_W / 2, d.CARD_H / 2) * RectangleRounded(d.CARD_W, d.CARD_H, 2), -d.CARD_T)
-    for x, y in d.CARD_HOLES + [(x - d.CARD_X, z - d.CARD_Z) for x, z in d.DISPLAY_HOLES]:
-        b -= Pos(x, y) * Cylinder(1.6, 10)
-    kx, ky = d.KNOB                                         # knob footprint from the Bourns datasheet
-    for x, y in [(-2.5, -7.5), (0, -7.5), (2.5, -7.5), (-2.5, 7), (2.5, 7)]:
-        b -= Pos(kx + x, ky + y) * Cylinder(0.5, 10)
-    for x in (-6.4, 6.4):
-        b -= Pos(kx + x, ky) * Box(1.4, 2.2, 10)
-    for i in range(4):                                      # display pins
-        b -= Pos(d.CARD_W - 7.4, d.DISPLAY_ON_CARD - 3.81 + 2.54 * i) * Cylinder(0.5, 10)
+    for f in PARTS:
+        for _, x, y, w, h in f["pads"]:
+            if w:
+                b -= Pos(x, y) * (Cylinder(w / 2, 10) if w == h else Box(w, h, 10))
     return b
 
 
-def mock_components():
-    out = [("Board", board(), "#1f6b45")]
-    for n, x, y, w, h, depth, colour, shape in BACK:
-        s = _behind(x, y, w, h, depth)
-        if shape == "can":
-            s = Pos(d.CARD_W - x - w / 2, y + h / 2, -d.CARD_T) * (
-                Pos(0, 0, -1) * Box(w, h, 2) + Pos(0, 0, -depth / 2) * Cylinder(w / 2 - 0.5, depth))
-        elif isinstance(shape, int):                      # the screw part pulls off downwards with its wires
-            out.append((f"{n}, socket on the card", s, "#1d5c33"))
-            n, s = f"{n}, pull-off part", _behind(x, y - d.PLUG_OUT, w, d.PLUG_OUT, depth)
-            for px in plug_wires(x, w, shape):
-                s -= Pos(px, y - d.PLUG_OUT, -d.CARD_T - depth / 2) * Box(2.8, 12, 4)
-        out.append((n, s, colour))
-    x, y, w, h, depth = TRANSISTORS
-    for i in range(8):
-        out.append((f"Motor transistor {i + 1}", _behind(x + 1.5 + 8.2 * (i % 4), y + 3 + 10 * (i // 4), 6, 6, depth), CHIP))
-    return out
+def _block(x0, x1, y0, y1, height):
+    return Pos(x0, y0, -d.CARD_T - height) * Box(x1 - x0, y1 - y0, height, align=LOW)
 
 
-def kicad_cli():
-    exe = shutil.which("kicad-cli") or (MAC_KICAD if Path(MAC_KICAD).exists() else None)
-    if not exe:
-        raise SystemExit("KiCad is needed to export the card: https://www.kicad.org/download/")
-    return exe
+def plug_ends(ref):
+    """Where a plug's wires end, in the machine's axes, in the order of its pins: 5 mm inside the loose half."""
+    f = next(f for f in PARTS if f["ref"] == ref)
+    return [world(p[1], 5 - PLUGS[ref][1], -d.CARD_T - _height(f)[0] / 2) for p in f["pads"]]
 
 
-def from_kicad(pcb: Path, out: Path):
-    """Export a KiCad board with its components and return it as (name, shape, colour) in the card frame."""
-    out.mkdir(parents=True, exist_ok=True)
-    step = out / (pcb.stem + ".step")
-    log = subprocess.run([kicad_cli(), "pcb", "export", "step", "--force", "--subst-models", "-o", step, pcb],
-                         check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
-    for line in log.splitlines():                           # KiCad leaves a component out without failing
-        if "Could not add" in line:
-            print("KiCad:", line)
-    leaves = []
-
-    def walk(s):
-        if s.children:
-            for c in s.children:
-                walk(c)
-        elif s.solids():
-            leaves.append(s)
-    walk(import_step(step))
-
-    def area(s):
-        b = s.bounding_box().size
-        return b.X * b.Y
-    b = max(leaves, key=area)                               # the bare board gives the origin
-    lo, hi = b.bounding_box().min, b.bounding_box().max
-    move = Pos(-lo.X, -lo.Y, -hi.Z)
-
-    def colour(s):
-        c = s.color
-        return "#%02x%02x%02x" % tuple(round(255 * v) for v in tuple(c)[:3]) if c else METAL
-
-    return [("Board" if s is b else s.label or "part", move * s, "#1f6b45" if s is b else colour(s)) for s in leaves]
+def _height(f):
+    for kind, h in HEIGHTS.items():
+        if f["kind"].startswith(kind):
+            return h
+    raise SystemExit(f"{f['ref']}: no height for {f['kind']} in card.py")
 
 
-def components(out: Path):
-    parts = from_kicad(KICAD_PCB, out) if KICAD_PCB else mock_components()
-    return [(n, PLACE * s, c) for n, s, c in parts]
+def components():
+    check()
+    out, many = [("Board", bare_board(), "#1f6b45")], {}
+    for f in PARTS:
+        if f["kind"].startswith(FRONT + EMPTY):
+            continue
+        height, colour = _height(f)
+        x0, x1, y0, y1 = f["box"]
+        s = _block(x0, x1, y0, y1, height)
+        letter = f["ref"][0]
+        if f["kind"].startswith("CP_"):
+            x, y = f["at"]
+            s = Pos(x, y, -d.CARD_T) * (Pos(0, 0, -1) * Box(x1 - x0, y1 - y0, 2) + Pos(0, 0, -height / 2) * Cylinder(8, height))
+        elif letter in TOGETHER:
+            many.setdefault(letter, []).append(s)
+            continue
+        if f["ref"] in PLUGS:                               # the loose half pulls off downwards with its wires
+            name, sticks_out = PLUGS[f["ref"]]
+            out.append((f"{name}, socket on the card", s, colour))
+            s = _block(x0, x1, -sticks_out, 0, height)
+            for p in f["pads"]:
+                s -= Pos(p[1], -sticks_out, -d.CARD_T - height / 2) * Box(2.6, 12, 4)
+            out.append((f"{name}, pull-off part", s, GREEN))
+        else:
+            out.append((f"{f['ref']} {f['value']}", s, colour))
+    out += [(f"{TOGETHER[k]} ({len(v)})", Compound(children=v), HEIGHTS["R_0603" if k == "R" else "C_0603"][1]) for k, v in many.items()]
+    return [(n, PLACE * s, c) for n, s, c in out]
 
 
 def front_parts():
@@ -151,7 +114,7 @@ def front_parts():
         seg = s if seg is None else seg + s
     pins = None
     for i in range(4):
-        p = Pos(42.6, -3.81 + 2.54 * i, 0.5) * Box(0.6, 0.6, 8)
+        p = Pos(-42.4, -3.81 + 2.54 * i, 0.5) * Box(0.6, 0.6, 8)
         pins = p if pins is None else pins + p
     module -= pins
     K = Pos(*d.KNOB)
