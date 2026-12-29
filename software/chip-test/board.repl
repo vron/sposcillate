@@ -1,0 +1,75 @@
+// The processor, and what the card connects it to.
+using "platforms/cpus/stm32f072.repl"
+
+// Renode's own clock control never says that the 48 MHz clock is chosen.
+rcc: @ none
+
+clocks: Python.PythonPeripheral @ sysbus 0x40021000
+    size: 0x400
+    initable: true
+    script: '''
+if request.isInit:
+    regs = {}
+elif request.isWrite:
+    regs[request.offset] = request.value
+else:
+    value = regs.get(request.offset, 0)
+    if request.offset == 0x00:
+        value |= (value | 1) << 1 & 0x02020002
+    elif request.offset == 0x04:
+        value = value & ~0xC | (value & 3) << 2
+    elif request.offset == 0x24:
+        value |= (value & 1) << 1
+    elif request.offset == 0x34:
+        value |= (value & 0x10001) << 1
+    request.value = value
+'''
+
+// Only settings that the firmware reads back.
+power: Memory.MappedMemory @ sysbus 0x40007000
+    size: 0x400
+
+flashSettings: Memory.MappedMemory @ sysbus 0x40022000
+    size: 0x400
+
+adc: @ none
+
+converter: Analog.Converter @ sysbus 0x40012400
+    -> nvicInput12@2
+
+timer2: @ none
+
+timer3: @ none
+
+timer15: @ none
+
+clockTimer: Timers.ClockTimer @ sysbus 0x40000000
+    -> nvic@15
+
+// Counts the knob's pulses. The scenarios write the number.
+knobCounter: Memory.MappedMemory @ sysbus 0x40000400
+    size: 0x400
+
+// The step timer, the motor driver, the motor, the switches and the display.
+card: Miscellaneous.Card @ {
+        sysbus 0x40014000;
+        spi1
+    }
+    IRQ -> nvic@20
+    SwitchLow -> gpioPortA@15
+    SwitchHigh -> gpioPortB@3
+    EmergencyLow -> gpioPortB@6
+    EmergencyHigh -> gpioPortB@7
+    Button -> gpioPortB@8
+    DriverErrorLow -> gpioPortB@1
+
+gpioPortA:
+    1 -> card@0
+    4 -> card@1
+
+gpioPortB:
+    0 -> card@2
+    [10, 11] -> card@[3, 4]
+
+gpioPortC:
+    14 -> card@5

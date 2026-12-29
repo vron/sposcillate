@@ -68,10 +68,10 @@ Leave extra room for cables and for screwdriver access at the terminals.
 
 ### Display AZDelivery TM1637, 6 digits
 
-- **No maker's drawing found.** Check with a caliper before the card is drawn for real.
+- **No maker's drawing found.** Check with a caliper before you solder it on the card.
 - Four holes 84 × 20 apart, and digits 76 × 19 standing 8 above the module's board: from the CAD model of the planer's lid, which this display is mounted in.
-- Board about 90 × 26, and four pins 2.54 apart, centred on one short side, about 0.6 outside the line between the holes: scaled from a photo, ±0.5.
-- Pins from the photo: CLK, DIO, GND, VCC. Runs on 5 V.
+- Board about 90 × 26, and four pins 2.54 apart, centred on the left short side seen from the front, about 0.6 outside the line between the holes: scaled from a photo, ±0.5.
+- Pins from the photo, from the top: VCC, GND, DIO, CLK. Runs on 5 V.
 
 ### Lift shaft on the machine
 
