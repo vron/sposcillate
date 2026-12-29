@@ -26,16 +26,25 @@ def wires():
     hx, hz, _ = parts.CABLE_HOLES["mains"]
     y0 = d.BOX_IN_Y - 3
     out.append(("Mains", "Mains cable 230 V", route([(hx, 40, hz), (hx, y0, hz)], 7.5, 5), GREY))
-    for i, (t, c) in enumerate([("L", BROWN), ("N", BLUE), ("earth", EARTH)]):
-        x, y, z = parts.psu_terminal(t)
-        at = hx + 2.7 * (i - 1)
-        out.append(("Mains", f"Mains {t}", route([(at, y0, hz), (at, y, hz), (at, y, z), (x, y, z)], 2.6, 2.5), c))
+    # L and N go through the switch at the bottom right of the panel, earth straight to the supply
+    (ilx, iz), (inx, _), (olx, oz), (onx, _) = parts.switch_tabs()
+    end = d.PANEL_OUT_Y + d.SW_DEPTH + d.SW_TAB + 1
+    (x, y, zl), (_, _, zn), (_, _, ze) = (parts.psu_terminal(t) for t in ("L", "N", "earth"))
+    for name, c, pts in [
+        ("L to the switch", BROWN, [(59.5, y0, hz), (59.5, -36, hz), (59.5, -36, iz), (ilx, -36, iz), (ilx, end, iz)]),
+        ("N to the switch", BLUE, [(56.2, y0, hz), (56.2, -32, hz), (56.2, -32, iz), (inx, -32, iz), (inx, end, iz)]),
+        ("L to the supply", BROWN, [(olx, end, oz), (olx, -29.3, oz), (59.5, -29.3, oz), (59.5, -29.3, zl), (x, -29.3, zl), (x, y, zl)]),
+        ("N to the supply", BLUE, [(onx, end, oz), (onx, -26.5, oz), (55.7, -26.5, oz), (55.7, -26.5, zn), (x, -26.5, zn), (x, y, zn)]),
+        ("earth", EARTH, [(53, y0, hz), (53, -14, hz), (53, -14, ze), (53, -23, ze), (x, -23, ze)]),
+    ]:
+        out.append(("Mains", f"Mains {name}", route(pts, 2.6, 1.6), c))
     # 48 V from the supply to the card, between the supply and the card
-    for t, c, y1, bend, up in [("-V 2", BLACK, -43.0, -150.0, 67), ("+V 1", RED, -40.0, -154.0, 73)]:
+    for t, c, y1, bend, up in [("-V 1", BLACK, -43.0, -150.0, 67), ("+V 1", RED, -40.0, -154.0, 73)]:
         x, y, z = parts.psu_terminal(t)
         ex, ey, ez = card.world(0, up, -d.CARD_T - 6)
+        lane = -107.0 if t[0] == "-" else -116.0
         out.append(("48 V", f"48 V {'minus' if t[0] == '-' else 'plus'}",
-                    route([(x, y, z), (x, y1, z), (bend, y1, z), (bend, y1, ez), (ex - 6, y1, ez), (ex - 6, ey, ez), (ex + 6, ey, ez)], 2.6, 2), c))
+                    route([(x, y, z), (x, -26, z), (x, -26, lane), (x, y1, lane), (bend, y1, lane), (bend, y1, ez), (ex - 6, y1, ez), (ex - 6, ey, ez), (ex + 6, ey, ez)], 2.6, 2), c))
     # motor to the card: over the motor's end and down along the box's left side
     mx, top = -d.GB_AXIS_TO_MOTOR - d.M_LEN + 8, d.M_SQ / 2 - d.GB_WORM_OFFSET
     for i, c in enumerate([BLACK, GREEN, RED, BLUE]):
@@ -43,6 +52,16 @@ def wires():
         m, x, y, over = mx + 2.4 * (3 - i), ex - 11.6 + 2.2 * i, -30.0, top + 12 - 2.4 * i
         out.append(("Motor wires", f"Motor wire {i + 1}",
                     route([(m, y, top), (m, y, over), (x, y, over), (x, y, ez), (x, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
+    # the display's four wires, in front of the motor
+    px, py = d.DISPLAY_PLUG
+    for i, c in enumerate([BLACK, RED, "#e2c931", GREEN]):
+        a, y, z = card.display_pin(i)
+        ex, ey, ez = card.world(px - 3.8 + 2.54 * i, py, 7)
+        lane = d.PANEL_IN_Y + 2.2
+        x = a + 5 + 2 * i
+        out.append(("Display wires", f"Display wire {i + 1}",
+                    route([(a, y, z), (a, y + 3, z), (x, y + 3, z), (x, lane, z), (x, lane, -30 + 2 * i), (ex, lane, -30 + 2 * i),
+                           (ex, lane, ez), (ex, ey, ez)], 1.1, 0.9), c))
     # the eight existing wires from the height switches, from inside the machine
     hx, hz, _ = parts.CABLE_HOLES["switches"]
     out.append(("Height switch wires", "Cable from the height switches", route([(hx, 40, hz), (hx, y0, hz)], 5.6, 5), GREY))

@@ -35,10 +35,16 @@ axis, at the front face of the white plate.
 
 ## The box and the drive
 
-Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it. The gearbox decides the depth: it is
-63 mm deep and lies on the milled wood, so the box's front is 54.5 mm in front of the plywood. The box has no back wall behind
-the motor and the gearbox. The card hangs on the front panel, partly in front of the supply, so parts on the right half of its
-back must stay under about 15 mm.
+Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it and to 10 mm under the gearbox. The
+gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box's front is 59.5 mm in front of the plywood.
+The 10 mm leave room for the shaft adapter's transition. The box has no back wall behind the motor and the gearbox.
+
+The display is screwed to the front panel above the motor and has four wires to the card. The card, with the knob, hangs on the
+panel below the motor, partly in front of the supply, so parts on the right half of its back must stay under about 15 mm.
+
+The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits at the bottom right, in front of the supply's
+terminals, because it needs about 35 mm behind the panel. Use insulated push-on connectors: the 48 V terminals are close by.
+Where its tabs sit is a guess.
 
 The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
 12 MPa in shear at 6 Nm, the torque measured at the lift shaft, and about 30 MPa at 15 Nm, roughly what the motor can give at
@@ -59,6 +65,6 @@ wires end where the mock-up has its plugs, so check those points in `wires.py`.
 - The gearbox is from the shop's drawing. Its depth, 63 mm, is from another maker's NMRV030. Measure it when it arrives.
 - The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's
   printer, 250 × 250 mm.
-- The **plywood** is 18 mm, milled down to 5 mm behind the box. Its outline is only a guess.
+- The **plywood** is 18 mm, milled down behind the box. Its outline is only a guess.
 - The machine around the lift shaft is partly read from photos. Click a part in the viewer to see its source.
 - Screws are drawn without thread.

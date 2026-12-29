@@ -55,12 +55,14 @@ WOOD_POCKET_T = 5.0      # left where it is milled down behind the electronics b
 WOOD_FRONT_Y = -WOOD_T
 
 # --- the drive's place (draft) -------------------------------------------------------------------
-GB_BACK_Y = -WOOD_POCKET_T               # the gearbox's round face lies on the milled wood
+GB_PAD_T = 10.0                          # wood left under the gearbox; 5 more than elsewhere, for the adapter's transition
+GB_BACK_Y = -GB_PAD_T                    # the gearbox's round face lies on it
 GB_MID_Y = GB_BACK_Y - GB_FACE_D / 2     # the motor's axis
 GB_FRONT_Y = GB_BACK_Y - GB_FACE_D
 
 # --- printed adapter, lift shaft to gearbox, and motor sleeve (draft) --------------------------------
-ADAPTER_D = 44.0         # passes the 48 hole
+ADAPTER_D = 37.0         # leaves 3.2 outside the pin's slot
+ADAPTER_NECK_D = 20.0    # the transition widens from here
 ADAPTER_END_Y = 26.0     # the inner plate is at 30.5
 ADAPTER_BORE, ADAPTER_SLOT_W, ADAPTER_SLOT_R = 18.3, 5.4, 15.3     # slot on both sides, the pin may stick out of both
 STUB_D, STUB_KEY_W, STUB_KEY_TOP = 13.8, 4.8, 9.0
@@ -87,9 +89,20 @@ PSU_X, PSU_Z = -108.0, -161.0       # the supply's lower left corner; it lies wi
 # --- the card (draft 3 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
 CARD_X, CARD_Z = -158.0, -146.0      # lower left corner seen from the front
-DISPLAY_FACE = 3.0 + 1.6 + 8.0      # card front to the digits' face
+DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
-DISPLAY_Y = 70.0
-CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]
-DISPLAY_HOLES = [(x, DISPLAY_Y + d) for x in (8.0, 92.0) for d in (-10.0, 10.0)]
+KNOB_D, KNOB_H = 50.0, 17.0
+CARD_HOLES = [(x, y) for x in (4.0, 96.0) for y in (4.0, 81.0)]
+DISPLAY_PLUG = (62.0, 74.0)         # on the card's front, for the display's four wires (draft)
+
+# --- the display, screwed to the front panel above the motor ---------------------------------------------
+DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], 20.0      # its middle, straight above the knob
+DISPLAY_HOLES = [(DISPLAY_X + x, DISPLAY_Z + z) for x in (-42.0, 42.0) for z in (-10.0, 10.0)]
+
+# --- mains switch Marquardt 1935.3112, two-pole (maker's drawing; the tabs' places are estimates) ----------
+SW_X, SW_Z = 50.0, -138.0           # in front of the supply's terminals, the only place that is deep enough
+SW_CUT_W, SW_CUT_H = 22.1, 30.5     # for a 3 mm panel
+SW_BEZEL_W, SW_BEZEL_H = 27.6, 36.4
+SW_DEPTH, SW_TAB = 26.65, 8.64
+SW_TAB_X, SW_TAB_Z = 5.0, 7.0

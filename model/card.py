@@ -6,9 +6,10 @@ everything else in the model (box, wires, display, knob) stays as it is.
 """
 import shutil
 import subprocess
+from math import cos, pi, sin
 from pathlib import Path
 
-from build123d import Align, Box, Circle, Cylinder, Pos, Rectangle, RectangleRounded, Rot, extrude, import_step
+from build123d import Align, Axis, Box, Circle, Cylinder, Pos, Rectangle, RectangleRounded, Rot, chamfer, extrude, import_step
 
 import dimensions as d
 
@@ -32,6 +33,7 @@ TRANSISTORS = (50, 42, 34, 22, 2)
 
 # card frame: x right and y up seen from the front, z towards the viewer, z = 0 at the card's front face
 PLACE = Pos(d.CARD_X, d.CARD_FRONT_Y, d.CARD_Z) * Rot(90, 0, 0)
+DISPLAY_PLACE = Pos(d.DISPLAY_X, d.CARD_FRONT_Y, d.DISPLAY_Z) * Rot(90, 0, 0)     # same, from the display's middle
 LOW = (Align.MIN, Align.MIN, Align.MIN)
 
 
@@ -47,15 +49,13 @@ def _behind(x, y, w, h, depth):
 
 def board():
     b = extrude(Pos(d.CARD_W / 2, d.CARD_H / 2) * RectangleRounded(d.CARD_W, d.CARD_H, 2), -d.CARD_T)
-    for x, y in d.CARD_HOLES + d.DISPLAY_HOLES:
+    for x, y in d.CARD_HOLES:
         b -= Pos(x, y) * Cylinder(1.6, 10)
     kx, ky = d.KNOB                                         # knob footprint from the Bourns datasheet
     for x, y in [(-2.5, -7.5), (0, -7.5), (2.5, -7.5), (-2.5, 7), (2.5, 7)]:
         b -= Pos(kx + x, ky + y) * Cylinder(0.5, 10)
     for x in (-6.4, 6.4):
         b -= Pos(kx + x, ky) * Box(1.4, 2.2, 10)
-    for i in range(4):                                      # display pins
-        b -= Pos(d.CARD_W - 7.4, d.DISPLAY_Y - 3.81 + 2.54 * i) * Cylinder(0.5, 10)
     return b
 
 
@@ -73,6 +73,8 @@ def mock_components():
                 at = (d.CARD_W - x - w, y + step * (i + .5)) if left else (d.CARD_W - x - w + step * (i + .5), y)
                 s -= Pos(*at, -d.CARD_T - depth / 2) * (Box(14, 2.8, 4) if left else Box(2.8, 12, 4))
         out.append((n, s, colour))
+    px, py = d.DISPLAY_PLUG
+    out.append(("Display plug", Pos(px, py) * Box(12.5, 6, 7, align=(Align.CENTER, Align.CENTER, Align.MIN)), METAL))
     x, y, w, h, depth = TRANSISTORS
     for i in range(8):
         out.append((f"Motor transistor {i + 1}", _behind(x + 1.5 + 8.2 * (i % 4), y + 3 + 10 * (i // 4), 6, 6, depth), CHIP))
@@ -124,34 +126,44 @@ def components(out: Path):
     return [(n, PLACE * s, c) for n, s, c in parts]
 
 
+def display_pin(i):
+    """Solder points of the display's four wires, on the back of its board, in the machine's axes."""
+    return d.DISPLAY_X + 42.6, d.CARD_FRONT_Y - 3, d.DISPLAY_Z - 3.81 + 2.54 * i
+
+
 def front_parts():
-    """What the owner solders on the front: the display module and the knob."""
-    y = d.DISPLAY_Y
-    module = extrude(Pos(d.CARD_W / 2, y, 3) * Rectangle(90, 26), 1.6)
-    for hx, hy in d.DISPLAY_HOLES:
-        module -= Pos(hx, hy, 3) * Cylinder(1.6, 10)
-    digits = Pos(d.CARD_W / 2, y, 4.6 + 4) * Box(76, 19, 8)
+    """The display module on the front panel, and the knob that the owner solders on the card."""
+    module = extrude(Pos(0, 0, 3) * Rectangle(90, 26), 1.6)
+    for hx, hz in d.DISPLAY_HOLES:
+        module -= Pos(hx - d.DISPLAY_X, hz - d.DISPLAY_Z, 3) * Cylinder(1.6, 10)
+    digits = Pos(0, 0, 4.6 + 4) * Box(76, 19, 8)
     seg = None
     for i in range(6):                                      # six lit eights, 0.2 into the face
-        c = Pos(d.CARD_W / 2 - 31.75 + 12.7 * i, y, d.DISPLAY_FACE - 0.1)
+        c = Pos(-31.75 + 12.7 * i, 0, d.DISPLAY_FACE - 0.1)
         eight = Rectangle(7.6, 14.2) - Pos(0, 3.4) * Rectangle(4.6, 5) - Pos(0, -3.4) * Rectangle(4.6, 5)
         s = c * extrude(eight, 0.1)
         digits -= s
         seg = s if seg is None else seg + s
-    pins = None
-    for i in range(4):
-        p = Pos(d.CARD_W - 7.4, y - 3.81 + 2.54 * i, 0.5) * Box(0.6, 0.6, 8)
-        pins = p if pins is None else pins + p
-    module -= pins
-    kx, ky = d.KNOB
-    K = Pos(kx, ky)
+    K = Pos(*d.KNOB)
     body = K * Pos(0, 0, 3.25) * Box(11.8, 12, 6.5)
     for px, py in [(-2.5, -7.5), (0, -7.5), (2.5, -7.5), (-2.5, 7), (2.5, 7)]:
         body += K * Pos(px, py, -0.6) * Box(0.8, 0.6, 5)
     thread = K * Pos(0, 0, 10) * Cylinder(3.5, 7)
     shaft = K * (Pos(0, 0, 20) * Cylinder(3, 13) - Pos(3 + 1.5, 0, 21.5) * Box(6, 8, 10.01))
-    cap = K * Pos(0, 0, 15) * extrude(Circle(17), 14) - shaft
-    out = [("Display module", module, "#23415f"), ("Digits", digits, "#15171a"), ("Lit segments", seg, "#4aa3ff"),
-           ("Display pins", pins, "#c9a94e"), ("Knob encoder", body, "#8f969e"), ("Knob thread", thread, METAL),
-           ("Knob shaft", shaft, METAL), ("Knob cap", cap, "#3a3d42")]
-    return [(n, PLACE * s, c) for n, s, c in out]
+    out = [("Display module", module, "#23415f"), ("Digits", digits, "#15171a"), ("Lit segments", seg, "#4aa3ff")]
+    out = [(n, DISPLAY_PLACE * s, c) for n, s, c in out]
+    return out + [(n, PLACE * s, c) for n, s, c in
+                  [("Knob encoder", body, "#8f969e"), ("Knob thread", thread, METAL), ("Knob shaft", shaft, METAL)]]
+
+
+def knob():
+    """Printed knob with grip grooves; pushes on the encoder's shaft, 6 mm with a flat."""
+    z0 = d.DISPLAY_FACE + 2                                 # 2 mm from the panel, so that it can be pushed
+    r = d.KNOB_D / 2
+    k = chamfer(extrude(Pos(0, 0, z0) * Circle(r), d.KNOB_H).edges().sort_by(Axis.Z)[-1], 1.5)
+    for i in range(24):
+        a = 2 * pi * i / 24
+        k -= Pos((r + 1.2) * cos(a), (r + 1.2) * sin(a), z0 + d.KNOB_H / 2) * Cylinder(2, d.KNOB_H + 2)
+    k -= Pos(0, 0, 21) * (Cylinder(3.05, 13) & Pos(-1.45, 0, 0) * Box(6, 8, 13))      # flat 1.55 from the middle
+    k -= Pos(0, 0, 15) * Cylinder(3.6, 3.0)
+    return PLACE * Pos(*d.KNOB) * k

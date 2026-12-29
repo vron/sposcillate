@@ -26,6 +26,7 @@ def items(out: Path) -> list[Item]:
     metal, frame, alu, steel = "#b9bdc2", "#2b2d30", "#c9cdd2", "#8d939b"
     m_metal, m_stack, m_shaft = p.motor()
     psu, psu_block, psu_screws = p.supply()
+    sw, sw_rocker, sw_tabs = p.mains_switch()
     stop, stop_button = p.emergency_stop()
     r = [
         Item("Machine", "White front plate", p.front_plate(), "#e9e8e2", ESTIMATE,
@@ -43,14 +44,18 @@ def items(out: Path) -> list[Item]:
         Item("Drive", "Motor body", m_stack, frame, DRAWING, "57HS76-3004A08-A20-02. The drawing is of a similar motor."),
         Item("Drive", "Motor shaft", m_shaft, metal, MEASURED),
         Item("Wood", "Plywood front, 18 mm", p.plywood(), "#d9b98a", ESTIMATE,
-             "18 mm, milled down to 5 mm behind the box. Its outline is not decided."),
-        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Fourth rough version. Open behind motor and gearbox.", "box", (-90, 0, 0)),
-        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Fourth rough version. Carries the card. Ribs on the inside.",
+             "18 mm, milled down to 5 mm behind the box and 10 mm under the gearbox. Its outline is not decided."),
+        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Fifth rough version. Open behind motor and gearbox.", "box", (-90, 0, 0)),
+        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Fifth rough version. Carries the card. Ribs on the inside.",
              "front-panel", (-90, 0, 0)),
         Item("Printed parts", "Shaft adapter", p.adapter(), "#e25fa8", DRAFT,
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
+        Item("Printed parts", "Knob, 50 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
         Item("Printed parts", "Motor shaft sleeve", p.motor_sleeve(), "#c9a94e", DRAFT,
              "First version, 8 to 11 mm, glued on. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 90, 0)),
+        Item("Mains", "Mains switch", sw, frame, DRAWING, "Marquardt 1935.3112, two-pole. Cuts both mains wires."),
+        Item("Mains", "Mains switch rocker", sw_rocker, "#c8372d", ESTIMATE),
+        Item("Mains", "Mains switch tabs", sw_tabs, "#c9a94e", ESTIMATE, "6.3 mm tabs. Their places are a guess."),
         Item("Supply", "Supply LRS-150F-48", psu, "#aeb4ba", DRAWING),
         Item("Supply", "Supply terminals", psu_block, frame, ESTIMATE, "The order of the terminals is from the drawing."),
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
@@ -58,7 +63,7 @@ def items(out: Path) -> list[Item]:
     source = DRAWING if card.KICAD_PCB else DRAFT
     note = "From KiCad." if card.KICAD_PCB else "Placement draft 3. Not a routed board yet."
     r += [Item("Card", n, s, c, source, note) for n, s, c in card.components(out)]
-    r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) or n == "Knob cap" else DRAWING)
+    r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) else DRAWING)
           for n, s, c in card.front_parts()]
     r += [Item(g, n, s, c, DRAFT, "Route is a suggestion.") for g, n, s, c in w.wires()]
     r += [Item("Screws", n, s, "#7f868e", DRAFT, "Drawn without thread.") for n, s in p.screws()]

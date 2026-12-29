@@ -140,7 +140,8 @@ def adapter():
     y0, web = d.GB_BACK_Y + 0.5, d.SHAFT_END_Y - 0.4
     k = d.STUB_KEY_W / 2
     a = cyl_y(d.STUB_D, d.STUB_END_Y, y0) + box(-k, k, d.STUB_END_Y, y0, 0, d.STUB_KEY_TOP)
-    a += cyl_y(d.ADAPTER_D, y0, d.ADAPTER_END_Y) - cyl_y(d.ADAPTER_BORE, web, d.ADAPTER_END_Y + 1)
+    a += loft([Pos(0, y0, 0) * IN * Circle(d.ADAPTER_NECK_D / 2), Pos(0, 0, 0) * IN * Circle(d.ADAPTER_D / 2)])
+    a += cyl_y(d.ADAPTER_D, 0, d.ADAPTER_END_Y) - cyl_y(d.ADAPTER_BORE, web, d.ADAPTER_END_Y + 1)
     a -= cyl_y(d.STUB_BOLT_D, d.STUB_END_Y - 1, web + 1)
     a -= Pos(0, web - 3, 0) * IN * Cone(2.75, 5.75, 3.001, align=(Align.CENTER, Align.CENTER, Align.MIN))
     y, w, r = d.SHAFT_END_Y + d.PIN_FROM_END, d.ADAPTER_SLOT_W / 2, d.ADAPTER_SLOT_R
@@ -165,6 +166,7 @@ def plywood():
     w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
+    w += box(-42, 42, -d.GB_PAD_T, -d.WOOD_POCKET_T, -d.GB_NEAR - 1, d.BOX_Z[1] - 0.5)      # thicker under the gearbox
     w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
     return w - plate_holes(-30, 5)
@@ -215,18 +217,20 @@ def front_panel():
     # ribs: a frame just inside the box's walls, and a grid over the supply and around the card
     rim, e, post = 0.4, y1 + d.RIB_H, d.POST + 0.6
     ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + d.RIB_W), (bx0 + post, -46.0, bz1 - rim - d.RIB_W, bz1 - rim)]
-    ribs += [(x, x + s * d.RIB_W, bz0 + post, bz1 - post) for x, s in ((bx0 + rim, 1), (bx1 - rim, -1))]
+    ribs += [(bx0 + rim, bx0 + rim + d.RIB_W, bz0 + post, bz1 - post),
+             (bx1 - rim - d.RIB_W, bx1 - rim, d.SW_Z + d.SW_BEZEL_H / 2 + 2, bz1 - post)]
     mid = d.CARD_Z + 46.0
     ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t)]
     ribs += [(x - t, x + t, bz0 + 1, mid) for x in (d.CARD_X + 36, d.CARD_X + 80, -20.0, 22.0)]
-    ribs += [(x - t, x + t, mid, -63.0) for x in (-20.0, 22.0)] + [(x - t, x + t, 4.0, bz1 - 1) for x in (-130.0, -90.0)]
-    ribs += [(bx0 + 1, -50.0, 19.0 - t, 19.0 + t)]         # none in front of motor and gearbox
+    ribs += [(x - t, x + t, mid, -63.0) for x in (-20.0, 22.0)]      # none in front of motor and gearbox
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
-    bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(at(*h), d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
+    bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
     for (x, z), end in bosses:
         p += cyl_y(7 if end == d.CARD_FRONT_Y else 6, y1, end, x, z)
-    x, z = at(d.CARD_W / 2, d.DISPLAY_Y)
+    x, z = d.SW_X, d.SW_Z
+    p -= box(x - d.SW_CUT_W / 2, x + d.SW_CUT_W / 2, y0 - 1, y1 + 10, z - d.SW_CUT_H / 2, z + d.SW_CUT_H / 2)
+    x, z = d.DISPLAY_X, d.DISPLAY_Z
     p -= box(x - 38.4, x + 38.4, y0 - 1, y1 + 10, z - 9.9, z + 9.9)
     x, z = at(*d.KNOB)
     p -= cyl_y(7.6, y0 - 1, y1 + 1, x, z)
@@ -269,6 +273,25 @@ def supply():
     return stand * case, stand * block, stand * screws
 
 
+def mains_switch():
+    x, z, y = d.SW_X, d.SW_Z, d.PANEL_OUT_Y
+    w, h = d.SW_BEZEL_W / 2, d.SW_BEZEL_H / 2
+    body = box(x - w, x + w, y - 3, y, z - h, z + h) - box(x - 8, x + 8, y - 4, y - 1, z - 13, z + 13)
+    body += box(x - 10.9, x + 10.9, y - 0.5, y + d.SW_DEPTH, z - 15, z + 15)
+    rocker = extrude(Plane((x, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Polygon(
+        (y - 1, z - 12.8), (y - 3.5, z - 12.8), (y - 4, z), (y - 7, z + 12.8), (y - 1, z + 12.8), align=None), 7.8, both=True)
+    tabs = None
+    for tx, tz in switch_tabs():
+        t = box(tx - 3.15, tx + 3.15, y + d.SW_DEPTH, y + d.SW_DEPTH + d.SW_TAB, tz - 0.4, tz + 0.4)
+        tabs = t if tabs is None else tabs + t
+    return body, rocker, tabs
+
+
+def switch_tabs():
+    """In L, in N, out L, out N."""
+    return [(d.SW_X + sx * d.SW_TAB_X, d.SW_Z + sz * d.SW_TAB_Z) for sz in (1, -1) for sx in (1, -1)]
+
+
 # ---------------------------------------------------------------- screws (plain shanks, no thread)
 def _socket_screw(dia, length, head_d, head_h, key):
     """Head on top of z = 0, shank down."""
@@ -282,7 +305,7 @@ FRONT = Rot(90, 0, 0)        # local z out of the machine, towards the viewer
 def screws():
     out = []
     for i, (x, z) in enumerate(BOLTS):                     # from inside the machine into the gearbox
-        out.append((f"M6 x 16 gearbox screw {i + 1}", Pos(x, d.PLATE_T + 1.6, z) * IN * _socket_screw(6, 16, 10, 6, 5)))
+        out.append((f"M6 x 25 gearbox screw {i + 1}", Pos(x, d.PLATE_T + 1.6, z) * IN * _socket_screw(6, 25, 10, 6, 5)))
         out.append((f"M6 washer {i + 1}", cyl_y(12, d.PLATE_T, d.PLATE_T + 1.6, x, z) - cyl_y(6, 0, 9, x, z)))
     for i, (x, z) in enumerate(PLATE_SCREWS):
         out.append((f"M5 x 20 box screw {i + 1}", Pos(x, d.BOX_IN_Y, z) * FRONT * _socket_screw(5, 20, 8.5, 5, 4)))
@@ -292,7 +315,7 @@ def screws():
         out.append((f"M3 x 10 panel screw {i + 1}", Pos(x, d.PANEL_OUT_Y, z) * FRONT * _socket_screw(3, 10, 5.5, 3, 2.5)))
     head = extrude(Circle(4.8), -0.2) + Pos(0, 0, -3) * Cone(2.5, 4.8, 2.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
     y = d.SHAFT_END_Y - 0.5
-    out.append(("M5 x 60 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -60))))
+    out.append(("M5 x 70 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -70))))
     out.append(("M5 washer in the gearbox", cyl_y(10, d.STUB_END_Y - 1, d.STUB_END_Y) - cyl_y(5, -90, 0)))
     nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), -4.7)
     out.append(("M5 nut in the gearbox", Pos(0, d.STUB_END_Y - 1, 0) * IN * nut))
@@ -300,8 +323,8 @@ def screws():
         y = d.CARD_FRONT_Y + d.CARD_T
         out.append((f"M3 x 6 card screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
     for i, (cx, cy) in enumerate(d.DISPLAY_HOLES):
-        y = d.CARD_FRONT_Y + d.CARD_T
-        out.append((f"M3 x 12 display screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 12, 5.5, 3, 2.5)))
+        y = d.CARD_FRONT_Y - 3
+        out.append((f"M3 x 6 display screw {i + 1}", Pos(cx, y, cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
     for sx in (-1, 1):
         for sz in (-1, 1):
             at = Pos(-d.GB_AXIS_TO_MOTOR - 9, d.GB_MID_Y + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2 - d.GB_WORM_OFFSET)
