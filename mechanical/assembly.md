@@ -3,7 +3,7 @@
 The parts and screws are listed in [bom.csv](../hardware/bom.csv). To see where something goes, build the viewer with
 `model/build` and open `model/out/viewer.html`; every screw has its name there.
 
-**These steps are planned from the model, not tried.** The card has to be made first, see [card](../hardware/card/README.md).
+**These steps are planned from the model, not tried.** The card must be made, soldered and [tested](../hardware/card/README.md#first-power-up) first.
 
 **Unplug the machine before you start, and keep it unplugged until step 8.** The box holds 230 V. If you are not
 used to mains wiring, or local rules ask for it, let an electrician do step 5.
@@ -58,12 +58,14 @@ Three cables end in green plugs: 48 V, motor and height switches. The wires in e
 
 - Make them about 15 cm longer than needed, so that the lid can be turned over beside the box.
 - Use red and black for 48 V, never the mains colours.
-- The motor's wire colours are on its label or data sheet. Two wires with about 1 ohm between them belong to the same winding.
+- The names of the wires are printed on the card, by each plug.
+- The motor's wire colours are on its label or data sheet. Two wires with about 1 ohm between them belong to the same winding: one winding is A, the other B.
+- Each height switch has two wires: one to its own terminal, one to the 0 V beside it. Low and high are the ordinary switches, E.LOW and E.HIGH the emergency ones.
 
 ## 7. Lid
 
-1. Solder the display and the knob on the front of the card.
-2. Fasten the card inside the lid: four M3 × 12 through the display's holes, two M3 × 6 in the lower corners.
+1. Check that the [display and the knob](../hardware/card/README.md#solder-the-display-and-the-knob) are soldered on the front of the card, with 3 mm spacers under the display.
+2. Fasten the card inside the lid: four M3 × 12 through the spacers and the display's holes, two M3 × 6 in the lower corners.
 3. Don't connect the plugs yet.
 
 ## 8. First start
@@ -72,11 +74,15 @@ Do this with the lid beside the box and nobody touching the inside.
 
 1. With the mains unplugged, check with a multimeter: earth to the supply's case and the white plate below 1 ohm, no connection between L or N and earth.
 2. Turn the lift shaft by hand if you can. Nothing should scrape.
-3. Plug in and switch on. Measure the 48 V plug: it must be 48 V, with plus on the wire marked plus.
-4. Switch off, unplug, and wait until the supply's lamp is out. Connect the 48 V plug and the height switch plug, load the firmware over USB, and
-   check that each height switch is seen.
-5. Switch off and unplug again. Connect the motor plug. Start with a low motor current and a low speed, and check the direction and both height switches
-   before raising them.
-6. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
+3. Plug in and switch on. Measure the loose 48 V plug: plus on the wire marked plus. Turn the screw on the supply until it reads 48.0 V. **Never above 50 V.**
+4. Switch off, unplug, and wait until the supply's lamp is out. If it isn't done, [load the firmware](../software/README.md#load-it). Connect the 48 V plug and the
+   height switch plug. Hold the knob in while you switch on: this starts the [test of the height switches](../software/README.md#test-of-the-height-switches). Press each switch by
+   hand, and change the settings if it says so.
+5. Switch off, unplug, wait for the lamps, and connect the motor plug. Switch on. Turn the knob **one click** clockwise: the spindle should go up 0.1 mm. If it goes down, swap A− and A+
+   with the mains off. **Don't go further before this is right**, because the height switches only stop the motor in the direction they belong to.
+6. Go slowly towards the upper switch, press it by hand on the way, and see that the motor stops and can go back. Do the same with the lower one, and with each emergency switch. After an
+   emergency switch, the power has to be off for a moment.
+7. Try the oscillation with a small stroke and low speed, for ten minutes. Switch off, unplug, and feel how warm the motor, the card and the gearbox are. [How to use it](../software/README.md#using-it).
+8. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
 
 **To open it later:** unplug the mains before pulling a plug. Pulling the motor plug with the power on can destroy the driver.

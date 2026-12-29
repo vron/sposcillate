@@ -7,22 +7,25 @@ up and down (oscillation). One knob and one display on the front of the machine 
 
 ## Status
 
-**Being designed. It can't be built from this repository yet.** Last updated 2026-12-29.
+**Designed, not built yet.** Everything needed to order, print and build it is here, but nothing has been tried in reality. Last updated 2026-12-29.
 
 | Part | State |
 |---|---|
 | [Box, lid, adapter, plywood](mechanical/README.md) | First versions, ready for test prints. Not printed yet |
 | [Parts to buy](hardware/bom.csv) | Listed |
 | [Assembly](mechanical/assembly.md) | Written from the model, not tried |
-| [Circuit card](hardware/card/README.md) | **Layout draft only.** The schematic, the board and the order files for JLCPCB are missing |
-| Firmware for the new card | **Missing.** The code in `src/` is for the old electronics, an Arduino Nano |
+| [Circuit card](hardware/card/README.md) | Schematic, board and order files for JLCPCB. Passes KiCad's checks. Never made |
+| [Firmware](software/README.md) | Tested on a computer and in an emulated processor. What the knob and display do is provisional |
+
+Still open: the outline of the plywood, and a few sizes to check with a caliper: the gearbox when it arrives, the display, and how the height switches are wired.
 
 ## Building one
 
 1. Read [hardware](hardware/README.md) and order what is in the [parts list](hardware/bom.csv).
-2. Order the [card](hardware/card/README.md) from JLCPCB. *Not possible yet.*
+2. Order the [card](hardware/card/README.md) from JLCPCB.
 3. Measure the gearbox when it arrives, then [print and mill](mechanical/README.md) the parts.
-4. Follow the [assembly](mechanical/assembly.md), which ends with the first start.
+4. [Solder the display and the knob on the card, and test it](hardware/card/README.md#solder-the-display-and-the-knob).
+5. Follow the [assembly](mechanical/assembly.md), which ends with the first start.
 
 ## How it works
 
@@ -48,7 +51,9 @@ Everything sits in one printed box, let into a plywood front on the machine. The
 | [mechanical/](mechanical/README.md) | What to print and mill, and the assembly steps |
 | [model/](model/README.md) | The scripts that make the 3D model, the files to print and a viewer to turn, cut and measure in |
 | [docs/references/](docs/references/README.md) | Manuals and drawings |
-| `src/`, `Cargo.toml` | The old firmware, in Rust, for the Arduino Nano |
+| [software/](software/README.md) | The firmware, in Rust: how to load, test and use it |
+
+The old firmware, for an Arduino Nano, is in the history, for example in the branch `rewrite`.
 
 ## Safety
 
@@ -57,4 +62,4 @@ switches are read by the firmware, so they are not an emergency stop.
 
 ## License
 
-The firmware is under MIT or Apache 2.0, as stated in [Cargo.toml](Cargo.toml). The MIT text is in [LICENSE-MIT](LICENSE-MIT).
+The firmware is under MIT or Apache 2.0, as stated in [Cargo.toml](software/Cargo.toml). The MIT text is in [LICENSE-MIT](LICENSE-MIT).

@@ -7,10 +7,13 @@ Drive,1,Worm gearbox,RATTMMOTOR NMRV030 10:1,10:1 between motor and lift shaft,O
 Electronics,1,Knob with push button,Bourns PEC11H-4120F-S0020,"Sets the height, 20 clicks per turn",In stock. Soldered on the card by hand,Any electronics distributor
 Electronics,1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,In stock. Soldered on the card by hand,"Amazon, AZDelivery"
 Electronics,1,Mains switch,Marquardt 1935.3112,"Cuts both mains wires; two-pole, for a 22.1 x 30.5 mm hole in a 3 mm wall",To buy,https://www.buerklin.com/en/p/marquardt/rocker-switches/1935-3112/11G2872
-Electronics,1,Circuit card,See card/README.md,"Driver, processor, display and knob","Not drawn yet, can't be ordered",JLCPCB
+Electronics,1,Circuit card,Made from card/jlcpcb/,"Driver and processor; carries display and knob","Ready to order, never built; at least 2 with parts per order",JLCPCB; see card/README.md
 Electronics,1,"Loose plug, 48 V","KF2EDGK-5.08-2P, JLCPCB C440880",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, motor","KF2EDGK-5.08-4P, JLCPCB C440882",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, height switches","KF2EDGK-3.5-8P, JLCPCB C440853",Pulls off the card,To buy,LCSC or JLCPCB
+Electronics,1,"Loose plug, old driver","KF2EDGK-3.5-6P, JLCPCB C440851",Pulls off the card,Only needed if the driver on the card fails,LCSC or JLCPCB
+Electronics,2,Spare fuse,Littelfuse 0451005.MRL,"5 A, for the holder on the card",Optional,Any electronics distributor
+Electronics,1,USB cable,USB-C to your computer,Loads the firmware,Any,Any electronics store
 Printed,1,Box,"mechanical/stl/box.stl, PETG or ASA, about 340 g","Holds drive, supply and switch",To print; see mechanical/README.md,
 Printed,1,Front panel,"mechanical/stl/front-panel.stl, PETG or ASA, about 200 g",The lid; carries the card,To print; see mechanical/README.md,
 Printed,1,"Knob cap, 80 mm","mechanical/stl/knob.stl, PETG or ASA, about 45 g",Pushes on the knob's shaft,To print; see mechanical/README.md,
@@ -26,6 +29,7 @@ Screws,1,Washer,M5,"In the gearbox, at most 10 mm across",To buy,Any hardware st
 Screws,4,Socket head screw,M4 x 16,Motor to gearbox,To buy,Any hardware store
 Screws,7,Countersunk screw,M3 x 8,Lid,To buy,Any hardware store
 Screws,4,Socket head screw,M3 x 12,Display and card to the lid,To buy,Any hardware store
+Screws,4,Spacer,"M3, 3 mm long",Between the display and the card,To buy,Any hardware store
 Screws,2,Socket head screw,M3 x 6,"Card to the lid, lower corners",To buy,Any hardware store
 Screws,2,Countersunk screw,M3 x 5,"Supply, from behind; may go at most 3 mm into it",To buy,Any hardware store
 Wiring,1 m,"Wire, 230 V rated","1 mm², brown, blue and yellow/green",Mains inside the box,To buy; sizes are suggestions,Any hardware store

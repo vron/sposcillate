@@ -2,7 +2,7 @@
 
 Runs on the processor of the [card](../hardware/card/README.md), an STM32F072. Written in Rust with [Embassy](https://embassy.dev).
 
-**Status: it builds and the logic is tested on a computer. It has never run on a real card**, since none has been made yet.
+**Status: it builds and it is tested on a computer, also in an emulated processor. It has never run on a real card**, since none has been made yet.
 What the knob and the display do is provisional, see [below](#using-it).
 
 ## Load it
@@ -11,7 +11,7 @@ You need a computer and a USB-C cable. Nothing else is needed on the card, since
 
 1. Install [Rust](https://rustup.rs) and `dfu-util` (Mac: `brew install dfu-util`, Debian or Ubuntu: `apt install dfu-util`).
    The right Rust version is fetched by itself, from [rust-toolchain.toml](rust-toolchain.toml).
-2. **Unplug the machine from the mains.** USB alone powers the processor and the display.
+2. **Unplug the machine from the mains.** USB alone powers the processor. The display is dark without the 48 V.
 3. Connect the USB cable to the card, and run in this folder:
 
    ```sh
@@ -19,7 +19,7 @@ You need a computer and a USB-C cable. Nothing else is needed on the card, since
    ```
 
 4. When it asks: hold BOOT, press and release RESET, let go of BOOT.
-5. The display shows `LO U`: the firmware runs, and misses the 48 V. Take the cable out.
+5. A green lamp on the card blinks once per second: the firmware runs. Take the cable out.
 
 Windows needs the WinUSB driver for the chip's loader before `dfu-util` finds it; [Zadig](https://zadig.akeo.ie) installs it.
 
@@ -37,7 +37,7 @@ They are all in [logic/src/config.rs](logic/src/config.rs). Change, then load ag
 
 ### Test of the height switches
 
-Hold the knob in while the power comes on, on USB alone or with 48 V. The motor stays off, and the display shows `t` and one
+Hold the knob in while the 48 V comes on. The motor stays off, and the display shows `t` and one
 place per switch: low, high, emergency low, emergency high.
 
 - **A dash**: the switch connects its wire to 0 V.
@@ -92,6 +92,10 @@ cargo build --release    # the firmware
 |---|---|
 | `logic/` | Everything that can be tested without the card: motion, user interface, driver settings |
 | `src/` | The pins, the step timer, the display and the driver chip |
+| `chip-test/` | Runs the finished firmware in an emulated processor with a simulated card around it |
+
+For the last one, install [Renode](https://renode.io) and run `chip-test/run.py`. It checks what the display shows, how many steps are sent and how fast, the
+height switches, the driver's settings and what happens on errors. It takes a few minutes. It says nothing about voltages, noise and the motor.
 
 A 3-wire debug probe (ST-Link or similar) can be used through the holes marked J7, for example with [probe-rs](https://probe.rs).
 
