@@ -47,7 +47,7 @@ Leave extra room for cables and for screwdriver access at the terminals.
 
 - **The shop's drawing is for a similar motor, 57HS76-3004B08-A2323, which has a shaft at both ends.** Same frame, body length code, current and shaft diameter.
 - Body 57 × 57, at most 76 long. Four mounting holes 47.14 apart. Centring ring Ø38.1, 1.6 high.
-- Shaft Ø8. It sticks out 18.5 from the raised centring ring, so about 20 from the mounting face with the drawing's 1.6 high ring. Both measured by the owner; the 20 is calculated.
+- Shaft Ø8, completely round, without a flat or key (the owner, 2026-12-29). It sticks out 18.5 from the raised centring ring, so about 20 from the mounting face with the drawing's 1.6 high ring. Both measured by the owner; the 20 is calculated.
 
 ### RATTMMOTOR NMRV030, 10:1
 

@@ -73,7 +73,8 @@ wires end where the mock-up has its plugs, so check those points in `wires.py`.
 
 ## How far to trust it
 
-- The **shaft adapter** and the **motor sleeve** (8 to 11 mm, glued on) are first versions. Measure the gearbox's holes and key
+- The **shaft adapter** and the **motor sleeve** (8 to 11 mm) are first versions. The motor's shaft is
+  completely round, so the sleeve is glued on over a small filed flat. At the motor's 2 Nm the glue carries about 1 MPa. Measure the gearbox's holes and key
   slots, and print short test pieces, first.
 - The gearbox is from the shop's drawing. Its depth, 63 mm, is from another maker's NMRV030. Measure it when it arrives.
 - The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's

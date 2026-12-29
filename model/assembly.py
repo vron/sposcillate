@@ -52,7 +52,7 @@ def items(out: Path) -> list[Item]:
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
         Item("Printed parts", "Knob, 80 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
         Item("Printed parts", "Motor shaft sleeve", p.motor_sleeve(), "#c9a94e", DRAFT,
-             "First version, 8 to 11 mm, glued on. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 0, 0)),
+             "First version, 8 to 11 mm. The motor's shaft is round, so it is glued on over a filed flat. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 0, 0)),
         Item("Mains", "Mains switch", sw, frame, DRAWING, "Marquardt 1935.3112, two-pole. Cuts both mains wires."),
         Item("Mains", "Mains switch rocker", sw_rocker, "#c8372d", ESTIMATE),
         Item("Mains", "Mains switch tabs", sw_tabs, "#c9a94e", ESTIMATE, "6.3 mm tabs. Their places are a guess."),

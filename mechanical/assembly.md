@@ -18,7 +18,10 @@ used to mains wiring, or local rules ask for it, let an electrician do step 5.
 
 ## 2. Gearbox and motor
 
-1. Glue the sleeve on the motor's shaft with epoxy, its key in line with the gearbox's key slot. Let it harden.
+1. The motor's shaft is completely round, so the sleeve has to be glued on:
+   - File a flat about 0.5 mm deep along the last 18 mm of the shaft. The glue fills it and locks the sleeve against turning. Keep filings out of the motor.
+   - Roughen the rest of that stretch and the inside of the sleeve with sandpaper, and degrease both.
+   - Glue with two-component epoxy. Slide the sleeve on, its key in line with the gearbox's key slot, wipe off what comes out, and let it harden fully.
 2. Put the M5 × 70 screw through the shaft adapter from the wide end. Push the thin end into the gearbox's 14 mm hole, key in slot.
 3. Tighten it with the M5 washer and nut from the other side. This presses the printed layers together.
 4. Push the motor into the gearbox and fasten it with four M4 × 16.
