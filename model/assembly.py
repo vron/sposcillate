@@ -27,7 +27,6 @@ def items(out: Path) -> list[Item]:
     m_metal, m_stack, m_shaft = p.motor()
     psu, psu_block, psu_screws = p.supply()
     sw, sw_rocker, sw_tabs = p.mains_switch()
-    fan, rotor, filt = p.fan()
     stop, stop_button = p.emergency_stop()
     r = [
         Item("Machine", "White front plate", p.front_plate(), "#e9e8e2", ESTIMATE,
@@ -46,20 +45,17 @@ def items(out: Path) -> list[Item]:
         Item("Drive", "Motor shaft", m_shaft, metal, MEASURED),
         Item("Wood", "Plywood front, 18 mm", p.plywood(), "#d9b98a", ESTIMATE,
              "18 mm, milled down to 5 mm behind the box and 10 mm under the gearbox. Its outline is not decided."),
-        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Sixth rough version. Open behind motor and gearbox.", "box", (-90, 0, 0)),
-        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Sixth rough version. Carries the card. Ribs on the inside.",
+        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Seventh rough version. Open behind the gearbox.", "box", (-90, 0, 0)),
+        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Seventh rough version. Carries the card. Ribs on the inside.",
              "front-panel", (-90, 0, 0)),
         Item("Printed parts", "Shaft adapter", p.adapter(), "#e25fa8", DRAFT,
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
         Item("Printed parts", "Knob, 50 mm", card.knob(), "#3a3d42", DRAFT, "First version. Pushes on the encoder's shaft.", "knob", (90, 0, 0)),
         Item("Printed parts", "Motor shaft sleeve", p.motor_sleeve(), "#c9a94e", DRAFT,
-             "First version, 8 to 11 mm, glued on. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 90, 0)),
+             "First version, 8 to 11 mm, glued on. Measure the gearbox's hole and key slot first.", "motor-sleeve", (0, 0, 0)),
         Item("Mains", "Mains switch", sw, frame, DRAWING, "Marquardt 1935.3112, two-pole. Cuts both mains wires."),
         Item("Mains", "Mains switch rocker", sw_rocker, "#c8372d", ESTIMATE),
         Item("Mains", "Mains switch tabs", sw_tabs, "#c9a94e", ESTIMATE, "6.3 mm tabs. Their places are a guess."),
-        Item("Fan", "Fan 60 mm", fan, "#8a6a4a", DRAWING, "Noctua NF-A6x15 5V PWM. Blows into the box, over the motor."),
-        Item("Fan", "Fan rotor", rotor, "#c9a37c", ESTIMATE),
-        Item("Fan", "Dust filter", filt, frame, ESTIMATE, "Snap-on foam filter for 60 mm fans. Its size is a guess."),
         Item("Supply", "Supply LRS-150F-48", psu, "#aeb4ba", DRAWING),
         Item("Supply", "Supply terminals", psu_block, frame, ESTIMATE, "The order of the terminals is from the drawing."),
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),

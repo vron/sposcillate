@@ -6,6 +6,7 @@ from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, Polygon,
 
 import dimensions as d
 
+TURN = Rot(0, -90, 0)        # the drive is drawn with the motor to the left, then turned so that it points down
 IN = Rot(-90, 0, 0)          # turns local z into the machine's +y (into the machine); local y becomes -z
 BOLTS = [(d.GB_BOLT_CIRCLE / 2 * x, d.GB_BOLT_CIRCLE / 2 * z) for x, z in ((0, 1), (1, 0), (0, -1), (-1, 0))]
 
@@ -85,7 +86,7 @@ def gearbox():
     for x, z in BOLTS:
         body -= cyl_y(5, d.GB_BACK_Y - d.GB_BOLT_DEEP, d.GB_BACK_Y + 1, x, z)
         body -= cyl_y(5, d.GB_FRONT_Y - 1, d.GB_FRONT_Y + d.GB_BOLT_DEEP, x, z)
-    M, low = _motor_frame(), (Align.CENTER, Align.CENTER, Align.MIN)
+    M, low = _motor_frame(False), (Align.CENTER, Align.CENTER, Align.MIN)
     body += M * extrude(RectangleRounded(d.GB_FLANGE_SQ, d.GB_FLANGE_SQ, 3), d.GB_FLANGE_T)
     body += M * Cylinder(24, 20, align=low)
     body -= M * Cylinder(d.GB_RECESS_D / 2, 4, align=low) + M * Cylinder(d.GB_IN_D / 2, 32, align=low)
@@ -93,7 +94,7 @@ def gearbox():
     for sx in (-1, 1):
         for sy in (-1, 1):
             body -= M * Pos(sx * d.M_HOLES / 2, sy * d.M_HOLES / 2, 0) * Cylinder(1.65, 12, align=low)
-    return body - cyl_y(20, d.GB_FRONT_Y - 1, d.GB_BACK_Y + 1)
+    return TURN * (body - cyl_y(20, d.GB_FRONT_Y - 1, d.GB_BACK_Y + 1))
 
 
 def _key_slot(y0, y1, grow=0.0):
@@ -113,9 +114,10 @@ def motor_sleeve():
     return M * Pos(0, 0, 2) * (s - Cylinder(d.M_SHAFT_D / 2 + 0.05, 60))
 
 
-def _motor_frame():
+def _motor_frame(turned=True):
     """Local z along the motor's shaft, z = 0 at the mounting face."""
-    return Pos(-d.GB_AXIS_TO_MOTOR, d.GB_MID_Y, -d.GB_WORM_OFFSET) * Rot(0, 90, 0)
+    f = Pos(-d.GB_AXIS_TO_MOTOR, d.GB_MID_Y, -d.GB_WORM_OFFSET) * Rot(0, 90, 0)
+    return TURN * f if turned else f
 
 
 def motor():
@@ -149,8 +151,8 @@ def adapter():
 
 
 # ---------------------------------------------------------------- what goes through wood and plate
-PLATE_SCREWS = [(-155.0, 20.0), (53.0, 20.0), (53.0, -44.0), (-160.0, -72.0), (-118.0, -155.0)]     # hold the box
-CABLE_HOLES = {"mains": (56.5, -72.0, 9.0), "switches": (-140.0, -155.0, 7.0)}      # x, z, diameter: into the machine
+PLATE_SCREWS = [(-95.0, 20.0), (-55.0, -27.0), (-109.0, -75.0), (-109.0, -178.0), (44.0, -148.0), (8.0, -186.0)]     # hold the box
+CABLE_HOLES = {"mains": (22.0, -158.0, 9.0), "switches": (-105.0, -150.0, 7.0)}      # x, z, diameter: into the machine
 
 
 def plate_holes(y0, y1):
@@ -166,9 +168,7 @@ def plywood():
     w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
-    f = d.FILTER_SQ / 2 + 2                                # room for the dust filter and the air beside the box
-    w -= box(-203, x0, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, d.FAN_Z - f, d.FAN_Z + f)
-    w += box(-42, 42, -d.GB_PAD_T, -d.WOOD_POCKET_T, -d.GB_NEAR - 1, d.BOX_Z[1] - 0.5)      # thicker under the gearbox
+    w += box(-38.5, 38.5, -d.GB_PAD_T, -d.WOOD_POCKET_T, -38.5, 38.5)      # thicker under the gearbox
     w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
     return w - plate_holes(-30, 5)
@@ -176,13 +176,12 @@ def plywood():
 
 # ---------------------------------------------------------------- printed parts
 def posts():
-    (x0, x1), (z0, z1), p = d.BOX_X, d.BOX_Z, d.POST
-    return [(x, z) for x in (x0 + p / 2, x1 - p / 2) for z in (z0 + p / 2, z1 - p / 2)]
+    return [(x, z) for x, z, _ in d.POSTS]
 
 
 def _psu(x, z):
     """From along the supply (from the terminal end) and across it to the machine's x and z."""
-    return d.PSU_X + d.PSU_L - x, d.PSU_Z + d.PSU_W - z
+    return d.PSU_X + d.PSU_W - z, d.PSU_Z + x
 
 
 def _psu_holes():
@@ -194,25 +193,32 @@ def _outline(grow, r):
     return Pos((x0 + x1) / 2, 0, (z0 + z1) / 2) * Rot(90, 0, 0) * RectangleRounded(x1 - x0 + 2 * grow, z1 - z0 + 2 * grow, r)
 
 
+def _along_y(profile, y0, y1):
+    """A profile drawn in x and z, from y0 to y1."""
+    return extrude(Plane((0, (y0 + y1) / 2, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * profile, (y1 - y0) / 2, both=True)
+
+
 def box_body():
     w, back, front = d.WALL, d.BOX_BACK_Y, d.PANEL_IN_Y
     b = Pos(0, back, 0) * extrude(_outline(w, 6), back - front) - Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0, 3), 200)
-    for x, z in posts():
-        h = d.POST / 2
+    for x, z, size in d.POSTS:
+        h = size / 2
         b += box(x - h, x + h, d.BOX_IN_Y, front, z - h, z + h) & Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0.5, 3), 200)
         b -= cyl_y(d.M3_PRINT_D, front - 1, front + 12, x, z)
     b -= plate_holes(d.BOX_IN_Y - 1, back + 1)
     for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the wood
         b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
         b -= loft([Pos(x, back + .01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, back - 1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
-    side = Pos(d.BOX_X[0] - w / 2, d.FAN_Y, d.FAN_Z) * Rot(0, 90, 0)
-    b -= side * Cylinder(d.FAN_OPEN_D / 2, w + 2)
-    for x, y in fan_holes():
-        b -= side * Pos(x, y) * Cylinder(2.2, w + 2)
-    n = int((d.SLOT_X[1] - d.SLOT_X[0]) // d.SLOT_PITCH)
-    for i in range(n + 1):
-        x = d.SLOT_X[0] + i * d.SLOT_PITCH
-        b -= box(x - d.SLOT_W / 2, x + d.SLOT_W / 2, *d.SLOT_Y, d.BOX_Z[0] - w - 1, d.BOX_Z[0] + 1)
+    (x0, x1), (y0, y1), t = d.SLOT_BOTTOM_X, d.SLOT_Y, d.SLOT_W / 2
+    for i in range(int((x1 - x0) / d.SLOT_PITCH) + 1):
+        x = x1 - i * d.SLOT_PITCH
+        b -= box(x - t, x + t, y0, y1 if x - t > d.PSU_X + d.PSU_W else d.SLOT_BOTTOM_SUPPLY_Y, d.BOX_Z[0] - w - 1, d.BOX_Z[0] + 1)
+    (z0, z1), o = d.SLOT_SIDE_Z, w + 1
+    for wall, out in ((d.BOX_X[0], -1), (d.BOX_X[1], 1)):
+        for i in range(int((z1 - z0) / d.SLOT_PITCH) + 1):
+            z = z0 + i * d.SLOT_PITCH
+            prof = Polygon((wall - out, z - t + 1), (wall - out, z + t + 1), (wall + out * o, z + t - o), (wall + out * o, z - t - o), align=None)
+            b -= _along_y(prof, y0, y1)
     (x0, x1), (z0, z1) = d.BACK_OPENING
     return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
 
@@ -225,16 +231,12 @@ def front_panel():
     def at(x, y):
         return d.CARD_X + x, d.CARD_Z + y
     # ribs: a frame just inside the box's walls, and a grid over the supply and around the card
-    rim, e, post = 0.4, y1 + d.RIB_H, d.POST + 0.6
-    ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + d.RIB_W), (bx0 + post, -46.0, bz1 - rim - d.RIB_W, bz1 - rim)]
-    f = d.FAN_SQ / 2 + 1.5
-    ribs += [(bx0 + rim, bx0 + rim + d.RIB_W, a, b) for a, b in ((bz0 + post, d.FAN_Z - f), (d.FAN_Z + f, bz1 - post))]
-    ribs += [
-        (bx1 - rim - d.RIB_W, bx1 - rim, d.SW_Z + d.SW_BEZEL_H / 2 + 2, bz1 - post)]
-    mid = d.CARD_Z + 46.0
-    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t)]
-    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (d.CARD_X + 36, d.CARD_X + 80, -20.0, 22.0)]
-    ribs += [(x - t, x + t, mid, -63.0) for x in (-20.0, 22.0)]      # none in front of motor and gearbox
+    rim, e, post, w = 0.4, y1 + d.RIB_H, 9.6, d.RIB_W
+    low, mid = bz0 + 34.0, d.CARD_Z - 8.0                  # none in front of motor and gearbox, there is no room
+    ribs = [(bx0 + post, bx1 - post, bz0 + rim, bz0 + rim + w), (bx1 - rim - w, bx1 - rim, bz0 + post, mid)]
+    ribs += [(bx0 + rim, bx0 + rim + w, a, b) for a, b in ((bz0 + post, bz1 - post),)]
+    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, 26.0, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
+    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-84.0, -46.0, -8.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-98.0, -70.0)]
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
     bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
@@ -254,7 +256,7 @@ def front_panel():
 
 
 # ---------------------------------------------------------------- bought parts
-PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # downwards in the box
+PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # from right to left in the box
 
 
 def psu_terminal(name):
@@ -264,7 +266,7 @@ def psu_terminal(name):
 
 
 def supply():
-    """Drawn lying down with the terminals to the left, then turned so that they are to the right."""
+    """Drawn lying down with the terminals to the left, then stood up with the terminals down."""
     y1 = 0.0
     y0 = y1 - d.PSU_H
     case = box(0, d.PSU_L, y0, y1, 0, d.PSU_W)
@@ -281,28 +283,8 @@ def supply():
     for i in range(7):
         s = cyl_y(6, y1 - 13.2, y1 - 12, 7, 16 + 10 * i)
         screws = s if screws is None else screws + s
-    stand = Pos(d.PSU_X + d.PSU_L, d.BOX_IN_Y, d.PSU_Z + d.PSU_W) * Rot(0, 180, 0)
+    stand = Pos(d.PSU_X + d.PSU_W, d.BOX_IN_Y, d.PSU_Z) * Rot(0, -90, 0)
     return stand * case, stand * block, stand * screws
-
-
-def fan_holes():
-    return [(sx * d.FAN_HOLES / 2, sy * d.FAN_HOLES / 2) for sx in (-1, 1) for sy in (-1, 1)]
-
-
-def fan():
-    """Frame, rotor and the filter outside. Local z into the box, from its inner wall."""
-    F, low, high = Pos(d.BOX_X[0], d.FAN_Y, d.FAN_Z) * Rot(0, 90, 0), (Align.CENTER, Align.CENTER, Align.MIN), (Align.CENTER, Align.CENTER, Align.MAX)
-    frame = extrude(RectangleRounded(d.FAN_SQ, d.FAN_SQ, 4), d.FAN_T) - Cylinder(d.FAN_OPEN_D / 2, 99)
-    rotor = Pos(0, 0, 2) * Cylinder(13, d.FAN_T - 3, align=low)
-    for i in range(7):
-        rotor += Rot(0, 0, i * 360 / 7) * Pos(18.5, 0, d.FAN_T / 2) * Rot(35, 0, 0) * Box(17, 11, 1.2)
-    filt = Pos(0, 0, -d.WALL) * extrude(RectangleRounded(d.FILTER_SQ, d.FILTER_SQ, 4), -d.FILTER_T)
-    for i in range(-3, 4):                                 # grille
-        filt -= Pos(0, 8 * i, -d.WALL - d.FILTER_T) * Box(54, 4, 6)
-    for x, y in fan_holes():
-        frame -= Pos(x, y) * Cylinder(2.2, 99)
-        filt -= Pos(x, y, -d.WALL) * Cylinder(2.2, 9) + Pos(x, y, -d.WALL - 2) * Cylinder(3.8, 20, align=high)
-    return F * frame, F * rotor, F * filt
 
 
 def mains_switch():
@@ -351,19 +333,14 @@ def screws():
     out.append(("M5 washer in the gearbox", cyl_y(10, d.STUB_END_Y - 1, d.STUB_END_Y) - cyl_y(5, -90, 0)))
     nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), -4.7)
     out.append(("M5 nut in the gearbox", Pos(0, d.STUB_END_Y - 1, 0) * IN * nut))
-    F = Pos(d.BOX_X[0], d.FAN_Y, d.FAN_Z) * Rot(0, 90, 0)
-    for i, (x, y) in enumerate(fan_holes()):
-        out.append((f"M4 x 25 fan screw {i + 1}", F * Pos(x, y, -d.WALL - 2) * Rot(180, 0, 0) * _socket_screw(4, 25, 7, 4, 3)))
-        nut = extrude(RegularPolygon(3.5 / cos(radians(30)), 6) - Circle(2), 3.2)
-        out.append((f"M4 nut {i + 1}", F * Pos(x, y, d.FAN_T) * nut))
     for i, (cx, cy) in enumerate(d.CARD_HOLES):
         y = d.CARD_FRONT_Y + d.CARD_T
         out.append((f"M3 x 6 card screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
     for i, (cx, cy) in enumerate(d.DISPLAY_HOLES):
-        y = d.CARD_FRONT_Y - 3
-        out.append((f"M3 x 6 display screw {i + 1}", Pos(cx, y, cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
+        y = d.CARD_FRONT_Y + d.CARD_T
+        out.append((f"M3 x 12 display screw {i + 1}", Pos(cx, y, cy) * IN * _socket_screw(3, 12, 5.5, 3, 2.5)))
     for sx in (-1, 1):
         for sz in (-1, 1):
-            at = Pos(-d.GB_AXIS_TO_MOTOR - 9, d.GB_MID_Y + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2 - d.GB_WORM_OFFSET)
+            at = TURN * Pos(-d.GB_AXIS_TO_MOTOR - 9, d.GB_MID_Y + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2 - d.GB_WORM_OFFSET)
             out.append((f"M4 x 16 motor screw {len(out)}", at * Rot(0, -90, 0) * _socket_screw(4, 16, 7, 4, 3)))
     return out

@@ -37,14 +37,18 @@ axis, at the front face of the white plate.
 
 Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it and to 10 mm under the gearbox. The
 gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box's front is 59.5 mm in front of the plywood.
-The 10 mm leave room for the shaft adapter's transition. The box has no back wall behind the motor and the gearbox.
+The 10 mm leave room for the shaft adapter's transition. The box has a hole in its back where the gearbox lies on the wood.
 
-The display is screwed to the front panel above the motor and has four wires to the card. The card, with the knob, hangs on the
-panel below the motor, partly in front of the supply, so parts on the right half of its back must stay under about 15 mm.
+The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
+owner's 250 mm printer. The card carries the display and, straight below it, the knob. It hangs on the front panel in front of
+the supply, so parts on its back must stay under 22 mm. Draft 4 of the card has 27 mm capacitors, so those must change.
 
-The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits at the bottom right, in front of the supply's
-terminals, because it needs about 35 mm behind the panel. Use insulated push-on connectors: the 48 V terminals are close by.
-Where its tabs sit is a guess.
+The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits at the bottom right, below the motor. It needs
+about 35 mm behind the panel. Where its tabs sit is a guess.
+
+**Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on both
+sides, which slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
+and 45 °C at 77 W (6 Nm at 2 turns per second), so print in PETG or ASA, not PLA. There is no dust filter.
 
 The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
 12 MPa in shear at 6 Nm, the torque measured at the lift shaft, and about 30 MPa at 15 Nm, roughly what the motor can give at

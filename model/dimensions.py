@@ -77,40 +77,39 @@ M3_PRINT_D = 2.6         # the owner's baseline for M3 straight into the print, 
 M3_CLEAR_D, M5_CLEAR_D = 3.4, 5.5
 
 WALL = 3.0               # one box for drive, supply and card
-BOX_X, BOX_Z = (-173.0, 62.0), (-166.0, 41.5)       # inside
+BOX_X, BOX_Z = (-118.0, 62.0), (-201.2, 40.6)       # inside; the height is close to what the printer takes
 BOX_BACK_Y = -WOOD_POCKET_T                         # the box's back, on the milled wood
 BOX_IN_Y = BOX_BACK_Y - WALL                        # what is screwed to its back wall starts here
-BACK_OPENING = ((-135.0, 44.0), (-61.0, 41.5))      # no back wall behind motor and gearbox, it would cost 3 mm of depth
+BACK_OPENING = ((-39.0, 39.0), (-39.0, 39.0))       # the gearbox lies on the wood through this hole
 PANEL_IN_Y = GB_FRONT_Y - 1.5                       # the gearbox decides the box's depth
 PANEL_OUT_Y = PANEL_IN_Y - WALL
-POST = 9.0
-PSU_X, PSU_Z = -108.0, -161.0       # the supply's lower left corner; it lies with the terminals to the right
+POSTS = [(-113.5, -196.7, 9.0), (-113.5, 36.1, 9.0), (57.5, -196.7, 9.0), (-47.0, 36.1, 9.0),
+         (58.4, -44.3, 7.0)]        # panel screws: x, z, size; the last fits between gearbox and motor flange
+PSU_X, PSU_Z = -100.0, -200.7       # the supply's lower left corner; it stands with the terminals down
 
 # --- the card (draft 4 of 2026-12-29) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 85.0, 1.6
-CARD_X, CARD_Z = -158.0, -146.0      # lower left corner seen from the front
+CARD_X, CARD_Z = -102.0, -127.5      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 KNOB_D, KNOB_H = 50.0, 17.0
-CARD_HOLES = [(x, y) for x in (4.0, 96.0) for y in (4.0, 81.0)]
-DISPLAY_PLUG = (62.0, 74.0)         # on the card's front, for the display's four wires (draft)
+CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
+CAPACITOR_H = 22.0                  # at most; the supply is right behind (draft 4 has 27)
 
-# --- the display, screwed to the front panel above the motor ---------------------------------------------
-DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], 20.0      # its middle, straight above the knob
+# --- the display, soldered to the card again ---------------------------------------------------------------
+DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + 70.0      # its middle, straight above the knob
 DISPLAY_HOLES = [(DISPLAY_X + x, DISPLAY_Z + z) for x in (-42.0, 42.0) for z in (-10.0, 10.0)]
 
 # --- mains switch Marquardt 1935.3112, two-pole (maker's drawing; the tabs' places are estimates) ----------
-SW_X, SW_Z = 50.0, -138.0           # in front of the supply's terminals, the only place that is deep enough
+SW_X, SW_Z = 42.0, -176.0           # below the motor, where the whole depth is free
 SW_CUT_W, SW_CUT_H = 22.1, 30.5     # for a 3 mm panel
 SW_BEZEL_W, SW_BEZEL_H = 27.6, 36.4
 SW_DEPTH, SW_TAB = 26.65, 8.64
 SW_TAB_X, SW_TAB_Z = 5.0, 7.0
 
-# --- fan Noctua NF-A6x15 5V PWM (maker's data) in the box's left side, blowing in over the motor ----------
-FAN_SQ, FAN_T, FAN_HOLES, FAN_OPEN_D = 60.0, 15.0, 50.0, 57.0     # the opening is an estimate
-FAN_Y, FAN_Z = (BOX_IN_Y + PANEL_IN_Y) / 2, -16.0
-FILTER_SQ, FILTER_T = 65.0, 10.0    # estimate: snap-on foam filter for 60 mm fans, on the outside
-FAN_PLUG = (22.0, 74.0)             # on the card's front (draft)
-SLOT_W, SLOT_PITCH = 3.0, 7.0       # air out through the bottom, where dust can't fall in
-SLOT_X, SLOT_Y = (-100.0, 18.0), (-66.0, -14.0)
+# --- air by convection, no fan: in through the bottom, out high up on both sides (draft) --------------------
+SLOT_W, SLOT_PITCH = 4.0, 7.0
+SLOT_Y = (-66.0, -19.0)             # what the plywood leaves free
+SLOT_BOTTOM_X, SLOT_BOTTOM_SUPPLY_Y = (-101.0, 48.0), -40.0      # only in front of the supply where it stands above
+SLOT_SIDE_Z = (-34.0, 29.0)         # these slope down and outwards, so that dust doesn't fall in

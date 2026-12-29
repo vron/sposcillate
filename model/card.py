@@ -22,8 +22,8 @@ BACK = [
     ("48 V in", 87, 64, 13, 12, 12, GREEN, 2), ("Fuse", 74, 12.5, 12, 11, 4, "#d9c9a3", "box"),
     ("Motor plug", 87, 30, 13, 22, 12, GREEN, 4),
     ("Driver TMC5160A", 33, 48, 14, 12, 2, CHIP, "box"), ("Current sense resistors", 33, 61.5, 14, 7, 2, CHIP, "box"),
-    ("Capacitor 1", 69, 66, 17, 17, 27, CAN, "can"), ("Capacitor 2", 51, 66, 17, 17, 27, CAN, "can"),
-    ("Overvoltage guard", 9, 70, 20, 12, 3, CHIP, "box"), ("5 V and 3.3 V supply", 60, 25, 18, 16, 5, CHIP, "box"),
+    ("Capacitor 1", 69, 66, 17, 17, d.CAPACITOR_H, CAN, "can"), ("Capacitor 2", 51, 66, 17, 17, d.CAPACITOR_H, CAN, "can"),
+    ("Overvoltage guard", 29, 70, 20, 12, 3, CHIP, "box"), ("5 V and 3.3 V supply", 60, 25, 18, 16, 5, CHIP, "box"),
     ("STM32", 18, 34, 12, 12, 2, CHIP, "box"), ("Height switches plug", 9, 0, 32, 11, 11, GREEN, 8),
     ("Old driver plug (bypass)", 45, 0, 26, 11, 11, GREEN, 6),
     ("Switch filters", 12, 14, 24, 6, 2, CHIP, "box"), ("Signal buffer", 59, 12.5, 14, 8, 2, CHIP, "box"),
@@ -49,13 +49,15 @@ def _behind(x, y, w, h, depth):
 
 def board():
     b = extrude(Pos(d.CARD_W / 2, d.CARD_H / 2) * RectangleRounded(d.CARD_W, d.CARD_H, 2), -d.CARD_T)
-    for x, y in d.CARD_HOLES:
+    for x, y in d.CARD_HOLES + [(x - d.CARD_X, z - d.CARD_Z) for x, z in d.DISPLAY_HOLES]:
         b -= Pos(x, y) * Cylinder(1.6, 10)
     kx, ky = d.KNOB                                         # knob footprint from the Bourns datasheet
     for x, y in [(-2.5, -7.5), (0, -7.5), (2.5, -7.5), (-2.5, 7), (2.5, 7)]:
         b -= Pos(kx + x, ky + y) * Cylinder(0.5, 10)
     for x in (-6.4, 6.4):
         b -= Pos(kx + x, ky) * Box(1.4, 2.2, 10)
+    for i in range(4):                                      # display pins
+        b -= Pos(d.CARD_W - 7.4, 70 - 3.81 + 2.54 * i) * Cylinder(0.5, 10)
     return b
 
 
@@ -73,8 +75,6 @@ def mock_components():
                 at = (d.CARD_W - x - w, y + step * (i + .5)) if left else (d.CARD_W - x - w + step * (i + .5), y)
                 s -= Pos(*at, -d.CARD_T - depth / 2) * (Box(14, 2.8, 4) if left else Box(2.8, 12, 4))
         out.append((n, s, colour))
-    for n, (px, py) in (("Display plug", d.DISPLAY_PLUG), ("Fan plug", d.FAN_PLUG)):
-        out.append((n, Pos(px, py) * Box(12.5, 6, 7, align=(Align.CENTER, Align.CENTER, Align.MIN)), METAL))
     x, y, w, h, depth = TRANSISTORS
     for i in range(8):
         out.append((f"Motor transistor {i + 1}", _behind(x + 1.5 + 8.2 * (i % 4), y + 3 + 10 * (i // 4), 6, 6, depth), CHIP))
@@ -126,13 +126,8 @@ def components(out: Path):
     return [(n, PLACE * s, c) for n, s, c in parts]
 
 
-def display_pin(i):
-    """Solder points of the display's four wires, on the back of its board, in the machine's axes."""
-    return d.DISPLAY_X + 42.6, d.CARD_FRONT_Y - 3, d.DISPLAY_Z - 3.81 + 2.54 * i
-
-
 def front_parts():
-    """The display module on the front panel, and the knob that the owner solders on the card."""
+    """What the owner solders on the front: the display module and the knob."""
     module = extrude(Pos(0, 0, 3) * Rectangle(90, 26), 1.6)
     for hx, hz in d.DISPLAY_HOLES:
         module -= Pos(hx - d.DISPLAY_X, hz - d.DISPLAY_Z, 3) * Cylinder(1.6, 10)
@@ -144,13 +139,19 @@ def front_parts():
         s = c * extrude(eight, 0.1)
         digits -= s
         seg = s if seg is None else seg + s
+    pins = None
+    for i in range(4):
+        p = Pos(42.6, -3.81 + 2.54 * i, 0.5) * Box(0.6, 0.6, 8)
+        pins = p if pins is None else pins + p
+    module -= pins
     K = Pos(*d.KNOB)
     body = K * Pos(0, 0, 3.25) * Box(11.8, 12, 6.5)
     for px, py in [(-2.5, -7.5), (0, -7.5), (2.5, -7.5), (-2.5, 7), (2.5, 7)]:
         body += K * Pos(px, py, -0.6) * Box(0.8, 0.6, 5)
     thread = K * Pos(0, 0, 10) * Cylinder(3.5, 7)
     shaft = K * (Pos(0, 0, 20) * Cylinder(3, 13) - Pos(3 + 1.5, 0, 21.5) * Box(6, 8, 10.01))
-    out = [("Display module", module, "#23415f"), ("Digits", digits, "#15171a"), ("Lit segments", seg, "#4aa3ff")]
+    out = [("Display module", module, "#23415f"), ("Digits", digits, "#15171a"), ("Lit segments", seg, "#4aa3ff"),
+           ("Display pins", pins, "#c9a94e")]
     out = [(n, DISPLAY_PLACE * s, c) for n, s, c in out]
     return out + [(n, PLACE * s, c) for n, s, c in
                   [("Knob encoder", body, "#8f969e"), ("Knob thread", thread, METAL), ("Knob shaft", shaft, METAL)]]
