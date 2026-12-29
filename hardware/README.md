@@ -81,3 +81,19 @@ Measured by the owner with a caliper on 2026-12-29, unless marked otherwise.
 - A pin through the shaft acts as the key. It is Ø5, and its near edge is 17.5 from the shaft end. It sticks out about 5, estimated by eye because a caliper doesn't reach. Make the coupling's slot at least 6 deep; deeper does no harm as long as the wall outside it stays thick enough. Whether it sticks out on one side or both is not known, so plan for a slot on both sides.
 - From the outer white plate to the inner white plate is 30.5. The inner plate has two screws whose heads stick out towards the front. They stay, so the coupling must clear them.
 - The planer has the same shaft. Its printed gear, which fits, has an 18.4 hole and one slot 5.0 wide and 5.9 deep ([planer drawings](https://github.com/vron/planify), private repository).
+
+## Photos
+
+Taken on 2026-12-29, before the rebuild. Cropped to the machine and its parts; grey areas are blanked on purpose.
+
+| Photo | Shows |
+|---|---|
+| [front-with-cover](photos/front-with-cover.jpg) | Front with the white cover on. The lift shaft is in the round hole left of the stop button |
+| [front-without-cover](photos/front-without-cover.jpg) | Front with the cover off |
+| [lift-shaft-front](photos/lift-shaft-front.jpg) | Lift shaft from the front, with the end of the pin at its lower left |
+| [lift-shaft-side](photos/lift-shaft-side.jpg) | Lift shaft at an angle, with the cross hole |
+| [height-stops](photos/height-stops.jpg) | Oak block with the adjustable rods that press the top and bottom switches |
+| [supply-48v](photos/supply-48v.jpg) | 48 V supply and its label |
+| [stepper-driver](photos/stepper-driver.jpg) | Stepper driver and its switch tables |
+| [supply-9v](photos/supply-9v.jpg) | 9 V supply and its label |
+| [motor](photos/motor.jpg) | Motor label |
