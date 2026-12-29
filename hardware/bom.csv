@@ -1,6 +1,6 @@
 Qty,Part,Value or model,Job,Status
 1,48 V supply,Mean Well LRS-150F-48,"Powers driver and motor, 48 V 3.3 A",Label read from photo; reused
-1,Stepper driver,"Just Motion Control (JMC) 2DM542-06","Runs the motor, 24-60 V DC, 1.4-5.6 A peak",Label read from photo; reuse not decided
+1,Stepper driver,"Just Motion Control (JMC) 2DM542-06","Runs the motor, 24-60 V DC, 1.4-5.6 A peak",Label read from photo; kept as a backup for the driver on the new card
 1,9 V supply,SL Power GB20S09K01,"Powered the old electronics, 9 V 2.0 A",Label read from photo; removed in the redesign
 1,Stepper motor,57HS76-3004A08-A20-02,"Lifts the spindle, 2 Nm, 3 A, 8 mm shaft",Label read from photo; reused. Sold by JB CNC as p-806
 1,Angle gearbox,StepperOnline RYG23-G10-D8,"10:1 between motor and lift shaft",Model confirmed by the owner; check the label on arrival

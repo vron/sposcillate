@@ -6,7 +6,7 @@ Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/re
 | Part | Exact model | In the redesign |
 |---|---|---|
 | 48 V supply | Mean Well LRS-150F-48 | Reused |
-| Stepper driver | Just Motion Control (JMC) 2DM542-06 | Open: on the new card, or reused, depending on cost |
+| Stepper driver | Just Motion Control (JMC) 2DM542-06 | Replaced by a driver on the new card. Kept as a backup: the card gets a connector for it |
 | 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
 | Motor | 57HS76-3004A08-A20-02 | Reused |
 | Angle gearbox, 10:1 | StepperOnline RYG23-G10-D8 | New; check the label when it arrives |
@@ -44,7 +44,7 @@ Leave extra room for cables and for screwdriver access at the terminals.
 
 - **The shop's drawing is for a similar motor, 57HS76-3004B08-A2323, which has a shaft at both ends.** Same frame, body length code, current and shaft diameter.
 - Body 57 × 57, at most 76 long. Four mounting holes 47.14 apart. Centring ring Ø38.1, 1.6 high.
-- Shaft Ø8, measured by the owner. **Shaft length not known:** 23 on the similar motor; "A20" in the name suggests 20 on ours. Measure it.
+- Shaft Ø8. It sticks out 18.5 from the raised centring ring, so about 20 from the mounting face with the drawing's 1.6 high ring. Both measured by the owner; the 20 is calculated.
 
 ### StepperOnline RYG23-G10-D8
 
@@ -54,7 +54,7 @@ Leave extra room for cables and for screwdriver access at the terminals.
 - Output shaft Ø14, 35 long, with a 5 wide key, 25 long, starting 3 from the shaft end. M4 thread, 12 deep, in the shaft end.
 - Motor side: Ø8 bore, 31 deep; four M4 threads, 47.14 apart; recess Ø38.06, 5 deep.
 - 10 Nm continuous, 20 Nm peak.
-- The drawing asks for a motor shaft of 30 ±0.5, while the shop page says 12 to 31. Our motor shaft is shorter than 30, so check that the clamp grips it.
+- The drawing asks for a motor shaft of 30 ±0.5, while the shop page accepts 12 to 31. Ours is about 20. Scaled from the drawing, the clamp screw sits about 10 from the motor face, so the shaft reaches about 10 past it. That should grip; try it by hand before running.
 
 ### Lift shaft on the machine
 
