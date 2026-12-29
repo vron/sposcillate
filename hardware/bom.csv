@@ -5,4 +5,4 @@ Qty,Part,Value or model,Job,Status
 1,Stepper motor,57HS76-3004A08-A20-02,"Lifts the spindle, 2 Nm, 3 A, 8 mm shaft",Label read from photo; reused. Sold by JB CNC as p-806
 1,Worm gearbox,RATTMMOTOR NMRV030 10:1,"10:1 between motor and lift shaft",Ordered; input bore probably 11 mm so the 8 mm motor shaft needs a sleeve; measure on arrival
 1,Knob with push button,Bourns PEC11H-4120F-S0020,"Sets the height, 20 clicks per turn","In stock, same as on the planer; model matches the purchase record. Soldered by the owner"
-1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,"Two in stock, one is a spare; from a pack of three. Mounted on the box front, four wires to the card"
+1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,"Two in stock, one is a spare; from a pack of three. Soldered by the owner"

@@ -11,7 +11,7 @@ Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/re
 | Motor | 57HS76-3004A08-A20-02 | Reused |
 | Worm gearbox, 10:1 | RATTMMOTOR NMRV030, for a NEMA 23 motor | New, ordered; check the sizes when it arrives |
 | Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. The owner solders it on the card |
-| Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. It sits on the front of the box, with four wires to a plug on the card |
+| Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. The owner solders it on the card |
 
 ## Dimensions for the box
 
