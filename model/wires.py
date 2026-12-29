@@ -50,8 +50,13 @@ def wires():
     for i, c in enumerate([BLACK, GREEN, RED, BLUE]):
         ex, ey, ez = card.world(0, 30 + 2.75 + 5.5 * i, -d.CARD_T - 6)
         m, x, y, over = mx + 2.4 * (3 - i), ex - 11.6 + 2.2 * i, -30.0, top + 12 - 2.4 * i
+        past = -154.5 + 2.2 * i                             # behind the fan
         out.append(("Motor wires", f"Motor wire {i + 1}",
-                    route([(m, y, top), (m, y, over), (x, y, over), (x, y, ez), (x, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
+                    route([(m, y, top), (m, y, over), (past, y, over), (past, y, ez), (x, y, ez), (x, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
+    x, z = d.BOX_X[0] + 10, d.FAN_Z - d.FAN_SQ / 2
+    ex, ey, ez = card.world(*d.FAN_PLUG, 7)
+    lane = d.PANEL_IN_Y + 2.2
+    out.append(("Fan", "Fan cable", route([(x, -67, z), (x, -67, z - 8), (x, lane, z - 8), (ex, lane, z - 8), (ex, lane, ez), (ex, ey, ez)], 1.8, 0.9), BLACK))
     # the display's four wires, in front of the motor
     px, py = d.DISPLAY_PLUG
     for i, c in enumerate([BLACK, RED, "#e2c931", GREEN]):

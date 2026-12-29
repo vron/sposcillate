@@ -106,3 +106,11 @@ SW_CUT_W, SW_CUT_H = 22.1, 30.5     # for a 3 mm panel
 SW_BEZEL_W, SW_BEZEL_H = 27.6, 36.4
 SW_DEPTH, SW_TAB = 26.65, 8.64
 SW_TAB_X, SW_TAB_Z = 5.0, 7.0
+
+# --- fan Noctua NF-A6x15 5V PWM (maker's data) in the box's left side, blowing in over the motor ----------
+FAN_SQ, FAN_T, FAN_HOLES, FAN_OPEN_D = 60.0, 15.0, 50.0, 57.0     # the opening is an estimate
+FAN_Y, FAN_Z = (BOX_IN_Y + PANEL_IN_Y) / 2, -16.0
+FILTER_SQ, FILTER_T = 65.0, 10.0    # estimate: snap-on foam filter for 60 mm fans, on the outside
+FAN_PLUG = (22.0, 74.0)             # on the card's front (draft)
+SLOT_W, SLOT_PITCH = 3.0, 7.0       # air out through the bottom, where dust can't fall in
+SLOT_X, SLOT_Y = (-100.0, 18.0), (-66.0, -14.0)

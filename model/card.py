@@ -73,8 +73,8 @@ def mock_components():
                 at = (d.CARD_W - x - w, y + step * (i + .5)) if left else (d.CARD_W - x - w + step * (i + .5), y)
                 s -= Pos(*at, -d.CARD_T - depth / 2) * (Box(14, 2.8, 4) if left else Box(2.8, 12, 4))
         out.append((n, s, colour))
-    px, py = d.DISPLAY_PLUG
-    out.append(("Display plug", Pos(px, py) * Box(12.5, 6, 7, align=(Align.CENTER, Align.CENTER, Align.MIN)), METAL))
+    for n, (px, py) in (("Display plug", d.DISPLAY_PLUG), ("Fan plug", d.FAN_PLUG)):
+        out.append((n, Pos(px, py) * Box(12.5, 6, 7, align=(Align.CENTER, Align.CENTER, Align.MIN)), METAL))
     x, y, w, h, depth = TRANSISTORS
     for i in range(8):
         out.append((f"Motor transistor {i + 1}", _behind(x + 1.5 + 8.2 * (i % 4), y + 3 + 10 * (i // 4), 6, 6, depth), CHIP))
