@@ -185,9 +185,11 @@ fn any_press_stops_the_oscillation_at_once() {
         units(m.position - here)
     );
     let here = m.position;
-    m.press(Press::Short); // letting go
+    m.ms(0, Some(Press::Short)); // letting go
     m.wait(3000);
     assert_eq!(m.position, here);
+    // Letting go doesn't turn the page.
+    assert_eq!(m.out.unwrap().digits, number(' ', units(here)));
 }
 
 #[test]

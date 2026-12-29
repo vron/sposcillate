@@ -75,6 +75,8 @@ pub struct Ui {
     show_speed_ms: u32,
     /// Brakes hard until it stands still.
     hard: bool,
+    /// The press that stops the oscillation does nothing more when the knob is let go.
+    ignore_press: bool,
 }
 
 impl Default for Ui {
@@ -89,6 +91,7 @@ impl Default for Ui {
             ms_since_click: u32::MAX,
             show_speed_ms: 0,
             hard: false,
+            ignore_press: false,
         }
     }
 }
@@ -106,13 +109,18 @@ impl Ui {
             self.turned(i.clicks, i.position);
             self.ms_since_click = 0;
         }
+        if i.press == Some(Press::Down) {
+            self.ignore_press = false;
+        }
         match (self.mode, i.press) {
             (Mode::Oscillating { .. }, Some(Press::Down)) => {
                 self.mode = Mode::Still;
                 self.page = Page::Height;
                 self.target = i.nearest_stop;
                 self.hard = true;
+                self.ignore_press = true;
             }
+            _ if self.ignore_press => {}
             (Mode::Still, Some(Press::Short)) if !i.is_moving => {
                 self.page = match self.page {
                     Page::Height => Page::Low,
