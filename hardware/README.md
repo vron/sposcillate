@@ -55,3 +55,12 @@ Leave extra room for cables and for screwdriver access at the terminals.
 - Motor side: Ø8 bore, 31 deep; four M4 threads, 47.14 apart; recess Ø38.06, 5 deep.
 - 10 Nm continuous, 20 Nm peak.
 - The drawing asks for a motor shaft of 30 ±0.5, while the shop page says 12 to 31. Our motor shaft is shorter than 30, so check that the clamp grips it.
+
+### Lift shaft on the machine
+
+Measured by the owner with a caliper on 2026-12-29, unless marked otherwise.
+
+- Diameter 18. One turn moves the spindle 2.
+- The end sits 1 inside the white sheet metal front. Whether that is from the outer face is not confirmed.
+- A pin through the shaft acts as the key. Its near edge is 17.5 from the shaft end. Its thickness and how far it sticks out are not measured yet.
+- The planer has the same shaft. Its printed gear, which fits, has an 18.4 hole and one slot 5.0 wide and 5.9 deep ([planer drawings](https://github.com/vron/planify), private repository).
