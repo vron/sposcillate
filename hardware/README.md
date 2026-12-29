@@ -9,7 +9,7 @@ Order data is in [bom.csv](bom.csv). Manuals and drawings are linked in [docs/re
 | Stepper driver | Just Motion Control (JMC) 2DM542-06 | Replaced by a driver on the new card. Kept as a backup: the card gets a connector for it |
 | 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
 | Motor | 57HS76-3004A08-A20-02 | Reused |
-| Angle gearbox, 10:1 | StepperOnline RYG23-G10-D8 | New; check the label when it arrives |
+| Worm gearbox, 10:1 | RATTMMOTOR NMRV030, for a NEMA 23 motor | New, ordered; check the sizes when it arrives |
 | Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. The owner solders it on the card |
 | Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. The owner solders it on the card |
 
@@ -48,15 +48,15 @@ Leave extra room for cables and for screwdriver access at the terminals.
 - Body 57 × 57, at most 76 long. Four mounting holes 47.14 apart. Centring ring Ø38.1, 1.6 high.
 - Shaft Ø8. It sticks out 18.5 from the raised centring ring, so about 20 from the mounting face with the drawing's 1.6 high ring. Both measured by the owner; the 20 is calculated.
 
-### StepperOnline RYG23-G10-D8
+### RATTMMOTOR NMRV030, 10:1
 
-- Drawing: exact model.
-- Flange 60 × 60 with four Ø5.5 holes on a Ø70 circle. Centring ring Ø50, 2.5 high.
-- Body 99.5 long behind the flange, 97 from the top to the motor face.
-- Output shaft Ø14, 35 long, with a 5 wide key, 25 long, starting 3 from the shaft end. M4 thread, 12 deep, in the shaft end.
-- Motor side: Ø8 bore, 31 deep; four M4 threads, 47.14 apart; recess Ø38.06, 5 deep.
-- 10 Nm continuous, 20 Nm peak.
-- The drawing asks for a motor shaft of 30 ±0.5, while the shop page accepts 12 to 31. Ours is about 20. Scaled from the drawing, the clamp screw sits about 10 from the motor face, so the shaft reaches about 10 past it. That should grip; try it by hand before running.
+- Drawing: from the shop, for its NMRV30. **The input bore is not stated in the order, so measure it when the gearbox arrives.**
+- Output: a Ø14 hole with a key slot, straight through. There is no output shaft. The slot's size is not given.
+- Input: Ø11 hole with a key slot. The motor's shaft is Ø8, so it needs a sleeve. How deep the hole is, and so whether a shaft of about 20 is long enough, is not given.
+- Motor flange 60 × 60, four M4 holes 47 apart (66 on the diagonal), recess Ø38. The motor face is 55 from the output axis.
+- Body 80 long, of which 40 from the output axis to the end away from the motor. 56 wide over the feet; the round faces stick out further, not in the drawing.
+- Round face: M6 threads, 11 deep, 65 apart across the output hole.
+- No torque rating found for this exact gearbox.
 
 ### Knob Bourns PEC11H-4120F-S0020
 

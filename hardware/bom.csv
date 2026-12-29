@@ -3,6 +3,6 @@ Qty,Part,Value or model,Job,Status
 1,Stepper driver,"Just Motion Control (JMC) 2DM542-06","Runs the motor, 24-60 V DC, 1.4-5.6 A peak",Label read from photo; kept as a backup for the driver on the new card
 1,9 V supply,SL Power GB20S09K01,"Powered the old electronics, 9 V 2.0 A",Label read from photo; removed in the redesign
 1,Stepper motor,57HS76-3004A08-A20-02,"Lifts the spindle, 2 Nm, 3 A, 8 mm shaft",Label read from photo; reused. Sold by JB CNC as p-806
-1,Angle gearbox,StepperOnline RYG23-G10-D8,"10:1 between motor and lift shaft",Model confirmed by the owner; check the label on arrival
+1,Worm gearbox,RATTMMOTOR NMRV030 10:1,"10:1 between motor and lift shaft",Ordered; input bore probably 11 mm so the 8 mm motor shaft needs a sleeve; measure on arrival
 1,Knob with push button,Bourns PEC11H-4120F-S0020,"Sets the height, 20 clicks per turn","In stock, same as on the planer; model matches the purchase record. Soldered by the owner"
 1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,"Two in stock, one is a spare; from a pack of three. Soldered by the owner"
