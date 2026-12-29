@@ -35,19 +35,19 @@ def wires():
     for i, (t, c) in enumerate([("-V 2", BLACK), ("+V 1", RED)]):
         x, y, z = parts.psu_terminal(t)
         ex, ey, ez = card.world(0, 64 + 3 + 6 * i, -d.CARD_T - 6)
-        lane, bend = d.BOX_Z[1] - 7 - 4.5 * i, ex - 14 + 5 * i
+        lane, bend = d.BOX_Z[1] - 7 - 4.5 * i, ex - 12 + 4 * i
         out.append(("48 V", f"48 V {'minus' if t[0] == '-' else 'plus'}",
                     route([(x, y, z), (x, y, lane), (bend, y, lane), (bend, ey, lane - 8), (bend, ey, ez), (ex + 6, ey, ez)], 2.6, 3), c))
-    # motor to the card, down through the hood and the top of the box
-    mx, my = -d.GB_AXIS_TO_MOTOR - d.M_LEN + 8, d.FLANGE_Y - d.GB_MOTOR_AXIS
+    # motor to the card: over the motor's end, down through hood and box, then along the top of the box
+    mx, top = -d.GB_AXIS_TO_MOTOR - d.M_LEN + 8, d.M_SQ / 2 - d.GB_WORM_OFFSET
     hx, hy, _ = parts.MOTOR_HOLE
     for i, c in enumerate([BLACK, GREEN, RED, BLUE]):
         ex, ey, ez = card.world(0, 30 + 2.75 + 5.5 * i, -d.CARD_T - 6)
-        yy, zz = my + 18 - 3.4 * i, d.HOOD_Z[0] + 3
-        x = hx - 3.9 + 2.6 * i
+        x, y, lane, run = hx - 3.6 + 2.4 * i, hy, d.BOX_Z[1] - 12.5 + 2.4 * i, ex - 22.5 + 2.2 * i
+        m = mx + 2.4 * (3 - i)
         out.append(("Motor wires", f"Motor wire {i + 1}",
-                    route([(mx, yy, -d.M_SQ / 2), (mx, yy, zz), (x, hy, zz), (x, hy, d.BOX_Z[1] - 24),
-                           (x, ey, d.BOX_Z[1] - 32), (x, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
+                    route([(m, y, top), (m, y, top + 12 - 2.4 * i), (x, y, top + 12 - 2.4 * i), (x, y, d.BOX_Z[1] - 0.5), (x, -36, lane - 1),
+                           (x + 6, -36, lane - 1), (run - 4, -36, lane), (run, -36, lane - 8), (run, ey, lane - 24), (run, ey, ez), (ex + 6, ey, ez)], 1.9, 1.8), c))
     # the eight existing wires from the height switches, from inside the machine
     hx, hz, _ = parts.CABLE_HOLES["switches"]
     out.append(("Height switch wires", "Cable from the height switches", route([(hx, 40, hz), (hx, y0, hz)], 5.6, 5), GREY))

@@ -35,8 +35,9 @@ axis, at the front face of the white plate.
 
 ## How far the drive sticks out
 
-The gearbox shaft and the lift shaft meet end to end. So with its whole 35 mm shaft, the gearbox flange sits 36 mm in front
-of the white plate, whatever is between them. Set `GB_SHAFT_CUT` in `dimensions.py` to see what a shorter shaft gives.
+The NMRV030 has a hole through it instead of a shaft, so it can sit right in front of the lift shaft: its round face lies on
+the plywood, milled down to 5 mm. It is 63 mm deep, which puts the front of the hood 54.5 mm in front of the plywood. A metal
+adapter goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole.
 
 ## The card
 
@@ -47,9 +48,11 @@ wires end where the mock-up has its plugs, so check those points in `wires.py`.
 
 ## How far to trust it
 
-- The **coupling** between the gearbox and the lift shaft is a placeholder. It shows the room there is, not a design.
+- The **shaft adapter** between the lift shaft and the gearbox, and the **sleeve** from the 8 mm motor shaft to the gearbox's
+  11 mm hole, are placeholders, not designs.
+- The gearbox is from the shop's drawing. Its depth, 63 mm, is from another maker's NMRV030. Measure it when it arrives.
 - The **printed parts** are rough versions. They have not been printed. The build fails if one is larger than the owner's
   printer, 250 × 250 mm.
-- The **plywood** is 18 mm, milled down to 5 mm behind the electronics box. Its outline is only a guess.
+- The **plywood** is 18 mm, milled down to 5 mm behind the box and the drive. Its outline is only a guess.
 - The machine around the lift shaft is partly read from photos. Click a part in the viewer to see its source.
 - Screws are drawn without thread.

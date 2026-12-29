@@ -7,8 +7,7 @@ from build123d import (Align, Axis, Box, Circle, Cylinder, Plane, Polygon, Pos, 
 import dimensions as d
 
 IN = Rot(-90, 0, 0)          # turns local z into the machine's +y (into the machine); local y becomes -z
-BOLTS = [(sx * d.GB_BOLT_CIRCLE / 2 * cos(radians(45)), sz * d.GB_BOLT_CIRCLE / 2 * cos(radians(45)))
-         for sx in (-1, 1) for sz in (-1, 1)]
+BOLTS = [(d.GB_BOLT_CIRCLE / 2 * x, d.GB_BOLT_CIRCLE / 2 * z) for x, z in ((0, 1), (1, 0), (0, -1), (-1, 0))]
 
 
 def cyl_y(dia, y0, y1, x=0.0, z=0.0):
@@ -73,50 +72,47 @@ def emergency_stop():
 
 # ---------------------------------------------------------------- the drive
 def gearbox():
-    f, h = d.FLANGE_Y, d.GB_SQ / 2
-    flange = Pos(0, f, 0) * Rot(90, 0, 0) * extrude(RectangleRounded(60, 60, 4), d.GB_FLANGE_T)
-    neck = loft([Pos(0, f - d.GB_FLANGE_T, 0) * Rot(90, 0, 0) * Circle(29.9), Pos(0, f - 15.4, 0) * Rot(90, 0, 0) * Circle(29)])
-    round_ = cyl_y(d.GB_ROUND_D, f - 15.4, f - 39)
-    side = Polygon((38.5, -h), (99.5, -h), (99.5, 3.3), (77.3, h), (38.5, h), align=None)     # from flange, height
-    block = Pos(-h, f, 0) * Rot(0, 0, 0) * extrude(Plane((0, 0, 0), x_dir=(0, -1, 0), z_dir=(1, 0, 0)) * side, 2 * h)
-    my = f - d.GB_MOTOR_AXIS
-    arm = box(-d.GB_AXIS_TO_MOTOR, -h, my - h, my + h, -h, h)          # towards the motor, to the left
-    body = flange + neck + round_ + block + arm + cyl_y(d.GB_RING_D, f + d.GB_RING_H, f)
+    """Simplified casting: ribs and slots in the feet are left out."""
+    m, h, w = d.GB_MID_Y, d.GB_FEET_D / 2, d.GB_W / 2
+    body = box(-w + 4, w - 4, m - h + 3, m + h - 3, -d.GB_NEAR + 3, d.GB_FAR - 3)
+    for x0, x1 in ((-w, -w + 21), (w - 21, w)):            # the four feet
+        for z0, z1 in ((-d.GB_NEAR, -d.GB_NEAR + 18), (d.GB_FAR - 18, d.GB_FAR)):
+            body += box(x0, x1, m - h, m + h, z0, z1)
+    body += cyl_y(d.GB_FACE_RING_D, d.GB_BACK_Y, d.GB_FRONT_Y)
     for x, z in BOLTS:
-        body -= cyl_y(d.GB_BOLT_D, f - d.GB_FLANGE_T - 1, f + 1, x, z)
-        body -= cyl_y(9.5, f - d.GB_FLANGE_T, f - 38.4, x, z)          # room for the bolt heads
-    M = Pos(-d.GB_AXIS_TO_MOTOR, my, 0) * Rot(0, 90, 0)
-    low = (Align.CENTER, Align.CENTER, Align.MIN)
-    body -= M * Cylinder(d.GB_RECESS_D / 2, d.GB_RECESS_L, align=low)
-    body -= M * Cylinder(d.GB_BORE_D / 2, d.GB_BORE_L, align=low)
+        body += cyl_y(10, d.GB_BACK_Y, d.GB_FRONT_Y, x, z)
+    body -= cyl_y(45, d.GB_BACK_Y - 2, d.GB_BACK_Y + 1) + cyl_y(45, d.GB_FRONT_Y - 1, d.GB_FRONT_Y + 2)
+    for x, z in BOLTS:
+        body -= cyl_y(5, d.GB_BACK_Y - d.GB_BOLT_DEEP, d.GB_BACK_Y + 1, x, z)
+        body -= cyl_y(5, d.GB_FRONT_Y - 1, d.GB_FRONT_Y + d.GB_BOLT_DEEP, x, z)
+    M, low = _motor_frame(), (Align.CENTER, Align.CENTER, Align.MIN)
+    body += M * extrude(RectangleRounded(d.GB_FLANGE_SQ, d.GB_FLANGE_SQ, 3), d.GB_FLANGE_T)
+    body += M * Cylinder(24, 20, align=low)
+    body -= M * Cylinder(d.GB_RECESS_D / 2, 4, align=low) + M * Cylinder(d.GB_IN_D / 2, 32, align=low)
     for sx in (-1, 1):
         for sy in (-1, 1):
             body -= M * Pos(sx * d.M_HOLES / 2, sy * d.M_HOLES / 2, 0) * Cylinder(1.65, 12, align=low)
-    return body
+    return body - cyl_y(20, d.GB_FRONT_Y - 1, d.GB_BACK_Y + 1)
 
 
-def gearbox_shaft():
-    f = d.FLANGE_Y
-    end = f + d.GB_SHAFT_L - d.GB_SHAFT_CUT
-    s = cyl_y(d.GB_SHAFT_D, f + d.GB_RING_H, end)
-    s = chamfer(s.edges().sort_by(Axis.Y)[-1], 0.6)
-    s -= cyl_y(3.3, f + d.GB_SHAFT_L - 12, f + d.GB_SHAFT_L + 1)
-    return s - gearbox_key()
+def _key_slot(y0, y1, grow=0.0):
+    w = d.GB_KEY_W / 2 + grow
+    return box(-w, w, y0, y1, 0, d.GB_KEY_TOP - 0.3 + grow)
 
 
-def gearbox_key():
-    y1 = d.FLANGE_Y + d.GB_SHAFT_L - 3
-    y0, w = y1 - d.GB_KEY_L, d.GB_KEY_W
-    k = box(-w / 2, w / 2, y0 + w / 2, y1 - w / 2, 4, d.GB_KEY_TOP)
-    for y in (y0 + w / 2, y1 - w / 2):
-        k += Pos(0, y, (4 + d.GB_KEY_TOP) / 2) * Cylinder(w / 2, d.GB_KEY_TOP - 4)
-    end = d.FLANGE_Y + d.GB_SHAFT_L - d.GB_SHAFT_CUT
-    return k & box(-10, 10, d.FLANGE_Y, end, 0, 20)
+def gearbox_hollow_shaft():
+    y0, y1 = d.GB_FRONT_Y, d.GB_BACK_Y
+    return cyl_y(20, y0, y1) - cyl_y(d.GB_OUT_D, y0 - 1, y1 + 1) - box(-2.5, 2.5, y0 - 1, y1 + 1, 0, d.GB_KEY_TOP)
+
+
+def motor_sleeve():
+    M, low = _motor_frame(), (Align.CENTER, Align.CENTER, Align.MIN)
+    return M * Pos(0, 0, 4) * (Cylinder(d.GB_IN_D / 2, 22, align=low) - Cylinder(d.M_SHAFT_D / 2, 30, align=low))
 
 
 def _motor_frame():
     """Local z along the motor's shaft, z = 0 at the mounting face."""
-    return Pos(-d.GB_AXIS_TO_MOTOR, d.FLANGE_Y - d.GB_MOTOR_AXIS, 0) * Rot(0, 90, 0)
+    return Pos(-d.GB_AXIS_TO_MOTOR, d.GB_MID_Y, -d.GB_WORM_OFFSET) * Rot(0, 90, 0)
 
 
 def motor():
@@ -136,27 +132,24 @@ def motor():
     return M * metal, M * stack, M * shaft
 
 
-def coupling_placeholder():
-    """NOT a design: only the room there is for it, with holes for the two shafts, the key and the pin."""
-    y0, y1 = d.FLANGE_Y + d.GB_RING_H + 0.5, 24.0
-    c = cyl_y(d.COUPLING_D, y0, y1)
-    mid = d.SHAFT_END_Y - d.SHAFT_GAP / 2
-    c -= cyl_y(d.GB_SHAFT_D, y0 - 1, mid) + cyl_y(d.SHAFT_D + 0.4, mid, y1 + 1)
-    c -= box(-2.5, 2.5, y0 - 1, mid, 0, d.GB_KEY_TOP + 0.2)
+def adapter_placeholder():
+    """NOT a design: a keyed 14 mm end for the gearbox and a sleeve over the lift shaft and its pin."""
+    y0, y1 = d.GB_BACK_Y + 0.5, 24.0
+    a = cyl_y(d.GB_OUT_D, d.GB_FRONT_Y + 1, y0) + _key_slot(d.GB_FRONT_Y + 10, d.GB_BACK_Y - 5)
+    a += cyl_y(d.ADAPTER_D, y0, y1) - cyl_y(d.SHAFT_D + 0.1, d.SHAFT_END_Y - 0.4, y1 + 1)
     y = d.SHAFT_END_Y + d.PIN_FROM_END
-    slot = box(-15.1, 15.1, y - 1, y1 + 1, -2.6, 2.6)
-    return c - Rot(0, -d.PIN_ANGLE, 0) * slot
+    return a - Rot(0, -d.PIN_ANGLE, 0) * box(-15.1, 15.1, y - 1, y1 + 1, -2.6, 2.6)
 
 
 # ---------------------------------------------------------------- what goes through wood and plate
-PLATE_SCREWS = [(-180.0, -56.0), (-80.0, -65.0), (-80.0, -222.0), (30.0, -60.0), (25.0, -222.0)]    # hold the box
-CABLE_HOLES = {"mains": (-160.0, -55.0, 9.0), "switches": (6.0, -223.0, 7.0)}      # x, z, diameter: into the machine
-MOTOR_HOLE = (-86.0, -27.0, 11.0)                          # x, y, diameter: motor wires from the hood to the box
+PLATE_SCREWS = [(-175.0, -80.0), (-76.0, -86.0), (-76.0, -243.0), (30.0, -88.0), (25.0, -243.0)]    # hold the box
+CABLE_HOLES = {"mains": (-158.0, -79.0, 9.0), "switches": (6.0, -244.0, 7.0)}      # x, z, diameter: into the machine
+MOTOR_HOLE = (-140.0, -27.0, 11.0)                         # x, y, diameter: motor wires from the hood to the box
 
 
 def plate_holes(y0, y1):
     s = None
-    for x, z, dia in [(*b, d.M5_CLEAR_D) for b in BOLTS + PLATE_SCREWS] + list(CABLE_HOLES.values()):
+    for x, z, dia in [(*b, 6.6) for b in BOLTS] + [(*b, d.M5_CLEAR_D) for b in PLATE_SCREWS] + list(CABLE_HOLES.values()):
         c = cyl_y(dia, y0, y1, x, z)
         s = c if s is None else s + c
     return s
@@ -167,22 +160,14 @@ def plywood():
     w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
-    w -= cyl_y(d.PLATE_HOLE_D + 3, -30, 5)                 # clears the gearbox's centring ring too
+    (x0, x1), (z0, z1) = d.HOOD_X, d.HOOD_Z
+    w -= box(x0, x1, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0, z1)     # motor and gearbox sink into the wood
+    w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
     return w - plate_holes(-30, 5)
 
 
 # ---------------------------------------------------------------- printed parts
-def spacer():
-    """Fills the gap between plywood and gearbox flange; the four M5 bolts go right through it."""
-    y0, y1 = d.FLANGE_Y, d.WOOD_FRONT_Y
-    s = Pos(0, y0, 0) * IN * extrude(RectangleRounded(d.GB_SQ, d.GB_SQ, 4), y1 - y0)
-    s -= cyl_y(d.GB_RING_D + 0.4, y0 - 1, y1 + 1)
-    for x, z in BOLTS:
-        s -= cyl_y(d.M5_CLEAR_D, y0 - 1, y1 + 1, x, z)
-    return s
-
-
 def _tabs():
     """Wood screws that hold the hood: (x, z, direction outwards)."""
     (x0, x1), w = d.HOOD_X, d.HOOD_WALL
@@ -196,7 +181,7 @@ def hood():
     outer = extrude(Pos(cx, y1, cz) * Rot(90, 0, 0) * RectangleRounded(lx + 2 * w, lz + 2 * w, 5), y1 - y0 + w)
     h = outer - extrude(Pos(cx, y1 + 1, cz) * Rot(90, 0, 0) * RectangleRounded(lx, lz, 2.6), y1 + 1 - y0)
     r, t = d.RIB_H, d.RIB_W / 2
-    for x in (x0 + lx * k / 4 for k in (1, 2, 3)):         # along the top, the largest side
+    for x in (-122, -90, -58):                             # along the top, beside the gearbox
         h += box(x - t, x + t, y0 - 0.5, y1, z1 - r, z1 + 0.5)
     for x, z, s in _tabs():                                # each tab grows out at 45 degrees, so it prints without support
         prof = Polygon((0, y1), (14 * s, y1), (14 * s, y1 - 4), (0, y1 - 18), align=None)
@@ -315,15 +300,13 @@ FRONT = Rot(90, 0, 0)        # local z out of the machine, towards the viewer
 
 def screws():
     out = []
-    for i, (x, z) in enumerate(BOLTS):
-        y = d.FLANGE_Y - d.GB_FLANGE_T
-        out.append((f"M5 x 60 gearbox bolt {i + 1}", Pos(x, y, z) * FRONT * _socket_screw(5, 60, 8.5, 5, 4)))
-        nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
-        out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
+    for i, (x, z) in enumerate(BOLTS):                     # from inside the machine into the gearbox
+        out.append((f"M6 x 16 gearbox screw {i + 1}", Pos(x, d.PLATE_T + 1.6, z) * IN * _socket_screw(6, 16, 10, 6, 5)))
+        out.append((f"M6 washer {i + 1}", cyl_y(12, d.PLATE_T, d.PLATE_T + 1.6, x, z) - cyl_y(6, 0, 9, x, z)))
     for i, (x, z) in enumerate(PLATE_SCREWS):
         out.append((f"M5 x 20 box screw {i + 1}", Pos(x, d.BOX_IN_Y, z) * FRONT * _socket_screw(5, 20, 8.5, 5, 4)))
         nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
-        out.append((f"M5 nut {i + 5}", Pos(x, d.PLATE_T, z) * IN * nut))
+        out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
     for i, (x, z) in enumerate(posts()):
         out.append((f"M3 x 10 panel screw {i + 1}", Pos(x, d.PANEL_OUT_Y, z) * FRONT * _socket_screw(3, 10, 5.5, 3, 2.5)))
     for i, (x, z, s) in enumerate(_tabs()):
@@ -337,6 +320,6 @@ def screws():
         out.append((f"M3 x 12 display screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 12, 5.5, 3, 2.5)))
     for sx in (-1, 1):
         for sz in (-1, 1):
-            at = Pos(-d.GB_AXIS_TO_MOTOR - 9, d.FLANGE_Y - d.GB_MOTOR_AXIS + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2)
+            at = Pos(-d.GB_AXIS_TO_MOTOR - 9, d.GB_MID_Y + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2 - d.GB_WORM_OFFSET)
             out.append((f"M4 x 16 motor screw {len(out)}", at * Rot(0, -90, 0) * _socket_screw(4, 16, 7, 4, 3)))
     return out
