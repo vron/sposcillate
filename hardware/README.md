@@ -11,7 +11,7 @@ The new circuit card is in [card](card/README.md).
 | 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
 | Motor | 57HS76-3004A08-A20-02 | Reused |
 | Worm gearbox, 10:1 | RATTMMOTOR NMRV030, for a NEMA 23 motor | New, ordered; check the sizes when it arrives |
-| Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. Sits on the lid, with four wires to the card |
+| Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. The owner solders it on the card |
 | Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. Sits on the lid, with four wires to the card |
 
 ## Dimensions for the box

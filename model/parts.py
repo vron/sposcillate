@@ -237,9 +237,22 @@ def _along_y(profile, y0, y1):
     return extrude(Plane((0, (y0 + y1) / 2, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * profile, (y1 - y0) / 2, both=True)
 
 
+def side_ribs():
+    (x0, x1), (z0, z1), t = d.BOX_X, d.BOX_Z, d.RIB_W / 2
+    s = None
+    for wall, places, h in d.SIDE_RIBS:
+        for c in places:
+            a, b, e, f = {"left": (x0 - 1, x0 + h, c - t, c + t), "right": (x1 - h, x1 + 1, c - t, c + t),
+                          "top": (c - t, c + t, z1 - h, z1 + 1), "bottom": (c - t, c + t, z0 - 1, z0 + h)}[wall]
+            r = box(a, b, d.SIDE_RIB_END_Y, d.BOX_IN_Y + 1, e, f)
+            s = r if s is None else s + r
+    return s
+
+
 def box_body():
     w, back, front = d.WALL, d.BOX_BACK_Y, d.PANEL_IN_Y
     b = Pos(0, back, 0) * extrude(_outline(w, 6), back - front) - Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0, 3), 200)
+    b += side_ribs()
     for at, _ in lid_screws():                             # countersunk, flush with the box
         b -= at * (Cylinder(d.M3_CLEAR_D / 2, 9) + Pos(0, 0, -0.85) * Cone(1.6, 3.3, 1.72))
     b -= holes(box_holes(), d.BOX_IN_Y - 1, back + 1)
@@ -273,26 +286,52 @@ def front_panel():
     def at(x, y):
         return d.CARD_X + x, d.CARD_Z + y
     # a frame that goes inside the box's walls and takes the screws, and a grid over the supply and around the card
-    rim, e, w = d.LID_GAP, y1 + d.RIB_H, d.RIB_W
+    rim, w = d.LID_GAP, d.RIB_W
     low, mid = bz0 + 34.0, d.CARD_Z - 8.0                  # none in front of motor and gearbox, there is no room
     ribs = [(bx0 + 2, bx1 - 2, bz0 + rim, bz0 + rim + w), (bx0 + 2, -44.0, bz1 - rim - w, bz1 - rim),
             (bx0 + rim, bx0 + rim + w, bz0 + 2, bz1 - 2), (bx1 - rim - w, bx1 - rim, bz0 + 2, -64.0),
             (bx1 - rim - w, bx1 - rim, -48.0, bz1 - 2)]
-    ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, bx1 - 1, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
-    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-107.0, -71.0, -35.0, 1.0, 30.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-118.0, -93.0, -68.0)]
-    for a, b, c, f in ribs:
-        p += box(a, b, y1 - 0.5, e, c, f)
+    ribs = [(*r, d.RIB_H) for r in ribs]
+
+    def across(z, a, b, h):
+        ribs.append((a, b, z - t, z + t, h))
+
+    def upright(x, a, b, h):
+        ribs.append((x - t, x + t, a, b, h))
+    left, right = bx0 + 1, bx1 - 1
+    for z in (mid, low):                                   # below the card
+        across(z, left, right, d.RIB_HIGH)
+    for x in (-107.0, -71.0, -35.0, 1.0, 30.0):
+        upright(x, bz0 + 1, mid, d.RIB_HIGH)
+    across(0.0, left, -44.0, d.RIB_HIGH)                   # above the card, left of the gearbox
+    for x in (-118.0, -93.0, -68.0):
+        upright(x, -38.0, bz1 - 1, d.RIB_HIGH)
+    x, z = at(*d.KNOB)                                     # in front of the card: around the knob, below the display
+    across(z + 37.5, left, -10.0, d.RIB_H)
+    across(z, left, x - 10, d.RIB_H)
+    across(z, x + 10, -34.0, d.RIB_H)
+    for dx in (-21.5, 21.5):
+        upright(x + dx, mid, z + 37.5, d.RIB_H)
+    for x in (-34.0, -10.0):                               # between the card and the motor
+        upright(x, mid, -43.0, d.RIB_HIGH)
+    for z in (-75.0, -98.0, -121.0):                       # in front of the motor
+        across(z, -34.0, right, d.RIB_LOW)
+    for x in (12.0, 36.0):
+        upright(x, mid, -66.0, d.RIB_LOW)
+    for a, b, c, f, h in ribs:
+        p += box(a, b, y1 - 0.5, y1 + h, c, f)
     inside = Pos(0, y1 + 20, 0) * extrude(_outline(-rim, 3), 21)
     for wall, s, size in d.LID_SCREWS:
         h, a = size / 2, y1 - 0.5
         c = d.LID_SCREW_Y + (4.0 if size > 8 else 3.0)
         p += {"left": lambda: box(bx0, bx0 + size, a, c, s - h, s + h), "right": lambda: box(bx1 - size, bx1, a, c, s - h, s + h),
               "bottom": lambda: box(s - h, s + h, a, c, bz0, bz0 + size)}[wall]() & inside
-    bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.CARD_FRONT_Y - 4.6) for h in d.DISPLAY_HOLES]
+    bosses = [(at(*h), d.CARD_FRONT_Y) for h in d.CARD_HOLES] + [(h, d.DISPLAY_BOARD_Y) for h in d.DISPLAY_HOLES]
     for (x, z), end in bosses:
         p += cyl_y(7 if end == d.CARD_FRONT_Y else 6, y1, end, x, z)
     x, z = d.DISPLAY_X, d.DISPLAY_Z
-    p -= box(x - 38.4, x + 38.4, y0 - 1, y1 + 10, z - 9.9, z + 9.9)
+    w, h = d.DIGITS[0] / 2 + d.DIGITS_PLAY, d.DIGITS[1] / 2 + d.DIGITS_PLAY
+    p -= box(x - w, x + w, y0 - 1, y1 + 10, z - h, z + h)
     x, z = at(*d.KNOB)
     p -= cyl_y(7.6, y0 - 1, y1 + 1, x, z)
     for (x, z), end in bosses:
@@ -424,8 +463,8 @@ def screws():
         y = d.CARD_FRONT_Y + d.CARD_T
         out.append((f"M3 x 6 card screw {i + 1}", Pos(d.CARD_X + cx, y, d.CARD_Z + cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
     for i, (cx, cy) in enumerate(d.DISPLAY_HOLES):
-        y = d.CARD_FRONT_Y + d.CARD_T
-        out.append((f"M3 x 12 display screw {i + 1}", Pos(cx, y, cy) * IN * _socket_screw(3, 12, 5.5, 3, 2.5)))
+        y = d.DISPLAY_BOARD_Y + d.DISPLAY_BOARD[2]
+        out.append((f"M3 x 6 display screw {i + 1}", Pos(cx, y, cy) * IN * _socket_screw(3, 6, 5.5, 3, 2.5)))
     for sx in (-1, 1):
         for sz in (-1, 1):
             at = TURN * Pos(-d.GB_AXIS_TO_MOTOR - 9, d.GB_MID_Y + sx * d.M_HOLES / 2, sz * d.M_HOLES / 2 - d.GB_WORM_OFFSET)
