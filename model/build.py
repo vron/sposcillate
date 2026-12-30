@@ -38,6 +38,7 @@ def threads(a, b):
     screw = a if a.group == "Screws" else b
     other = b if screw is a else a
     return "Screws" in pair and (other.stl is not None and screw.name.startswith("M3") or
+                                 other.name.startswith("Supply LRS") and screw.name.startswith("M3 x 5") or
                                  other.name.startswith("Gearbox NMRV") and screw.name.startswith(("M4", "M6 x")))
 
 
@@ -78,6 +79,7 @@ def plywood(path):
         "OPENING_THROUGH": [parts.rect(74, 146, -38, 34)],
         f"POCKET_{cut:.0f}_DEEP": [parts.rect(x0 - g, x1 + g, z0 - g, min(z1 + g, 45))],
         f"ISLAND_{d.WOOD_T - d.GB_PAD_T:.0f}_DEEP": [parts.rect(-38.5, 38.5, -38.5, 38.5)],
+        f"SUPPLY_SCREWS_{cut + d.PSU_RECESS_DEEP:.0f}_DEEP": [Pos(a, b) * Circle(d.PSU_RECESS_D / 2) for a, b in parts.psu_holes()],
         "HOLES_THROUGH": [Pos(a, b) * Circle(dia / 2) for a, b, dia in [(0, 0, d.PLATE_HOLE_D), *parts.plate_hole_list()]],
     }.items():
         x.add_layer(layer)

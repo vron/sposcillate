@@ -48,6 +48,7 @@ The files lie the right way up on the bed. The box needs a printer with at least
 |---|---|
 | `POCKET_13_DEEP` | Mill 13 mm down from the front, so that 5 mm is left. The box sits here |
 | `ISLAND_8_DEEP` | Inside that pocket, mill only 8 mm down, so that 10 mm is left. The gearbox lies on it |
+| `SUPPLY_SCREWS_15_DEEP` | Two 10 mm pockets, 2 mm deeper than the big pocket, so 3 mm is left. Room for the heads of the supply's screws |
 | `HOLES_THROUGH` | Lift shaft 48 mm, gearbox 4 × 6.6, box 6 × 5.5, mains cable 9 and height switch cable 7 |
 | `OPENING_THROUGH` | For the emergency stop. Read from a photo, so measure it |
 | `OUTLINE_GUESS` | The outline is not decided. Fit it to the machine |

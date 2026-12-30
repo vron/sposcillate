@@ -28,7 +28,8 @@ used to mains wiring, or local rules ask for it, let an electrician do step 5.
 
 ## 3. Box
 
-1. Screw the supply to the box from behind with two M3 × 5 countersunk screws, terminals down. **Longer screws can touch live parts.**
+1. Screw the supply to the box from behind with two M3 × 5 countersunk screws, terminals down. L is then to the left.
+   The heads lie flush in the box's back, and the plywood has a small pocket behind each. **Longer screws can touch live parts.**
 2. Push the mains switch into the hole in the right side, from outside, until it clicks.
 3. Put the box in the plywood's pocket. Fasten it with six M5 × 20 from inside, nuts behind the white plate.
 

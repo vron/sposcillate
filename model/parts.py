@@ -178,6 +178,8 @@ def plywood():
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
     w += box(-38.5, 38.5, -d.GB_PAD_T, -d.WOOD_POCKET_T, -38.5, 38.5)      # thicker under the gearbox
+    for x, z in psu_holes():                              # room for the heads of the supply's screws
+        w -= cyl_y(d.PSU_RECESS_D, -d.WOOD_POCKET_T - 1, -d.WOOD_POCKET_T + d.PSU_RECESS_DEEP, x, z)
     w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
     return w - plate_holes(-30, 5)
@@ -193,11 +195,11 @@ def lid_screws():
 
 
 def _psu(x, z):
-    """From along the supply (from the terminal end) and across it to the machine's x and z."""
+    """From along the supply (from the terminal end) and across it (from the side with the voltage screw) to the machine's x and z."""
     return d.PSU_X + d.PSU_W - z, d.PSU_Z + x
 
 
-def _psu_holes():
+def psu_holes():
     return [_psu(d.PSU_HOLE_FROM_END + i * d.PSU_HOLE_PITCH, d.PSU_HOLE_FROM_SIDE) for i in (0, 1)]
 
 
@@ -217,7 +219,7 @@ def box_body():
     for at, _ in lid_screws():                             # countersunk, flush with the box
         b -= at * (Cylinder(d.M3_CLEAR_D / 2, 9) + Pos(0, 0, -0.85) * Cone(1.6, 3.3, 1.72))
     b -= plate_holes(d.BOX_IN_Y - 1, back + 1)
-    for x, z in _psu_holes():                              # countersunk from behind, the box lies flat on the wood
+    for x, z in psu_holes():                              # countersunk from behind, the box lies flat on the wood
         b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
         b -= loft([Pos(x, back + .01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, back - 1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
     (x0, x1), (y0, y1), t = d.SLOT_BOTTOM_X, d.SLOT_Y, d.SLOT_W / 2
@@ -274,12 +276,16 @@ def front_panel():
 
 
 # ---------------------------------------------------------------- bought parts
-PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # from right to left in the box
+PSU_TERMINALS = ["L", "N", "earth", "-V 1", "-V 2", "+V 1", "+V 2"]     # from left to right in the box
+
+
+def _psu_terminal(i):
+    return d.PSU_W - 16 - 9.5 * i
 
 
 def psu_terminal(name):
     """Where the wire ends, in front of the screw."""
-    x, z = _psu(7, 16 + 10 * PSU_TERMINALS.index(name))
+    x, z = _psu(7, _psu_terminal(PSU_TERMINALS.index(name)))
     return x, d.BOX_IN_Y - 14, z
 
 
@@ -294,12 +300,12 @@ def supply():
             case -= Pos(28 + 10.5 * i, y0, 17 + 15 * j) * IN * Cylinder(3, 1.6)
     for i in (0, 1):
         case -= cyl_y(2.5, y1 - 3, y1 + 1, d.PSU_HOLE_FROM_END + i * d.PSU_HOLE_PITCH, d.PSU_HOLE_FROM_SIDE)
-    block = box(1.5, 13, y1 - 12, y1 - 1.5, 9, 83)
+    block = box(1.5, 13, y1 - 12, y1 - 1.5, d.PSU_W - 78.5, d.PSU_W - 10)
     for i in range(8):
-        block += box(1.5, 13, y1 - 17, y1 - 12, 10.2 + 10 * i, 11.8 + 10 * i)
+        block += box(1.5, 13, y1 - 17, y1 - 12, _psu_terminal(i - .5) - .8, _psu_terminal(i - .5) + .8)
     screws = None
     for i in range(7):
-        s = cyl_y(6, y1 - 13.2, y1 - 12, 7, 16 + 10 * i)
+        s = cyl_y(6, y1 - 13.2, y1 - 12, 7, _psu_terminal(i))
         screws = s if screws is None else screws + s
     stand = Pos(d.PSU_X + d.PSU_W, d.BOX_IN_Y, d.PSU_Z) * Rot(0, -90, 0)
     return stand * case, stand * block, stand * screws
@@ -349,6 +355,9 @@ def screws():
     for i, (at, _) in enumerate(lid_screws()):
         s = Pos(0, 0, -1.7) * Cone(1.5, 3.0, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN)) + extrude(Circle(1.5), -8)
         out.append((f"M3 x 8 countersunk lid screw {i + 1}", at * (s - extrude(RegularPolygon(1 / cos(radians(30)), 6), -1.2))))
+    for i, (x, z) in enumerate(psu_holes()):              # from behind, before the box goes on the wood
+        s = Pos(0, 0, -1.7) * Cone(1.5, 3.0, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN)) + extrude(Circle(1.5), -5)
+        out.append((f"M3 x 5 countersunk supply screw {i + 1}", Pos(x, d.BOX_BACK_Y, z) * IN * (s - extrude(RegularPolygon(1 / cos(radians(30)), 6), -1.2))))
     head = extrude(Circle(4.8), -0.2) + Pos(0, 0, -3) * Cone(2.5, 4.8, 2.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
     y = d.SHAFT_END_Y - 0.5
     out.append(("M5 x 70 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -70))))
