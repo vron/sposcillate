@@ -44,8 +44,9 @@ def items() -> list[Item]:
         Item("Drive", "Motor shaft", m_shaft, metal, MEASURED),
         Item("Wood", "Plywood front, 18 mm", p.plywood(), "#d9b98a", ESTIMATE,
              "18 mm, milled down to 5 mm behind the box and 10 mm under the gearbox. Its outline is not decided."),
-        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Seventh rough version. Open behind the gearbox.", "box", (-90, 0, 0)),
-        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Seventh rough version. Carries the card. Ribs on the inside.",
+        Item("Drive", "Gearbox plate", p.gearbox_plate(), alu, DRAFT, "Aluminium, 5 mm, let into the back of the plywood. Carries the gearbox's screws."),
+        Item("Printed parts", "Box", p.box_body(), "#e08a3c", DRAFT, "Eighth rough version. Open behind the gearbox.", "box", (-90, 0, 0)),
+        Item("Printed parts", "Front panel", p.front_panel(), "#f0b070", DRAFT, "Eighth rough version. Carries the card. Ribs on the inside.",
              "front-panel", (90, 0, 0)),
         Item("Printed parts", "Shaft adapter", p.adapter(), "#e25fa8", DRAFT,
              "First version, for carbon fibre nylon. From the lift shaft and its pin to the gearbox's 14 mm hole.", "shaft-adapter", (-90, 0, 0)),
@@ -58,11 +59,13 @@ def items() -> list[Item]:
         Item("Supply", "Supply LRS-150F-48", psu, "#aeb4ba", DRAWING),
         Item("Supply", "Supply terminals", psu_block, frame, ESTIMATE, "The order of the terminals is from the drawing."),
         Item("Supply", "Supply terminal screws", psu_screws, "#c9a94e", ESTIMATE),
+        Item("Supply", "Fork lugs", p.lugs(), "#c8372d", ESTIMATE, "The wires come in from below."),
     ]
     r += [Item("Card", n, s, c, DRAWING, "Place and size from the KiCad board. A plain block, its height from the data sheet or the package.")
           for n, s, c in card.components()]
     r += [Item("Display and knob", n, s, c, ESTIMATE if n.startswith(("Di", "Li")) else DRAWING)
           for n, s, c in card.front_parts()]
     r += [Item(g, n, s, c, DRAFT, "Route is a suggestion.") for g, n, s, c in w.wires()]
+    r += [Item("Mains", n, s, "#55595f", ESTIMATE, "Holds the cable. Plastic, for cables of about 5 to 10 mm.") for n, s in p.glands()]
     r += [Item("Screws", n, s, "#7f868e", DRAFT, "Drawn without thread.") for n, s in p.screws()]
     return r
