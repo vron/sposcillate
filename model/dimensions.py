@@ -49,6 +49,7 @@ M_SHAFT_D, M_SHAFT_L = 8.0, 20.1    # 18.5 from the ring, measured
 PSU_L, PSU_W, PSU_H = 159.0, 97.0, 30.0
 PSU_HOLE_FROM_END, PSU_HOLE_PITCH, PSU_HOLE_FROM_SIDE = 24.0, 78.0, 32.0
 
+PSU_TERMINAL_IN = 7.0     # the terminal screws, from the supply's end; the wires come in from that end
 PSU_RECESS_D, PSU_RECESS_DEEP = 10.0, 2.0     # draft: in the wood behind each of its two screws, so a head may stick out a little
 
 # --- the plywood on the machine's front ----------------------------------------------------------
@@ -58,6 +59,8 @@ WOOD_FRONT_Y = -WOOD_T
 
 # --- the drive's place (draft) -------------------------------------------------------------------
 GB_PAD_T = 10.0                          # wood left under the gearbox; 5 more than elsewhere, for the adapter's transition
+GB_PAD_D, GB_PAD_TOP = 91.0, 40.2        # it is round, cut off at the top where the box's wall is
+GB_PLATE_D, GB_PLATE_T = 80.0, 5.0       # aluminium disc let into the wood's back, carries the gearbox's countersunk screws
 GB_BACK_Y = -GB_PAD_T                    # the gearbox's round face lies on it
 GB_MID_Y = GB_BACK_Y - GB_FACE_D / 2     # the motor's axis
 GB_FRONT_Y = GB_BACK_Y - GB_FACE_D
@@ -66,6 +69,7 @@ GB_FRONT_Y = GB_BACK_Y - GB_FACE_D
 ADAPTER_D = 37.0         # leaves 3.2 outside the pin's slot
 ADAPTER_NECK_D = 20.0    # the transition widens from here
 ADAPTER_END_Y = 26.0     # the inner plate is at 30.5
+ADAPTER_GAP = 1.0        # from the lift shaft's end to the adapter's floor: wood and gearbox may be that much off
 ADAPTER_BORE, ADAPTER_SLOT_W, ADAPTER_SLOT_R = 18.3, 5.4, 15.3     # slot on both sides, the pin may stick out of both
 STUB_D, STUB_KEY_W, STUB_KEY_TOP = 13.8, 4.8, 9.0
 STUB_END_Y = GB_FRONT_Y + 9.0            # room in the gearbox's hole for the nut
@@ -76,29 +80,30 @@ SLEEVE_L = 18.0
 PRINTER = 250.0          # the owner's printer: 250 x 250 on the bed
 RIB_W, RIB_H = 2.4, 5.0  # stiffening ribs on the large sides
 M3_PRINT_D = 2.6         # the owner's baseline for M3 straight into the print, no inserts
-M3_CLEAR_D, M5_CLEAR_D = 3.4, 5.5
+M3_CLEAR_D, M5_CLEAR_D = 3.4, 6.0     # M5 is wide, so that the shaft can centre the whole front before the screws are tightened
+M5_TAP_D = 4.2           # threads cut in the white plate, so that nobody has to reach behind it
 
 WALL = 3.0               # one box for drive, supply and card
-BOX_X, BOX_Z = (-118.0, 62.0), (-201.2, 40.6)       # inside; the height is close to what the printer takes
+BOX_X, BOX_Z = (-143.0, 62.0), (-201.2, 40.6)       # inside; the height is close to what the printer takes
 BOX_BACK_Y = -WOOD_POCKET_T                         # the box's back, on the milled wood
 BOX_IN_Y = BOX_BACK_Y - WALL                        # what is screwed to its back wall starts here
-BACK_OPENING = ((-39.0, 39.0), (-39.0, 39.0))       # the gearbox lies on the wood through this hole
+BACK_OPENING_D = 92.0                               # the gearbox lies on the wood through this round hole
 PANEL_IN_Y = GB_FRONT_Y - 1.5                       # the gearbox decides the box's depth
 PANEL_OUT_Y = PANEL_IN_Y - WALL
 LID_SCREWS = [("left", 35.5, 9.0), ("left", -80.0, 9.0), ("left", -188.0, 9.0), ("right", 8.0, 7.0), ("right", -44.3, 7.0),
               ("right", -190.0, 9.0), ("bottom", -28.0, 9.0)]     # wall, x or z along it, size of the block in the lid
 LID_SCREW_Y = PANEL_IN_Y + 5.0      # the frame's screws go in from the sides, none is seen from the front
 LID_GAP = 0.3                       # between the lid's frame and the box's walls
-PSU_X, PSU_Z = -100.0, -200.7       # the supply's lower left corner; it stands with the terminals down
+PSU_X, PSU_Z = -140.0, -176.0       # the supply's lower left corner; terminals down, with 25 below them for lugs and wires
 
 # --- the card (checked against the KiCad board) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 94.0, 1.6
-CARD_X, CARD_Z = -115.5, -136.5      # lower left corner seen from the front
+CARD_X, CARD_Z = -140.5, -136.5      # lower left corner seen from the front
 DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
 CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 KNOB_D, KNOB_H = 80.0, 17.0         # the diameter is the owner's wish
-KNOB_RIM_GAP = 0.8                  # estimate: room for the button's push; a knock on the rim then lands on the lid
+KNOB_RIM_GAP = 1.2                  # the button travels up to 0.8 (Bourns); a knock on the rim then lands on the lid
 CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
 USB_W, USB_H = 14.0, 8.0            # opening in the box's left side: a plug's housing is at most 12.4 x 6.5 (USB standard)
 USB_RELIEF = 1.5                    # the wall is this much thinner around it, for thick plugs and a dust plug's rim
@@ -119,6 +124,12 @@ SW_TAB_Y, SW_TAB_Z = 5.0, 7.0
 # --- air by convection, no fan: in through the bottom, out through the sides (draft) --------------------
 SLOT_W, SLOT_PITCH = 4.0, 7.0
 SLOT_Y = (-66.0, -19.0)             # what the plywood leaves free
-SLOT_BOTTOM_X, SLOT_BOTTOM_SUPPLY_Y = (-101.0, 48.0), -40.0      # only in front of the supply where it stands above
+SLOT_BOTTOM_X = (-129.0, 48.0)
 SLOT_LEFT_Z = (-34.0, 29.0)         # high up; all side slots slope down and outwards, so that dust doesn't fall in
 SLOT_RIGHT_Z = (-116.0, -60.0)      # beside the motor, up to the gearbox flange, which stops the air
+
+# --- cables from the machine --------------------------------------------------------------------------------
+GLAND_D, GLAND_HEX, GLAND_IN = 16.2, 22.0, 22.0      # M16 cable gland: hole in the box, across the flats, how far it sticks into the box
+GLAND_WOOD_D = 30.0                 # hole in the wood for its nut
+CABLE_STEEL_D = 12.0                # hole in the white plate, for a rubber grommet
+EARTH_HOLE_D = 20.0                 # through box and wood, so that the earth screw sits on the white plate itself

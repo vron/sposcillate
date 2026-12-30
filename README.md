@@ -7,7 +7,7 @@ up and down (oscillation). One knob and one display on the front of the machine 
 
 ## Status
 
-**Designed, not built yet.** Everything needed to order, print and build it is here, but nothing has been tried in reality. Last updated 2026-12-29.
+**Designed, not built yet.** Everything needed to order, print and build it is here, but nothing has been tried in reality. An independent review on 2026-12-30 led to several changes. Last updated 2026-12-30.
 
 | Part | State |
 |---|---|
@@ -17,13 +17,13 @@ up and down (oscillation). One knob and one display on the front of the machine 
 | [Circuit card](hardware/card/README.md) | Schematic, board and order files for JLCPCB. Passes KiCad's checks. Never made |
 | [Firmware](software/README.md) | Tested on a computer and in an emulated processor. What the knob and display do is provisional |
 
-Still open: the outline of the plywood, and a few sizes to check with a caliper: the gearbox when it arrives, the display, and how the height switches are wired.
+Still open: the outline of the plywood, and the [list of things to measure](mechanical/README.md#before-you-print) on the machine, the gearbox and the display. **Don't order the card or print the box before that.**
 
 ## Building one
 
 1. Read [hardware](hardware/README.md) and order what is in the [parts list](hardware/bom.csv).
 2. Order the [card](hardware/card/README.md) from JLCPCB.
-3. Measure the gearbox when it arrives, then [print and mill](mechanical/README.md) the parts.
+3. Go through the [list of things to measure](mechanical/README.md#before-you-print), then [print and mill](mechanical/README.md) the parts.
 4. [Solder the display and the knob on the card, and test it](hardware/card/README.md#solder-the-display-and-the-knob).
 5. Follow the [assembly](mechanical/assembly.md), which ends with the first start.
 
@@ -58,7 +58,8 @@ The old firmware, for an Arduino Nano, is in the history, for example in the bra
 ## Safety
 
 The box holds 230 V, and the motor can move the spindle without warning. Unplug the machine before opening it. The height
-switches are read by the firmware, so they are not an emergency stop.
+switches are read by the firmware, so they are not an emergency stop. The machine's red stop button doesn't stop the lift unless you
+[connect it](mechanical/assembly.md#7-cables-to-the-lid-and-the-lid).
 
 ## License
 

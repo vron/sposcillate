@@ -12,19 +12,25 @@ Electronics,1,"Loose plug, 48 V","KF2EDGK-5.08-2P, JLCPCB C440880",Pulls off the
 Electronics,1,"Loose plug, motor","KF2EDGK-5.08-4P, JLCPCB C440882",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, height switches","KF2EDGK-3.5-8P, JLCPCB C440853",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, old driver","KF2EDGK-3.5-6P, JLCPCB C440851",Pulls off the card,Only needed if the driver on the card fails,LCSC or JLCPCB
-Electronics,2,Spare fuse,Littelfuse 0451005.MRL,"5 A, for the holder on the card",Optional,Any electronics distributor
+Electronics,2,Spare fuse,Littelfuse 0451003.MRL,"3 A 125 V fast, for the holder F1 on the card",Optional,Any electronics distributor
+Electronics,1,Thermal switch,"70 °C, normally closed, insulated, for example KSD9700","Heat guard, in series with an emergency switch wire",To buy,Any electronics distributor
 Electronics,1,USB cable,USB-C to your computer,Loads the firmware and shows messages,Any,Any electronics store
 Electronics,1,Dust plug,"Silicone, for a USB-C socket",Keeps sawdust out of the card's socket in the box's left side,To buy,Any electronics shop
-Printed,1,Box,"mechanical/stl/box.stl, PETG or ASA, about 340 g","Holds drive, supply and switch",To print; see mechanical/README.md,
-Printed,1,Front panel,"mechanical/stl/front-panel.stl, PETG or ASA, about 200 g",The lid; carries the card,To print; see mechanical/README.md,
+Printed,1,Box,"mechanical/stl/box.stl, ASA, about 330 g","Holds drive, supply and switch",To print; see mechanical/README.md,
+Printed,1,Front panel,"mechanical/stl/front-panel.stl, ASA, about 200 g",The lid; carries the card,To print; see mechanical/README.md,
 Printed,1,"Knob cap, 80 mm","mechanical/stl/knob.stl, PETG or ASA, about 45 g",Pushes on the knob's shaft,To print; see mechanical/README.md,
 Printed,1,Shaft adapter,"mechanical/stl/shaft-adapter.stl, carbon fibre nylon (PAHT-CF), about 36 g",Lift shaft to gearbox,To print; see mechanical/README.md,
+Printed,1,Centring ring,"mechanical/stl/centring-ring.stl, any plastic",Tool for drilling the white plate,To print; see mechanical/README.md,
 Printed,1,Motor shaft sleeve,"mechanical/stl/motor-sleeve.stl, carbon fibre nylon (PAHT-CF), about 1 g",8 mm motor shaft to 11 mm gearbox hole,To print; see mechanical/README.md,
 Wood,1,Plywood front,"18 mm, milled after mechanical/plywood.dxf",Carries the box in front of the white plate,Outline not decided,
-Screws,4,Socket head screw,M6 x 25,From inside the machine into the gearbox,To buy,Any hardware store
-Screws,4,Washer,M6,Under those,To buy,Any hardware store
-Screws,6,Socket head screw,M5 x 20,Box through wood and white plate,To buy,Any hardware store
-Screws,7,Nut,M5,"Six for the box, one in the gearbox",To buy,Any hardware store
+Metal,1,Gearbox plate,"mechanical/gearbox-plate.dxf, 5 mm aluminium",Carries the gearbox's screws,To make,Any shop that cuts aluminium
+Screws,4,Countersunk screw,M6 x 20,"Gearbox, from the back of the plywood",To buy,Any hardware store
+Screws,6,Socket head screw,M5 x 16,"Everything onto the white plate, from the front",To buy,Any hardware store
+Screws,6,Washer,"M5, 10 mm across",Under those,To buy,Any hardware store
+Screws,1,Socket head screw,M5 x 10,Earth screw in the white plate,To buy,Any hardware store
+Screws,2,Toothed washer,M5,On both sides of the earth lugs,To buy,Any hardware store
+Screws,1,Toothed washer,M4,Under the motor's earth lug,To buy,Any hardware store
+Screws,1,Nut,M5,In the gearbox,To buy,Any hardware store
 Screws,1,Countersunk screw,M5 x 70,Through the shaft adapter,To buy,Any hardware store
 Screws,1,Washer,M5,"In the gearbox, at most 10 mm across",To buy,Any hardware store
 Screws,4,Socket head screw,M4 x 16,Motor to gearbox,To buy,Any hardware store
@@ -36,5 +42,12 @@ Screws,2,Countersunk screw,M3 x 5,"Supply, from behind; may go at most 3 mm into
 Wiring,1 m,"Wire, 230 V rated","1 mm², brown, blue and yellow/green",Mains inside the box,To buy; sizes are suggestions,Any hardware store
 Wiring,1 m,Wire,"1 mm², red and black",48 V to the card,To buy; sizes are suggestions,Any hardware store
 Wiring,2 m,Four-core cable,0.75 mm²,Only if the motor's own wires are too short,To buy; sizes are suggestions,Any hardware store
-Wiring,4,"Push-on connector, insulated",6.3 mm,Mains switch,To buy; sizes are suggestions,Any hardware store
+Wiring,4,"Push-on connector, insulated","6.3 mm, for 1 mm²",Mains switch,To buy,Any hardware store
+Wiring,5,"Fork lug, insulated","M3.5, for 1 mm², at most 8 mm wide",Supply terminals,To buy,Any electronics distributor
+Wiring,3,Ring lug,"M5, for 1 mm²",Earth screw in the white plate,To buy,Any hardware store
+Wiring,1,Ring lug,"M4, for 1 mm²",Earth on the motor,To buy,Any hardware store
+Wiring,1 set,Ferrules,0.25 to 1 mm²,Wires in the loose plugs,To buy,Any hardware store
+Wiring,2,Cable gland with nut,"M16 x 1.5, plastic, for cables of 5 to 10 mm",Holds the mains cable and the height switch cable,To buy,Any hardware store
+Wiring,2,Rubber grommet,"For a 12 mm hole in 3 mm plate, 8 mm inside",Protects the cables in the white plate,To buy,Any hardware store
+Wiring,2 m,Mains cable,"3 x 1 mm², round",From the machine to the box,To buy if the old one is too short,Any hardware store
 Wiring,1,Two-component epoxy,,Glues the sleeve on the motor's shaft,To buy; sizes are suggestions,Any hardware store
