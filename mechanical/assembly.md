@@ -73,6 +73,9 @@ To take out the supply later, the whole unit has to come off: loosen the six scr
 The mains must come from a point in the machine that has a fuse of at most 10 A and an earth, and that is dead when the machine is unplugged. The point
 that feeds today's lift supply is the natural choice; check that it is so.
 
+**Take it after the red stop button.** The button cuts the mains coming into the machine, so it then stops the lift too. Before you connect the box, press the button and check with a
+multimeter that both L and N are dead at that point.
+
 | From | To | Colour | End |
 |---|---|---|---|
 | Mains cable, L | Switch, input 1 | Brown | 6.3 mm push-on, insulated |
@@ -100,8 +103,7 @@ Three cables end in green plugs: 48 V, motor and height switches. The wires in e
 - The motor's wire colours are on its label or data sheet. Two wires with about 1 ohm between them belong to the same winding: one winding is A, the other B.
 - Each height switch has two wires: one to its own terminal, one to the 0 V beside it. Low and high are the ordinary switches, E.LOW and E.HIGH the emergency ones.
 - **Heat guard:** put the 70 °C thermal switch in series with the wire to E.HIGH, and fasten it high up on the box's back wall, left of the gearbox. If the box gets too hot, the motor stops as for an emergency switch.
-- **Red stop button:** the machine's stop button does not stop the lift by itself. If it has a spare contact that opens when pressed, put that in series with the same wire. Only use a contact that nothing else is connected to.
-- Both need emergency switches that are closed until pressed. Measure that first.
+- It needs emergency switches that are closed until pressed. Measure that first.
 
 Then the lid:
 
@@ -119,7 +121,8 @@ the lid beside the box and nobody touching the inside. If the machine has a clam
 1. With the mains unplugged, check with a multimeter: earth to the supply's case and the white plate below 1 ohm, no connection between L or N and earth.
 2. Turn the lift shaft by hand if you can. Nothing should scrape.
 3. Plug in and switch on. Measure the loose 48 V plug: plus on the wire marked plus, 48.0 V. The voltage was set on the bench, in step 3; if it is wrong, switch off, unplug and take the
-   supply out to set it. Never turn its screw inside the box, beside the 230 V terminals.
+   supply out to set it. Never turn its screw inside the box, beside the 230 V terminals. Then press the machine's red stop button: the supply must lose its power and its lamp go out. If it
+   doesn't, the mains is taken before the button: unplug and move it.
 4. Switch off, unplug, and wait until the supply's lamp is out. If it isn't done, [load the firmware](../software/README.md#load-it). Connect the 48 V plug and the
    height switch plug. Hold the knob in while you switch on: this starts the [test of the height switches](../software/README.md#test-of-the-height-switches). Press each switch by
    hand, and change the settings if it says so.

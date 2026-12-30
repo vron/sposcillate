@@ -92,7 +92,7 @@ its own number of poles, so none fits in another's place. The names are printed 
 | J4, old driver | KF2EDGR-3.5-6P | KF2EDGK-3.5-6P, C440851 | From above: PUL+, PUL−, DIR+, DIR−, ENA+, ENA− |
 
 - Each height switch goes between its own wire and the 0 V next to it. It doesn't matter which way.
-- **Extra contacts that stop the lift**, such as the 70 °C thermal switch in the box or a spare contact on the machine's red emergency stop: normally closed, in series
+- **Extra contacts that stop the lift**, such as the 70 °C thermal switch in the box: normally closed, in series
   with the wire of an emergency switch (E.LOW or E.HIGH). The motor goes off when one opens, and stays off until the power has been off and all are closed again. This needs
   emergency switches that are closed until pressed. It works through the firmware, so it is a help and not a safety stop.
 - A and B are the motor's two windings. If the motor turns the wrong way, swap A− and A+, or change a setting in the firmware.
