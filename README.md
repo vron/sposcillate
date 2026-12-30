@@ -17,14 +17,14 @@ up and down (oscillation). One knob and one display on the front of the machine 
 | [Circuit card](hardware/card/README.md) | Schematic, board and order files for JLCPCB. Passes KiCad's checks. Never made |
 | [Firmware](software/README.md) | Tested on a computer and in an emulated processor. What the knob and display do is provisional |
 
-Still open: the outline of the plywood, and the [list of things to measure](mechanical/README.md#before-you-print) on the machine, the gearbox and the display. **Don't print the box or order metal and wood before that.**
+Still open: the outline of the plywood, and the [list of things to measure](mechanical/README.md#before-you-print) on the machine, the gearbox and the display. **Don't print the box before that.** The card doesn't depend on any of it.
 
 ## Building one
 
 1. Read [hardware](hardware/README.md) and order what is in the [parts list](hardware/bom.csv).
 2. Order the [card](hardware/card/README.md) from JLCPCB.
 3. Go through the [list of things to measure](mechanical/README.md#before-you-print), then [print and mill](mechanical/README.md) the parts.
-4. [Solder the knob on the card, and test it](hardware/card/README.md).
+4. [Solder the knob on the card and wires to the display, and test it](hardware/card/README.md#solder-the-knob-and-wires-to-the-display).
 5. Follow the [assembly](mechanical/assembly.md), which ends with the first start.
 
 ## How it works

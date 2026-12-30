@@ -107,11 +107,11 @@ Three cables end in green plugs: 48 V, motor and height switches. The wires in e
 
 Then the lid:
 
-1. The [knob](../hardware/card/README.md) is soldered on the front of the card, and four thin wires, about 12 cm long, on the back of the display.
+1. The knob is soldered on the front of the card, and [four thin wires](../hardware/card/README.md#solder-the-knob-and-wires-to-the-display), about 12 cm long, on the display.
 2. Screw the display to its four posts in the lid with M3 × 6. The digits come up level with the lid's outside.
-3. Thread the four wires through the hole in the card, and screw the card to its own four posts with M3 × 6. Display and card must not touch, and no wire may be pinched.
-4. Solder the wires to the marked pads on the back of the card: VCC, GND, DIO and CLK. Compare with the text on the display. Leave the wires long, folded behind the card and
-   held with a cable tie, so that the card can be lifted out later without unsoldering.
+3. Thread the four wires through the oval opening in the card, and screw the card to its own four posts with M3 × 6. Display and card must not touch, and no wire may be pinched.
+4. Tie the wires to the card with a cable tie through the two holes above the opening. Solder each in the hole with its name, on the back: VCC, GND, DIO and CLK. **VCC and GND swapped destroys the display.**
+   Keep the wires long, folded behind the card, so that the card can be lifted out later without unsoldering.
 5. Don't connect the plugs yet.
 
 ![The inside of the lid](pictures/lid-inside.png)
