@@ -86,4 +86,4 @@ Do this with the lid beside the box and nobody touching the inside.
 7. Try the oscillation with a small stroke and low speed, for ten minutes. Switch off, unplug, and feel how warm the motor, the card and the gearbox are. [How to use it](../software/README.md#using-it).
 8. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
 
-**To open it later:** unplug the mains before pulling a plug. Pulling the motor plug with the power on can destroy the driver.
+**To open it later:** unplug the mains and the USB cable before pulling a plug. Pulling the motor plug with the power on can destroy the driver.

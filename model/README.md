@@ -55,6 +55,9 @@ motor plug pulled under power can destroy the driver.
 The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits in the box's right side, below the motor, and
 needs about 35 mm behind the wall. Where its tabs sit is a guess.
 
+The card's **USB-C socket** is reached through a 14 × 8 mm opening in the box's left side, so firmware can be loaded and debug
+messages read with the box closed. The card sits 2.5 mm from that wall for this reason. The build stops if the socket isn't at that edge.
+
 **Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on the
 left side and beside the motor on the right. The gearbox blocks the air above the motor. The side slots slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
 and 45 °C at 77 W (6 Nm at 2 turns per second), so print in PETG or ASA, not PLA. There is no dust filter.

@@ -14,6 +14,7 @@ Electronics,1,"Loose plug, height switches","KF2EDGK-3.5-8P, JLCPCB C440853",Pul
 Electronics,1,"Loose plug, old driver","KF2EDGK-3.5-6P, JLCPCB C440851",Pulls off the card,Only needed if the driver on the card fails,LCSC or JLCPCB
 Electronics,2,Spare fuse,Littelfuse 0451005.MRL,"5 A, for the holder on the card",Optional,Any electronics distributor
 Electronics,1,USB cable,USB-C to your computer,Loads the firmware,Any,Any electronics store
+Electronics,1,Dust plug,"Silicone, for a USB-C socket",Keeps sawdust out of the card's socket in the box's left side,To buy,Any electronics shop
 Printed,1,Box,"mechanical/stl/box.stl, PETG or ASA, about 340 g","Holds drive, supply and switch",To print; see mechanical/README.md,
 Printed,1,Front panel,"mechanical/stl/front-panel.stl, PETG or ASA, about 200 g",The lid; carries the card,To print; see mechanical/README.md,
 Printed,1,"Knob cap, 80 mm","mechanical/stl/knob.stl, PETG or ASA, about 45 g",Pushes on the knob's shaft,To print; see mechanical/README.md,

@@ -4,6 +4,7 @@ from math import cos, radians, sin
 from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, RectangleRounded,
                        RegularPolygon, Rot, chamfer, extrude, loft)
 
+import card
 import dimensions as d
 
 TURN = Rot(0, -90, 0)        # the drive is drawn with the motor to the left, then turned so that it points down
@@ -152,7 +153,7 @@ def adapter():
 
 # ---------------------------------------------------------------- what goes through wood and plate
 PLATE_SCREWS = [(-95.0, 20.0), (-55.0, -27.0), (-109.0, -75.0), (-109.0, -178.0), (44.0, -148.0), (8.0, -186.0)]     # hold the box
-CABLE_HOLES = {"mains": (14.0, -158.0, 9.0), "switches": (-105.0, -150.0, 7.0)}      # x, z, diameter: into the machine
+CABLE_HOLES = {"mains": (14.0, -158.0, 9.0), "switches": (-110.0, -150.0, 7.0)}      # x, z, diameter: into the machine
 
 
 def plate_hole_list():
@@ -234,6 +235,9 @@ def box_body():
             b -= _along_y(prof, y0, y1)
     b -= box(d.BOX_X[1] - 1, d.BOX_X[1] + w + 1, d.SW_Y - d.SW_CUT_W / 2, d.SW_Y + d.SW_CUT_W / 2,
              d.SW_Z - d.SW_CUT_H / 2, d.SW_Z + d.SW_CUT_H / 2)
+    y, z = card.usb()
+    side = Pos(d.BOX_X[0], y, z) * Rot(0, -90, 0) * extrude(RectangleRounded(d.USB_W, d.USB_H, 2), d.WALL + 1, both=True)
+    b -= side
     (x0, x1), (z0, z1) = d.BACK_OPENING
     return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
 

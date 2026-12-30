@@ -63,6 +63,16 @@ def plug_ends(ref):
     return [world(p[1], 5 - PLUGS[ref][1], -d.CARD_T - _height(f)[0] / 2) for p in f["pads"]]
 
 
+def usb():
+    """Middle of the USB-C socket's mouth, in the machine's y and z. It must face the box's left side."""
+    f = next(f for f in PARTS if f["ref"] == "J5")
+    x0, x1, y0, y1 = f["box"]
+    if not -1.5 < x0 < 0.5:
+        raise SystemExit(f"The USB-C socket must sit at the card's left edge, but it starts at x {x0:.1f}")
+    _, y, z = world(0, (y0 + y1) / 2, -d.CARD_T - _height(f)[0] / 2)
+    return y, z
+
+
 def _height(f):
     for kind, h in HEIGHTS.items():
         if f["kind"].startswith(kind):
