@@ -238,6 +238,7 @@ def box_body():
     y, z = card.usb()
     side = Pos(d.BOX_X[0], y, z) * Rot(0, -90, 0) * extrude(RectangleRounded(d.USB_W, d.USB_H, 2), d.WALL + 1, both=True)
     b -= side
+    b -= Pos(d.BOX_X[0] - w, y, z) * Rot(0, -90, 0) * extrude(RectangleRounded(d.USB_W + 4, d.USB_H + 4, 3), d.USB_RELIEF, both=True)
     (x0, x1), (z0, z1) = d.BACK_OPENING
     return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
 

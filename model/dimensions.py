@@ -101,6 +101,7 @@ KNOB_D, KNOB_H = 80.0, 17.0         # the diameter is the owner's wish
 KNOB_RIM_GAP = 0.8                  # estimate: room for the button's push; a knock on the rim then lands on the lid
 CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
 USB_W, USB_H = 14.0, 8.0            # opening in the box's left side: a plug's housing is at most 12.4 x 6.5 (USB standard)
+USB_RELIEF = 1.5                    # the wall is this much thinner around it, for thick plugs and a dust plug's rim
 CAPACITOR_H = 16.5                  # the supply is right behind: nothing on the back may be higher than 22
 
 # --- the display, soldered to the card again ---------------------------------------------------------------
