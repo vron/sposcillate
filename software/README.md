@@ -107,7 +107,7 @@ An emergency switch turns the motor off until the power has been off.
 | `LOAd` | New firmware is being loaded |
 | `HI U` | More than 51 V (56 V while moving). Turn the supply down to 48 V |
 | `Err  1` | The motor driver doesn't answer |
-| `Err  2` | Short circuit in the motor or its cable |
+| `Err  2` | Short circuit in the motor or its cable. If there is none, see [below](#if-the-motor-driver-misbehaves) |
 | `Err  3` | The motor driver is too hot |
 | `Err  4` | The motor driver lost its power and started again |
 | `Err  5` | The motor driver switched the motor off by itself, for example because of its own gate supply |
@@ -115,6 +115,15 @@ An emergency switch turns the motor off until the power has been off.
 
 An emergency switch that is still pressed keeps the motor off after a restart too. To get away: loosen the threaded rod in the oak block that presses the
 switch, drive the spindle back with the knob, and set the rod as it was. Find out why the ordinary height switch didn't stop it before that.
+
+### If the motor driver misbehaves
+
+Neither is expected. Both are settings of the driver chip, in `settings()` in [logic/src/tmc.rs](logic/src/tmc.rs). Change one, then load again.
+
+- **`Err  2` without a short circuit.** Measure for a short first, with the power off: between the four motor wires and 0 V, and in the motor plug. If there is none, let the chip wait longer before it looks:
+  in register `0x09`, SHORT_CONF, add `1 << 18` (`shortdelay`).
+- **The motor hums, or its current is wrong, when it stands still or turns slowly.** Shorten the time during which the chip ignores the current after switching (`TBL`): in register `0x6C`, CHOPCONF, change
+  `0x0001_00C5` to `0x0000_80C5`, and if that isn't enough to `0x0000_00C5`. The test further down in the file and the chip test expect the old value, so change it there too.
 
 ## Build and test
 

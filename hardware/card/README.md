@@ -181,6 +181,7 @@ The first five come from [motor_stage.py](simulation/motor_stage.py), run with n
 sense resistor and ceramic capacitor is taken from the copper of this board by [current_loop.py](simulation/current_loop.py): 4.2 to 4.6 nH, and
 up to 5.5 nH if the current runs unusually high up in the parts. The table uses 4.4 and 8 nH. The transistor models are fitted to the data sheets' gate charge and diode recovery.
 How abruptly the diodes stop, and how much the driver's strength varies, is not in the data sheets, so those values are guesses on the bad side.
+An independent reviewer's own model, with even harsher values, gives at most 4.5 V below and 4.0 V above.
 
 **Why 82 Ω with a diode at each gate (R48 to R55, D7 to D14).** Revision 1 had 10 Ω and no diode. In the same worst case it gave 23 to 27 V above the supply, and 8 of the 120 random cards broke the limit.
 With 82 Ω the transistors switch on more slowly, for an estimated 0.3 to 0.5 W more heat on the whole card. The diode lets them switch off as fast as before. **Never fit 82 Ω without the diodes:** both transistors of a pair would
