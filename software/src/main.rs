@@ -5,9 +5,11 @@
 mod display;
 #[cfg_attr(feature = "old-driver", allow(dead_code))]
 mod driver;
+mod restart;
 mod step_timer;
+mod usb;
 
-use core::panic::PanicInfo;
+use core::sync::atomic::Ordering::Relaxed;
 
 use display::{DIGITS, Display, display_task};
 use driver::{Driver, Failure};
@@ -16,29 +18,26 @@ use embassy_stm32::adc::{Adc, SampleTime};
 use embassy_stm32::gpio::{
     AfType, Flex, Input, Level, Output, OutputOpenDrain, OutputType, Pull, Speed,
 };
+use embassy_stm32::interrupt::{self, InterruptExt};
 use embassy_stm32::rcc::{self, Hsi48Config, Sysclk};
 use embassy_stm32::spi::{self, Spi};
 use embassy_stm32::time::Hertz;
 use embassy_stm32::timer::qei::{self, Qei};
 use embassy_stm32::wdg::IndependentWatchdog;
-use embassy_stm32::{Config, adc, bind_interrupts, peripherals};
+use embassy_stm32::{Config, adc, bind_interrupts, pac, peripherals};
 use embassy_time::{Duration, Ticker, Timer};
 use sposcillate_logic::config::*;
 use sposcillate_logic::input::{Button, Debouncer};
 use sposcillate_logic::motion::Planner;
+use sposcillate_logic::report::Report;
 use sposcillate_logic::screen::{self, Digits};
 use sposcillate_logic::tmc::Trouble;
 use sposcillate_logic::ui::{self, Ui};
 
 bind_interrupts!(struct Interrupts {
     ADC1_COMP => adc::InterruptHandler<peripherals::ADC1>;
+    USB => embassy_stm32::usb::InterruptHandler<peripherals::USB>;
 });
-
-/// Everything off. The driver's enable pin has a pull-up, so a reset switches the motor off.
-#[panic_handler]
-fn panic(_: &PanicInfo) -> ! {
-    cortex_m::peripheral::SCB::sys_reset()
-}
 
 fn show(digits: Digits) {
     critical_section::with(|cs| DIGITS.borrow(cs).set(digits));
@@ -67,6 +66,20 @@ impl Stop {
             Stop::Driver(Failure::Restarted) => "Err  4",
             Stop::EmergencyLow => "LOC  L",
             Stop::EmergencyHigh => "LOC  H",
+        }
+    }
+
+    /// For the messages over USB.
+    fn reason(self) -> &'static str {
+        match self {
+            Stop::LowVoltage => "less than 40 V",
+            Stop::HighVoltage => "more than 53 V",
+            Stop::Driver(Failure::Silent) => "the driver does not answer",
+            Stop::Driver(Failure::Trouble(Trouble::Short)) => "short circuit",
+            Stop::Driver(Failure::Trouble(Trouble::TooHot)) => "the driver is too hot",
+            Stop::Driver(Failure::Restarted) => "the driver lost its power for a moment",
+            Stop::EmergencyLow => "emergency switch low",
+            Stop::EmergencyHigh => "emergency switch high",
         }
     }
 
@@ -99,10 +112,28 @@ impl Switch {
     }
 }
 
+/// The motor is off. Starts the chip's own loader.
+async fn load(watchdog: &mut IndependentWatchdog<'static, peripherals::IWDG>) -> ! {
+    show(screen::text("LOAd"));
+    for ms in 0..200 {
+        watchdog.pet();
+        // First the answer to the computer, then a pause so that it sees the card leave.
+        if ms == 50 {
+            usb::disconnect();
+        }
+        Timer::after_millis(1).await;
+    }
+    restart::into_loader()
+}
+
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
+    let cause = restart::first_of_all();
     let mut config = Config::default();
-    config.rcc.hsi48 = Some(Hsi48Config::default());
+    // Set by the computer's own clock while it is connected.
+    config.rcc.hsi48 = Some(Hsi48Config {
+        sync_from_usb: true,
+    });
     config.rcc.sys = Sysclk::HSI48;
     config.rcc.ahb_pre = rcc::AHBPrescaler::DIV1;
     config.rcc.apb1_pre = rcc::APBPrescaler::DIV1;
@@ -113,6 +144,15 @@ async fn main(spawner: Spawner) {
 
     let mut watchdog = IndependentWatchdog::new(p.IWDG, 200_000);
     watchdog.unleash();
+
+    // If a debugger stops the processor, the steps stop too, and the watchdog soon resets the card.
+    pac::RCC.apb2enr().modify(|w| w.set_dbgmcuen(true));
+    pac::DBGMCU.apb2_fz().modify(|w| w.set_tim15(true));
+
+    // The step timer's interrupt goes first.
+    interrupt::USB.set_priority(interrupt::Priority::P1);
+    let usb = embassy_stm32::usb::Driver::new(p.USB, Interrupts, p.PA12, p.PA11);
+    spawner.spawn(usb::usb_task(usb, cause).unwrap());
 
     spawner.spawn(
         display_task(Display {
@@ -139,7 +179,7 @@ async fn main(spawner: Spawner) {
     let mut driver = Driver::new(spi, chip_select, enable_low, Input::new(p.PB1, Pull::None));
 
     let mut low = Switch::new(
-        Input::new(p.PA15, Pull::None),
+        Input::new(p.PA8, Pull::None),
         LOW_AND_HIGH_CLOSED_UNTIL_PRESSED,
     );
     let mut high = Switch::new(
@@ -173,6 +213,7 @@ async fn main(spawner: Spawner) {
     let mut stop = Some(Stop::LowVoltage);
     let mut supply_good_ms = 0;
     let mut t: u32 = 0;
+    let mut target = 0;
     let mut ticker = Ticker::every(Duration::from_millis(1));
 
     // Knob held in at the start: show the switches instead, and leave the motor off.
@@ -180,6 +221,9 @@ async fn main(spawner: Spawner) {
     if knob_pin.is_low() {
         loop {
             watchdog.pet();
+            if usb::LOAD_WISH.load(Relaxed) {
+                load(&mut watchdog).await;
+            }
             let mut digits = screen::text("t");
             for (digit, switch) in [&mut low, &mut high, &mut emergency_low, &mut emergency_high]
                 .into_iter()
@@ -201,6 +245,12 @@ async fn main(spawner: Spawner) {
     loop {
         ticker.next().await;
         watchdog.pet();
+        if usb::LOAD_WISH.load(Relaxed) {
+            step_timer::stop();
+            driver.switch_off();
+            old_driver_enable.set_low();
+            load(&mut watchdog).await;
+        }
         t = t.wrapping_add(1);
         led.set_level((t % 1000 > 50).into());
 
@@ -218,6 +268,18 @@ async fn main(spawner: Spawner) {
         let (at_low, at_high) = (low.update(), high.update());
         let hit_low = emergency_low.update();
         let hit_high = emergency_high.update();
+
+        let report = Report {
+            milliseconds: t,
+            supply_mv,
+            off_because: stop.map(Stop::reason),
+            is_moving: planner.is_moving(),
+            position: step_timer::position(),
+            target,
+            pressed: [at_low, at_high, hit_low, hit_high],
+            driver_status: driver.last_status,
+        };
+        critical_section::with(|cs| usb::REPORT.borrow(cs).set(report));
 
         // Is there a reason to switch the motor off?
         let is_card_driver = !cfg!(feature = "old-driver");
@@ -278,6 +340,7 @@ async fn main(spawner: Spawner) {
             at_high,
         });
         show(wish.digits);
+        target = wish.target;
         if wish.set_zero {
             step_timer::set_position(0);
             continue;

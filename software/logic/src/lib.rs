@@ -4,6 +4,7 @@
 pub mod config;
 pub mod input;
 pub mod motion;
+pub mod report;
 pub mod screen;
 pub mod tmc;
 pub mod ui;

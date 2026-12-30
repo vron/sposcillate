@@ -21,6 +21,8 @@ SOFTWARE = HERE.parent
 RENODE = os.environ.get("RENODE", "renode")
 KNOB = 0x4000_0424
 STEPS = 8000  # per mm
+# Counts down for about half a second and jumps to the program in the flash.
+LOADER = [0x2000_4000, 0x1FFF_C809, 0x3801_4802, 0x4902_D1FD, 0x4708_6809, 20_000_000, 0x0800_0004]
 
 
 def build(*options):
@@ -46,7 +48,11 @@ class Card:
             f"sysbus LoadELF @{firmware or DEFAULT}",
             # Otherwise the emulator sometimes wakes the processor one step too late.
             'emulation SetGlobalQuantum "0.00001"',
+            # Address 0 is not a copy of the flash here, so tell the processor where to start again.
+            # The pins forget their levels as well.
+            'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.card Prepare"',
             "sysbus.card Prepare",
+            *(f"sysbus WriteDoubleWord {0x1FFF_C800 + 4 * i:#x} {word:#x}" for i, word in enumerate(LOADER)),
             *before,
         ]
         self.supply(volts)
@@ -236,6 +242,21 @@ def switch_test():
     c.pin("SwitchHigh", True)
     c.pin("EmergencyLow", True)
     c.expect("t -23-", 0, on=False)
+    c.run()
+
+
+@scenario
+def load():
+    """The computer asks to load new firmware while the motor runs."""
+    c = Card()
+    c.turn(5, gap=0.02)
+    c.do('sysbus WriteByte `sysbus GetSymbolAddress "LOAD_WISH"` 1')
+    c.expect("LOAd  ", (1, 8000), on=False)
+    c.wait(0.4)
+    # In the loader. The emulator doesn't know the pull-up that keeps the motor off here.
+    c.expect("LOAd  ", highest=(1, 8000))
+    c.wait(1.5)
+    c.expect("   0.00", (1, 8000), on=True)  # started again
     c.run()
 
 
