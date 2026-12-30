@@ -9,9 +9,12 @@ clocks: Python.PythonPeripheral @ sysbus 0x40021000
     initable: true
     script: '''
 if request.isInit:
-    regs = {}
+    regs = {0x24: 0x0C000000}
 elif request.isWrite:
     regs[request.offset] = request.value
+    if request.offset == 0x24 and request.value & 0x01000000:
+        # Clears the flags that tell what caused the reset.
+        regs[0x24] = 0
 else:
     value = regs.get(request.offset, 0)
     if request.offset == 0x00:
@@ -24,6 +27,10 @@ else:
         value |= (value & 0x10001) << 1
     request.value = value
 '''
+
+// In place of ST's loader: waits a while, then starts the program without a reset, as that one does.
+loader: Memory.MappedMemory @ sysbus 0x1FFFC800
+    size: 0x3000
 
 // Only settings that the firmware reads back.
 power: Memory.MappedMemory @ sysbus 0x40007000
@@ -56,7 +63,7 @@ card: Miscellaneous.Card @ {
         spi1
     }
     IRQ -> nvic@20
-    SwitchLow -> gpioPortA@15
+    SwitchLow -> gpioPortA@8
     SwitchHigh -> gpioPortB@3
     EmergencyLow -> gpioPortB@6
     EmergencyHigh -> gpioPortB@7

@@ -16,6 +16,8 @@ pub struct Driver {
     enable_low: Output<'static>,
     /// Low when the driver has an error.
     error_low: Input<'static>,
+    /// What it last said about itself, for the messages over USB.
+    pub last_status: u32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,6 +41,7 @@ impl Driver {
             select,
             enable_low,
             error_low,
+            last_status: 0,
         }
     }
 
@@ -86,7 +89,8 @@ impl Driver {
         if self.read(IOIN) >> 24 != VERSION {
             return Err(Failure::Silent);
         }
-        if let Some(trouble) = tmc::trouble(self.read(DRV_STATUS)) {
+        self.last_status = self.read(DRV_STATUS);
+        if let Some(trouble) = tmc::trouble(self.last_status) {
             return Err(Failure::Trouble(trouble));
         }
         if self.read(GSTAT) & 1 != 0 {

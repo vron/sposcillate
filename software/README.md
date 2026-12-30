@@ -7,21 +7,50 @@ What the knob and the display do is provisional, see [below](#using-it).
 
 ## Load it
 
-You need a computer and a USB-C cable. Nothing else is needed on the card, since the chip's own loader does the work.
+You need a computer and a USB-C cable, C to C or A to C. No programmer: the chip's own loader does the work.
 
 1. Install [Rust](https://rustup.rs) and `dfu-util` (Mac: `brew install dfu-util`, Debian or Ubuntu: `apt install dfu-util`).
    The right Rust version is fetched by itself, from [rust-toolchain.toml](rust-toolchain.toml).
-2. **Unplug the machine from the mains.** USB alone powers the processor. The display is dark without the 48 V.
-3. Connect the USB cable to the card, and run in this folder:
+2. Put the cable in the socket on the left side of the box. The box stays closed, and the mains may be on or off.
+   USB alone powers the processor, but the display is dark without the 48 V.
+3. In this folder:
 
    ```sh
    cargo run --release
    ```
 
-4. When it asks: hold BOOT, press and release RESET, let go of BOOT.
-5. A green lamp on the card blinks once per second: the firmware runs. Take the cable out.
+The card switches the motor off, shows `LOAd`, takes the new firmware and starts it. A green lamp on the card blinks once per second when
+it runs. The height counts from zero again.
 
-Windows needs the WinUSB driver for the chip's loader before `dfu-util` finds it; [Zadig](https://zadig.akeo.ie) installs it.
+**The first time, and if the firmware on the card doesn't run,** the card can't start its loader by itself. Unplug the mains, take the lid off, and connect USB.
+Run the same command, hold BOOT, press and release RESET, and let go of BOOT.
+
+Windows needs the WinUSB driver before `dfu-util` finds the card, both for *Sposcillate* and for the chip's loader (*STM32 BOOTLOADER*);
+[Zadig](https://zadig.akeo.ie) installs it.
+
+## See what it does
+
+The same cable carries messages, also while the machine runs. The card shows up as a serial port, at any speed. On a Mac or Linux:
+
+```sh
+./watch.sh
+```
+
+```
+Sposcillate 0.3.0. Last start: power on.
+   12.4 s  48.0 V  at 0.000 mm  motor on  driver 80000000
+   13.1 s  48.1 V  at 0.012 mm, going to 0.500  motor on  driver 00140000
+   20.7 s  47.9 V  at 0.500 mm  motor off: emergency switch high  [high]  [emergency high]  driver 80000000
+```
+
+A line comes once per second, five times per second while the motor turns, and at once when something changes. Switches that are pressed
+stand in brackets. The last number is the driver chip's own status, the register DRV_STATUS in its data sheet.
+"Last start" tells if the firmware hung or had a fault, and then in which line.
+
+- **Keep the lid on while the mains is connected.** The supply has open 230 V terminals.
+- The computer and the card share 0 V. The supply keeps that apart from the mains, so this is safe, but motor noise can break the
+  connection. A laptop on battery is best, or a USB isolator.
+- Nothing you send can move the motor. The only request the card obeys is to load firmware.
 
 ## Settings to check on the machine
 
@@ -70,6 +99,7 @@ An emergency switch turns the motor off until the power has been off.
 | Display | Meaning |
 |---|---|
 | `LO U` | The 48 V is missing or below 40 V. Goes away by itself |
+| `LOAd` | New firmware is being loaded |
 | `HI U` | More than 53 V. Turn the supply down to 48 V |
 | `Err  1` | The motor driver doesn't answer |
 | `Err  2` | Short circuit in the motor or its cable |
@@ -91,13 +121,15 @@ cargo build --release    # the firmware
 | Where | What |
 |---|---|
 | `logic/` | Everything that can be tested without the card: motion, user interface, driver settings |
-| `src/` | The pins, the step timer, the display and the driver chip |
+| `src/` | The pins, the step timer, the display, the driver chip and USB |
 | `chip-test/` | Runs the finished firmware in an emulated processor with a simulated card around it |
 
-For the last one, install [Renode](https://renode.io) and run `chip-test/run.py`. It checks what the display shows, how many steps are sent and how fast, the
-height switches, the driver's settings and what happens on errors. It takes a few minutes. It says nothing about voltages, noise and the motor.
+For the last one, install [Renode](https://renode.io) and run `chip-test/run.py`. It checks what the display shows, the way into the loader, how many steps are sent and how fast, the
+height switches, the driver's settings and what happens on errors. It takes a few minutes. It says nothing about voltages, noise and the motor, and
+the USB messages have not been tried on a real chip.
 
-A 3-wire debug probe (ST-Link or similar) can be used through the holes marked J7, for example with [probe-rs](https://probe.rs).
+A debug probe is not needed. If you want one, for example an ST-Link with [probe-rs](https://probe.rs), solder wires to the holes marked SWD (J7) and
+work with the mains unplugged. Stopping the processor stops the steps, and the watchdog restarts the card 0.2 s later.
 
 ## With the old driver
 
@@ -115,4 +147,5 @@ Set the old driver's switches to 1,600 steps per turn and a current that suits t
 - Every millisecond the firmware reads the switches, the knob and the supply, asks the user interface where the spindle
   should be, and gives the step timer a speed. Steps are made by the timer, so they are even.
 - 80 steps move the spindle 0.01 mm. The top speed is 4 mm/s, two turns of the lift shaft per second.
+- USB has lower priority than the steps. The card's USB code runs whether or not a cable is connected.
 - A watchdog restarts the chip if the firmware hangs. The motor driver is off during a restart.

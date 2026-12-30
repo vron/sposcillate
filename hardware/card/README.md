@@ -42,7 +42,7 @@ You need no KiCad for this. The part numbers were in stock on 2026-12-29.
    least the same voltage. Ask or redraw for U3, U5, U7 and Q2 to Q9.
 5. **Check the placement picture against the picture of the back above**, since JLCPCB turns some parts differently than KiCad does. Look at
    the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6, the plus on C1 and C2, the green dot of D2 and D5, that the
-   USB socket J5 points out over the edge, and that the openings of the green plugs J1 to J4 point out over the edge. Turn what is wrong, there on the page.
+   USB socket J5 faces the edge, and that the openings of the green plugs J1 to J4 point out over the edge. Turn what is wrong, there on the page.
 6. Order the loose halves of the plugs too: they are in the [parts list](../bom.csv).
 
 **Cost, estimated 2026-12-29:** parts about USD 25 per card, and assembly fees about USD 115 per order
@@ -67,7 +67,7 @@ Both sit on the **front**, the side without parts, and are soldered on the back.
 Before the card meets the motor. You need a multimeter, and preferably an adjustable supply with a current limit. The test points are along the upper edge of the back.
 
 1. Nothing connected. Measure resistance from GND to 48V, 5V and 3V3: none may be near zero.
-2. Connect only USB to a computer. 3V3 should read 3.3 V. [Load the firmware](../../software/README.md#load-it). One green lamp starts to blink. The
+2. Connect only USB to a computer. 3V3 should read 3.3 V. [Load the firmware](../../software/README.md#load-it), the first time with the BOOT and RESET buttons. One green lamp starts to blink. The
    display stays dark, since it gets its power from the 48 V.
 3. Take USB out. Connect 48 V to the 48 V plug, with plus on **+48V**. Use 0.2 A as the current limit if you have one. The two green lamps light, one steady and one blinking. 5V reads
    5.0 V and 3V3 reads 3.3 V.
@@ -88,11 +88,13 @@ its own number of poles, so none fits in another's place. The names are printed 
 | J1, 48 V | KF2EDGR-5.08-2P | KF2EDGK-5.08-2P, C440880 | +48 V, 0 V |
 | J2, motor | KF2EDGR-5.08-4P | KF2EDGK-5.08-4P, C440882 | A−, A+, B−, B+ |
 | J3, height switches | KF2EDGR-3.5-8P | KF2EDGK-3.5-8P, C440853 | Low, 0 V, high, 0 V, emergency low, 0 V, emergency high, 0 V |
-| J4, old driver | KF2EDGR-3.5-6P | KF2EDGK-3.5-6P, C440851 | From below: PUL+, PUL−, DIR+, DIR−, ENA+, ENA− |
+| J4, old driver | KF2EDGR-3.5-6P | KF2EDGK-3.5-6P, C440851 | From above: PUL+, PUL−, DIR+, DIR−, ENA+, ENA− |
 
 - Each height switch goes between its own wire and the 0 V next to it. It doesn't matter which way.
 - A and B are the motor's two windings. If the motor turns the wrong way, swap A− and A+, or change a setting in the firmware.
-- USB-C is only for loading firmware. J7 is for a debug probe and J8 has four unused pins; both are left empty.
+- USB-C (J5) loads firmware and carries messages, through an opening in the box's left side. It may be connected while the 48 V is on: D3 and D4
+  keep USB's 5 V and the card's own apart. See [the firmware](../../software/README.md#see-what-it-does).
+- J7 is for a debug probe and J8 has four unused pins. Both are empty holes; nothing needs them.
 
 ## If the driver on the card fails
 
@@ -116,8 +118,8 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 | Knob shaft | x 50, y 24 |
 | M3 screws | (4, 4) and (96, 4), and through the display's own holes at x 8 and 92, y 69 and 89 |
 | J1, J2 and J3, lower edge | x 39, 19.3 and 76.3 in the middle |
-| J4, left edge | y 41.2 in the middle |
-| USB-C, right edge | y 41 |
+| J4, right edge | y 42.2 in the middle |
+| USB-C, left edge | y 40 in the middle, its face level with the edge |
 | Height on the back | 17 at most (C1, C2). At most 22 is allowed, because the supply sits behind it |
 
 ## How it works
@@ -126,8 +128,8 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 |---|---|
 | Input: F1, D1, C1, C2 | 5 A fuse in a holder. D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
 | Overvoltage guard: U1, U2, Q1, R9, R10 | A braking motor sends current back and raises the voltage. At about 54.7 V the guard burns it off in R9 and R10, and stops at about 52.6 V. **Set the 48 V supply to 48 V, never above 50 V**, or the guard works all the time and overheats |
-| 5 V and 3.3 V: U3, U4 | From the 48 V. 5 V for the display and the old driver's inputs, 3.3 V for the processor. USB feeds only the 3.3 V, so the display is dark without 48 V |
-| Processor: U5 | STM32F072, with its own USB loader. Its pins are listed at the top of [main.rs](../../software/src/main.rs) and in the schematic |
+| 5 V and 3.3 V: U3, U4 | From the 48 V. 5 V for the display and the old driver's inputs, 3.3 V for the processor. USB feeds only the 3.3 V, through D4, so the display is dark without 48 V |
+| Processor: U5 | STM32F072, with its own USB loader. PA9, PA10 and PA15 are left free, since that loader also listens there and a pin held at 0 V could keep it from USB. Its pins are listed at the top of [main.rs](../../software/src/main.rs) and in the schematic |
 | Motor driver: U7, Q2 to Q9, R56, R57 | TMC5160A with eight separate transistors. R56 and R57 limit the current to 3.06 A rms. The enable pin has a pull-up, so the motor is off while the processor starts |
 | Height switches, knob | Filters against noise and static on the long wires |
 | Old driver: Q10 to Q12 | Pull PUL−, DIR− and ENA− to 0 V |
@@ -135,4 +137,4 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 **Heat, estimated:** the card gives off about 7 W, and everything in the box about 46 W while oscillating (4 Nm, 1 turn per second). At 6 Nm and
 2 turns per second it is about 77 W; use that only for short times, since the box has no fan. The gearbox's 75 % efficiency is assumed.
 
-**Remaining remarks from KiCad's design rule check** are warnings about the printed text and two thin slivers of ground copper. They do no harm.
+**Remaining remarks from KiCad's design rule check** are warnings about the printed text and one thin sliver of ground copper. They do no harm.
