@@ -950,7 +950,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C32635"
+		(property "LCSC" "C15850"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -963,7 +963,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL21B106KPQNNNE"
+		(property "MPN" "CL21A106KAYNNNE"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -7258,7 +7258,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SK510C"
+		(property "Value" "SS510C"
 			(at 0 -4.2 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -7299,7 +7299,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C108911"
+		(property "LCSC" "C18199190"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -7312,7 +7312,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "SK510C"
+		(property "MPN" "SS510C"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12208,7 +12208,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C21235"
+		(property "LCSC" "C3113"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12221,7 +12221,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "TL431IDBZR"
+		(property "MPN" "CJ431"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12980,7 +12980,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C40912"
+		(property "LCSC" "C7420339"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -12993,7 +12993,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "BSS138-7-F"
+		(property "MPN" "BSS138"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -14694,7 +14694,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C32635"
+		(property "LCSC" "C15850"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -14707,7 +14707,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL21B106KPQNNNE"
+		(property "MPN" "CL21A106KAYNNNE"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -18945,7 +18945,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C107082"
+		(property "LCSC" "C1604"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -18958,7 +18958,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB222"
+		(property "MPN" "0603B222K500NT"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19504,7 +19504,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C107082"
+		(property "LCSC" "C1604"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19517,7 +19517,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB222"
+		(property "MPN" "0603B222K500NT"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19660,7 +19660,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C32635"
+		(property "LCSC" "C15850"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19673,7 +19673,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL21B106KPQNNNE"
+		(property "MPN" "CL21A106KAYNNNE"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19816,7 +19816,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C40912"
+		(property "LCSC" "C7420339"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -19829,7 +19829,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "BSS138-7-F"
+		(property "MPN" "BSS138"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20953,7 +20953,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C107082"
+		(property "LCSC" "C1604"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -20966,7 +20966,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB222"
+		(property "MPN" "0603B222K500NT"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -23373,7 +23373,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C107082"
+		(property "LCSC" "C1604"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -23386,7 +23386,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB222"
+		(property "MPN" "0603B222K500NT"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -24762,7 +24762,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C32635"
+		(property "LCSC" "C15850"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -24775,7 +24775,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL21B106KPQNNNE"
+		(property "MPN" "CL21A106KAYNNNE"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -25523,7 +25523,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C1676"
+		(property "LCSC" "C39148"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -25536,7 +25536,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603CG560J500NT"
+		(property "MPN" "CL10C560JB8NNNC"
 			(at 0 0 270)
 			(layer "B.SilkS")
 			(hide yes)
@@ -30176,7 +30176,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C107082"
+		(property "LCSC" "C1604"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -30189,7 +30189,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CC0603KRX7R9BB222"
+		(property "MPN" "0603B222K500NT"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -31295,7 +31295,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C40912"
+		(property "LCSC" "C7420339"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -31308,7 +31308,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "BSS138-7-F"
+		(property "MPN" "BSS138"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
