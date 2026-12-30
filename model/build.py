@@ -39,7 +39,8 @@ def threads(a, b):
     other = b if screw is a else a
     return "Screws" in pair and (other.stl is not None and screw.name.startswith("M3") or
                                  other.name.startswith("Supply LRS") and screw.name.startswith("M3 x 5") or
-                                 other.name.startswith("Gearbox NMRV") and screw.name.startswith(("M4", "M6 x")))
+                                 other.name.startswith("Gearbox NMRV") and screw.name.startswith(("M4", "M6 x")) or
+                                 other.name == "White front plate" and screw.name.startswith("M5 x"))
 
 
 def check(items):
@@ -76,16 +77,33 @@ def plywood(path):
     cut, (x0, x1), (z0, z1), g = d.WOOD_T - d.WOOD_POCKET_T, d.BOX_X, d.BOX_Z, d.WALL + 0.5
     for layer, shapes in {
         "OUTLINE_GUESS": [parts.rect(-210, 200, -260, 45)],
-        "OPENING_THROUGH": [parts.rect(74, 146, -38, 34)],
+        "OPENING_THROUGH": [parts.rect(74, 146, -38, 34), Pos(-82, -252) * Circle(25.5)],
         f"POCKET_{cut:.0f}_DEEP": [parts.rect(x0 - g, x1 + g, z0 - g, min(z1 + g, 45))],
-        f"ISLAND_{d.WOOD_T - d.GB_PAD_T:.0f}_DEEP": [parts.rect(-38.5, 38.5, -38.5, 38.5)],
+        f"ISLAND_{d.WOOD_T - d.GB_PAD_T:.0f}_DEEP": [Circle(d.GB_PAD_D / 2) & parts.rect(-60, 60, -60, d.GB_PAD_TOP)],
         f"SUPPLY_SCREWS_{cut + d.PSU_RECESS_DEEP:.0f}_DEEP": [Pos(a, b) * Circle(d.PSU_RECESS_D / 2) for a, b in parts.psu_holes()],
-        "HOLES_THROUGH": [Pos(a, b) * Circle(dia / 2) for a, b, dia in [(0, 0, d.PLATE_HOLE_D), *parts.plate_hole_list()]],
+        "HOLES_THROUGH": [Pos(a, b) * Circle(dia / 2) for a, b, dia in [(0, 0, d.PLATE_HOLE_D), *((*b, 6.6) for b in parts.BOLTS), *parts.wood_holes()]],
+        f"FROM_THE_BACK_{d.GB_PLATE_T:.0f}_DEEP": [Circle(d.GB_PLATE_D / 2 + 0.2)],
     }.items():
         x.add_layer(layer)
         for s in shapes:
             x.add_shape(s, layer=layer)
     x.write(str(path))
+
+
+def steel(path):
+    """The holes in the white plate, and the aluminium disc behind the gearbox."""
+    for name, layers in {
+        "white-plate-holes.dxf": {"TAP_M5_DRILL_4.2": [h for h in parts.steel_holes() if h[2] < 5], "DRILL_12": [h for h in parts.steel_holes() if h[2] > 5],
+                                  "LIFT_SHAFT_HOLE_IS_THERE": [(0, 0, d.PLATE_HOLE_D)]},
+        "gearbox-plate.dxf": {"CUT": [(0, 0, d.GB_PLATE_D), (0, 0, d.PLATE_HOLE_D), *((*b, 6.6) for b in parts.BOLTS)],
+                              "COUNTERSINK_90_DEG": [(*b, 12.6) for b in parts.BOLTS]},
+    }.items():
+        x = ExportDXF(unit=Unit.MM)
+        for layer, circles in layers.items():
+            x.add_layer(layer)
+            for a, b, dia in circles:
+                x.add_shape(Pos(a, b) * Circle(dia / 2), layer=layer)
+        x.write(str(path / name))
 
 
 def main():
@@ -113,6 +131,8 @@ def main():
                 too_big.append(i.name)
             lines.append(f"| {i.name} | {b.X:.1f} × {b.Y:.1f} × {b.Z:.1f} | {s.volume / 1000:.0f} |")
     plywood(STL.parent / "plywood.dxf")
+    steel(STL.parent)
+    export_stl(Rot(90, 0, 0) * Pos(0, d.GB_PAD_T, 0) * parts.centring_ring(), STL / "centring-ring.stl", tolerance=0.05, angular_tolerance=0.2)
     broken, hits = check(items)
     lines += [""] + [f"{n} does not fit the printer ({d.PRINTER:.0f} mm)." for n in too_big]
     lines += [f"{len(items)} parts. Broken shapes: {', '.join(broken) or 'none'}.", ""]

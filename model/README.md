@@ -16,7 +16,7 @@ and what is printed and milled in [mechanical](../mechanical/README.md), which i
 | `viewer.html` | Open in a browser: turn, cut, measure, hide parts. One file, works without a network |
 | `sposcillate.step` | The whole model with names and colours, for Onshape, Fusion, FreeCAD and the like |
 | `../mechanical/stl/*.stl` | The printed parts, lying on the print bed |
-| `../mechanical/plywood.dxf` | The plywood in 2D, for the router |
+| `../mechanical/*.dxf` | The plywood, the gearbox plate and the holes in the white plate, in 2D |
 | `report.md` | Sizes of the printed parts, and parts that run into each other |
 
 The build fails if a shape is broken or if two parts collide.
@@ -39,11 +39,14 @@ axis, at the front face of the white plate.
 
 Everything sits in one box, let into the plywood, which is milled down to 5 mm behind it and to 10 mm under the gearbox. The
 gearbox decides the depth: it is 63 mm deep and lies on those 10 mm, so the box's front is 59.5 mm in front of the plywood.
-The 10 mm leave room for the shaft adapter's transition. The box has a hole in its back where the gearbox lies on the wood.
+The 10 mm leave room for the shaft adapter's transition. The box has a round hole in its back where the gearbox lies on the wood.
+An aluminium disc in the wood's back carries the gearbox's four countersunk screws, so box, gearbox, motor and supply are put together on the bench. Six M5
+screws from inside the box then hold it all on the white plate, in threads cut there. The holes have play, so the lift shaft centres the unit.
 
-The motor points down from the gearbox, with the supply standing beside it. The box is 247.8 mm high, which is just inside the
-owner's 250 mm printer. The card carries the display and, straight below it, the 80 mm knob, whose rim
-is 0.8 mm from the lid, so that a knock on it lands on the lid and not on the encoder's solder joints. It hangs on the front panel in front of
+The motor points down from the gearbox, with the supply standing to the left of both. There are 25 mm below the supply, because its wires come in from that end.
+The box is 211 mm wide and 247.8 mm high, just inside the owner's 250 mm printer. If the gearbox is up to 0.6 mm larger upwards it still fits; beyond that the box can grow
+2 mm, or its floor can move up a little. The card carries the display and, straight below it, the 80 mm knob, whose rim
+is 1.2 mm from the lid (the button travels 0.8), so that a knock on it lands on the lid and not on the encoder's solder joints. It hangs on the front panel in front of
 the supply, so parts on its back must stay under 22 mm.
 
 The **lid** has a frame that sits inside the box's walls. Seven countersunk M3 x 8 screws go into it from the sides
@@ -59,8 +62,8 @@ The card's **USB-C socket** is reached through a 14 × 8 mm opening in the box's
 messages read with the box closed. The card sits 2.5 mm from that wall for this reason. The build stops if the socket isn't at that edge.
 
 **Cooling** is by convection, without a fan: air comes in through slots in the bottom and leaves through slots high up on the
-left side and beside the motor on the right. The gearbox blocks the air above the motor. The side slots slope outwards and down so that dust doesn't fall in. A rough estimate is 30 °C above the room at 46 W (oscillating)
-and 45 °C at 77 W (6 Nm at 2 turns per second), so print in PETG or ASA, not PLA. There is no dust filter.
+left side and beside the motor on the right. The gearbox blocks the air above the motor. The side slots slope outwards and down so that dust doesn't fall in. Two rough estimates give 30 to 40 °C above the room at 46 W (oscillating)
+and 45 to 55 °C at 77 W (6 Nm at 2 turns per second), so print in ASA. A 70 °C thermal switch in the emergency switch circuit stops the motor. There is no dust filter: blow the slots clean now and then.
 
 The **shaft adapter** goes from the lift shaft (18 mm, with a cross pin) into the gearbox's 14 mm hole. The thin end takes about
 12 MPa in shear at 6 Nm, the torque measured at the lift shaft, and about 30 MPa at 15 Nm, roughly what the motor can give at

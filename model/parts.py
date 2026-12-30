@@ -26,10 +26,15 @@ def front_plate():
     for s in (-1, 1):
         lobe = cyl_y(2 * d.PLATE_LOBE_R, -5, 10, s * d.PLATE_LOBE_X)
         p -= lobe + box(0, s * d.PLATE_LOBE_X, -5, 10, -d.PLATE_LOBE_R, d.PLATE_LOBE_R)
-    # the large opening's near corner, read from a photo at about 1 mm per pixel
-    opening = Plane.XZ * Polygon((52, -55), (108, -52), (260, 17), (260, -238), (52, -238), align=None)
-    p -= extrude(opening, 20, both=True)
-    return p - plate_holes(-1, 10)
+    # the large opening's near corner, read from a photo, +-5 mm
+    opening = Plane.XZ * Polygon((32, -55), (65, -55), (260, 18), (260, -245), (32, -245), align=None)
+    p -= extrude(opening, 20, both=True) + half_round(-5, 10)
+    return p - holes(steel_holes(), -1, 10)
+
+
+def half_round(y0, y1):
+    """An opening with a bolt in it, low on the plate; read from a photo. The wood leaves it free."""
+    return cyl_y(51, y0, y1, -82, -252) + box(-107.5, -56.5, y0, y1, -262, -252)
 
 
 def inner_plate():
@@ -140,7 +145,7 @@ def motor():
 
 def adapter():
     """Keyed end in the gearbox, sleeve over the lift shaft and its pin. Printed standing on the sleeve."""
-    y0, web = d.GB_BACK_Y + 0.5, d.SHAFT_END_Y - 0.4
+    y0, web = d.GB_BACK_Y + 0.5, d.SHAFT_END_Y - d.ADAPTER_GAP
     k = d.STUB_KEY_W / 2
     a = cyl_y(d.STUB_D, d.STUB_END_Y, y0) + box(-k, k, d.STUB_END_Y, y0, 0, d.STUB_KEY_TOP)
     a += loft([Pos(0, y0, 0) * IN * Circle(d.ADAPTER_NECK_D / 2), Pos(0, 0, 0) * IN * Circle(d.ADAPTER_D / 2)])
@@ -152,22 +157,31 @@ def adapter():
 
 
 # ---------------------------------------------------------------- what goes through wood and plate
-PLATE_SCREWS = [(-95.0, 20.0), (-55.0, -27.0), (-109.0, -75.0), (-109.0, -178.0), (44.0, -148.0), (8.0, -186.0)]     # hold the box
-CABLE_HOLES = {"mains": (14.0, -158.0, 9.0), "switches": (-110.0, -150.0, 7.0)}      # x, z, diameter: into the machine
+PLATE_SCREWS = [(-128.0, 24.0), (-60.0, 20.0), (-21.0, -68.0), (-21.0, -148.0), (-134.0, -189.0), (18.0, -190.0)]     # hold everything
+CABLE_HOLES = {"mains": (8.0, -158.0), "switches": (-21.0, -100.0)}      # x, z: from inside the machine
+EARTH = (-24.0, -180.0)                                                  # earth screw in the white plate
 
 
-def plate_hole_list():
-    """x, z, diameter of every hole through box, wood and white plate."""
-    return [(*b, 6.6) for b in BOLTS] + [(*b, d.M5_CLEAR_D) for b in PLATE_SCREWS] + list(CABLE_HOLES.values())
+def steel_holes():
+    """x, z, diameter in the white plate. The gearbox is not screwed to it."""
+    return [(*p, d.M5_TAP_D) for p in [*PLATE_SCREWS, EARTH]] + [(*p, d.CABLE_STEEL_D) for p in CABLE_HOLES.values()]
+
+
+def wood_holes():
+    return [(*p, d.M5_CLEAR_D) for p in PLATE_SCREWS] + [(*p, d.GLAND_WOOD_D) for p in CABLE_HOLES.values()] + [(*EARTH, d.EARTH_HOLE_D)]
+
+
+def box_holes():
+    return [(*p, d.M5_CLEAR_D) for p in PLATE_SCREWS] + [(*p, d.GLAND_D) for p in CABLE_HOLES.values()] + [(*EARTH, d.EARTH_HOLE_D)]
 
 
 def rect(x0, x1, y0, y1):
     return Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
 
 
-def plate_holes(y0, y1):
+def holes(places, y0, y1):
     s = None
-    for x, z, dia in plate_hole_list():
+    for x, z, dia in places:
         c = cyl_y(dia, y0, y1, x, z)
         s = c if s is None else s + c
     return s
@@ -178,12 +192,21 @@ def plywood():
     w = box(-210, 200, d.WOOD_FRONT_Y, 0, -260, 45)
     (x0, x1), (z0, z1), g = d.BOX_X, d.BOX_Z, d.WALL + 0.5
     w -= box(x0 - g, x1 + g, d.WOOD_FRONT_Y - 1, -d.WOOD_POCKET_T, z0 - g, z1 + g)
-    w += box(-38.5, 38.5, -d.GB_PAD_T, -d.WOOD_POCKET_T, -38.5, 38.5)      # thicker under the gearbox
+    w += cyl_y(d.GB_PAD_D, -d.GB_PAD_T, -d.WOOD_POCKET_T) & box(-60, 60, -30, 5, -60, d.GB_PAD_TOP)      # thicker under the gearbox
+    w -= cyl_y(d.GB_PLATE_D + 0.4, -d.GB_PLATE_T, 1) + holes([(*b, 6.6) for b in BOLTS], -30, 5) + half_round(-30, 5)
     for x, z in psu_holes():                              # room for the heads of the supply's screws
         w -= cyl_y(d.PSU_RECESS_D, -d.WOOD_POCKET_T - 1, -d.WOOD_POCKET_T + d.PSU_RECESS_DEEP, x, z)
     w -= cyl_y(d.PLATE_HOLE_D, -30, 5)
     w -= box(110 - 36, 110 + 36, -30, 5, -38, 34)          # emergency stop
-    return w - plate_holes(-30, 5)
+    return w - holes(wood_holes(), -30, 5)
+
+
+def gearbox_plate():
+    """Aluminium disc in the wood's back. The gearbox's screws are countersunk in it, so nothing sticks out towards the white plate."""
+    p = cyl_y(d.GB_PLATE_D, -d.GB_PLATE_T, 0) - cyl_y(d.PLATE_HOLE_D, -30, 5)
+    for x, z in BOLTS:
+        p -= cyl_y(6.6, -30, 5, x, z) + Pos(x, 0.01, z) * Rot(90, 0, 0) * Cone(6.3, 3.3, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return p
 
 
 # ---------------------------------------------------------------- printed parts
@@ -219,14 +242,14 @@ def box_body():
     b = Pos(0, back, 0) * extrude(_outline(w, 6), back - front) - Pos(0, d.BOX_IN_Y, 0) * extrude(_outline(0, 3), 200)
     for at, _ in lid_screws():                             # countersunk, flush with the box
         b -= at * (Cylinder(d.M3_CLEAR_D / 2, 9) + Pos(0, 0, -0.85) * Cone(1.6, 3.3, 1.72))
-    b -= plate_holes(d.BOX_IN_Y - 1, back + 1)
+    b -= holes(box_holes(), d.BOX_IN_Y - 1, back + 1)
     for x, z in psu_holes():                              # countersunk from behind, the box lies flat on the wood
         b -= cyl_y(d.M3_CLEAR_D, d.BOX_IN_Y - 1, back + 1, x, z)
         b -= loft([Pos(x, back + .01, z) * Rot(90, 0, 0) * Circle(3.2), Pos(x, back - 1.6, z) * Rot(90, 0, 0) * Circle(1.7)])
     (x0, x1), (y0, y1), t = d.SLOT_BOTTOM_X, d.SLOT_Y, d.SLOT_W / 2
     for i in range(int((x1 - x0) / d.SLOT_PITCH) + 1):
         x = x1 - i * d.SLOT_PITCH
-        b -= box(x - t, x + t, y0, y1 if x - t > d.PSU_X + d.PSU_W else d.SLOT_BOTTOM_SUPPLY_Y, d.BOX_Z[0] - w - 1, d.BOX_Z[0] + 1)
+        b -= box(x - t, x + t, y0, y1, d.BOX_Z[0] - w - 1, d.BOX_Z[0] + 1)
     o = w + 1
     for wall, out, (z0, z1) in ((d.BOX_X[0], -1, d.SLOT_LEFT_Z), (d.BOX_X[1], 1, d.SLOT_RIGHT_Z)):
         for i in range(int((z1 - z0) / d.SLOT_PITCH) + 1):
@@ -239,8 +262,7 @@ def box_body():
     side = Pos(d.BOX_X[0], y, z) * Rot(0, -90, 0) * extrude(RectangleRounded(d.USB_W, d.USB_H, 2), d.WALL + 1, both=True)
     b -= side
     b -= Pos(d.BOX_X[0] - w, y, z) * Rot(0, -90, 0) * extrude(RectangleRounded(d.USB_W + 4, d.USB_H + 4, 3), d.USB_RELIEF, both=True)
-    (x0, x1), (z0, z1) = d.BACK_OPENING
-    return b - box(x0, x1, d.BOX_IN_Y - 0.01, back + 1, z0, z1)
+    return b - (cyl_y(d.BACK_OPENING_D, d.BOX_IN_Y - 0.01, back + 1) & box(-60, 60, -30, 5, -60, d.BOX_Z[1]))
 
 
 def front_panel():
@@ -257,7 +279,7 @@ def front_panel():
             (bx0 + rim, bx0 + rim + w, bz0 + 2, bz1 - 2), (bx1 - rim - w, bx1 - rim, bz0 + 2, -64.0),
             (bx1 - rim - w, bx1 - rim, -48.0, bz1 - 2)]
     ribs += [(bx0 + 1, bx1 - 1, mid - t, mid + t), (bx0 + 1, bx1 - 1, low - t, low + t), (bx0 + 1, -44.0, -t, t)]
-    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-82.0, -46.0, -10.0, 26.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-98.0, -70.0)]
+    ribs += [(x - t, x + t, bz0 + 1, mid) for x in (-107.0, -71.0, -35.0, 1.0, 30.0)] + [(x - t, x + t, -38.0, 30.0) for x in (-118.0, -93.0, -68.0)]
     for a, b, c, f in ribs:
         p += box(a, b, y1 - 0.5, e, c, f)
     inside = Pos(0, y1 + 20, 0) * extrude(_outline(-rim, 3), 21)
@@ -289,9 +311,37 @@ def _psu_terminal(i):
 
 
 def psu_terminal(name):
-    """Where the wire ends, in front of the screw."""
-    x, z = _psu(7, _psu_terminal(PSU_TERMINALS.index(name)))
-    return x, d.BOX_IN_Y - 14, z
+    """The lower end of the wire's lug. It reaches out below the supply, so there must be room there."""
+    x, z = _psu(d.PSU_TERMINAL_IN, _psu_terminal(PSU_TERMINALS.index(name)))
+    return x, d.BOX_IN_Y - 14.1, z - 19
+
+
+def lugs():
+    """Insulated fork lugs under the terminal screws."""
+    s = None
+    for name in ("L", "N", "earth", "-V 1", "+V 1"):
+        x, y, z = psu_terminal(name)
+        one = box(x - 3.2, x + 3.2, y + 1.3, y + 2.1, z + 13, z + 22) + Pos(x, y, z + 7) * Cylinder(2.1, 14)
+        s = one if s is None else s + one
+    return s
+
+
+def glands():
+    """M16 cable glands in the box's back, with their nuts in the wood."""
+    out = []
+    for name, (x, z) in CABLE_HOLES.items():
+        g = Pos(x, d.BOX_IN_Y, z) * Rot(90, 0, 0) * (extrude(RegularPolygon(d.GLAND_HEX / 2 / cos(radians(30)), 6), 6)
+                                                     + extrude(Circle(d.GLAND_HEX / 2), d.GLAND_IN))
+        g += cyl_y(16, d.BOX_IN_Y, -0.2, x, z)
+        g += Pos(x, d.BOX_BACK_Y, z) * IN * extrude(RegularPolygon(d.GLAND_HEX / 2 / cos(radians(30)), 6), 4.8)
+        out.append((f"Cable gland M16, {name}", g - cyl_y(9, -60, 5, x, z)))
+    return out
+
+
+def centring_ring():
+    """A tool: centres the wood on the lift shaft while the white plate is drilled. In the wood's 48 mm hole and over the shaft's end."""
+    r = cyl_y(d.PLATE_HOLE_D - 0.4, -d.GB_PAD_T, -0.5) + cyl_y(27, -0.5, 16)
+    return r - cyl_y(d.ADAPTER_BORE, -40, 30)
 
 
 def supply():
@@ -310,7 +360,7 @@ def supply():
         block += box(1.5, 13, y1 - 17, y1 - 12, _psu_terminal(i - .5) - .8, _psu_terminal(i - .5) + .8)
     screws = None
     for i in range(7):
-        s = cyl_y(6, y1 - 13.2, y1 - 12, 7, _psu_terminal(i))
+        s = cyl_y(6, y1 - 14.1, y1 - 12.9, d.PSU_TERMINAL_IN, _psu_terminal(i))
         screws = s if screws is None else screws + s
     stand = Pos(d.PSU_X + d.PSU_W, d.BOX_IN_Y, d.PSU_Z) * Rot(0, -90, 0)
     return stand * case, stand * block, stand * screws
@@ -350,13 +400,14 @@ FRONT = Rot(90, 0, 0)        # local z out of the machine, towards the viewer
 
 def screws():
     out = []
-    for i, (x, z) in enumerate(BOLTS):                     # from inside the machine into the gearbox
-        out.append((f"M6 x 25 gearbox screw {i + 1}", Pos(x, d.PLATE_T + 1.6, z) * IN * _socket_screw(6, 25, 10, 6, 5)))
-        out.append((f"M6 washer {i + 1}", cyl_y(12, d.PLATE_T, d.PLATE_T + 1.6, x, z) - cyl_y(6, 0, 9, x, z)))
-    for i, (x, z) in enumerate(PLATE_SCREWS):
-        out.append((f"M5 x 20 box screw {i + 1}", Pos(x, d.BOX_IN_Y, z) * FRONT * _socket_screw(5, 20, 8.5, 5, 4)))
-        nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), 4.7)
-        out.append((f"M5 nut {i + 1}", Pos(x, d.PLATE_T, z) * IN * nut))
+    for i, (x, z) in enumerate(BOLTS):                     # from the wood's back into the gearbox, on the bench
+        c = Pos(0, 0, -3.3) * Cone(3, 6, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN)) + Pos(0, 0, -0.3) * extrude(Circle(6), 0.1) + extrude(Circle(3), -20)
+        out.append((f"M6 x 20 countersunk gearbox screw {i + 1}", Pos(x, 0, z) * IN * (c - extrude(RegularPolygon(2 / cos(radians(30)), 6), -2.5))))
+    for i, (x, z) in enumerate(PLATE_SCREWS):              # from the front into threads in the white plate
+        out.append((f"M5 x 16 mounting screw {i + 1}", Pos(x, d.BOX_IN_Y - 1, z) * FRONT * _socket_screw(5, 16, 8.5, 5, 4)))
+        out.append((f"M5 washer {i + 1}", cyl_y(10, d.BOX_IN_Y - 1, d.BOX_IN_Y, x, z) - cyl_y(5, -20, 9, x, z)))
+    out.append(("M5 x 10 earth screw", Pos(EARTH[0], -3, EARTH[1]) * FRONT * _socket_screw(5, 10, 8.5, 5, 4)))
+    out.append(("Earth lugs and toothed washers", cyl_y(10, -3, 0, *EARTH) - cyl_y(5, -20, 9, *EARTH)))
     for i, (at, _) in enumerate(lid_screws()):
         s = Pos(0, 0, -1.7) * Cone(1.5, 3.0, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN)) + extrude(Circle(1.5), -8)
         out.append((f"M3 x 8 countersunk lid screw {i + 1}", at * (s - extrude(RegularPolygon(1 / cos(radians(30)), 6), -1.2))))
@@ -364,7 +415,7 @@ def screws():
         s = Pos(0, 0, -1.7) * Cone(1.5, 3.0, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN)) + extrude(Circle(1.5), -5)
         out.append((f"M3 x 5 countersunk supply screw {i + 1}", Pos(x, d.BOX_BACK_Y, z) * IN * (s - extrude(RegularPolygon(1 / cos(radians(30)), 6), -1.2))))
     head = extrude(Circle(4.8), -0.2) + Pos(0, 0, -3) * Cone(2.5, 4.8, 2.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    y = d.SHAFT_END_Y - 0.5
+    y = d.SHAFT_END_Y - d.ADAPTER_GAP - 0.1
     out.append(("M5 x 70 countersunk bolt through the adapter", Pos(0, y, 0) * IN * (head + extrude(Circle(2.5), -70))))
     out.append(("M5 washer in the gearbox", cyl_y(10, d.STUB_END_Y - 1, d.STUB_END_Y) - cyl_y(5, -90, 0)))
     nut = extrude(RegularPolygon(4 / cos(radians(30)), 6) - Circle(2.5), -4.7)
