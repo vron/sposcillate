@@ -49,6 +49,8 @@ M_SHAFT_D, M_SHAFT_L = 8.0, 20.1    # 18.5 from the ring, measured
 PSU_L, PSU_W, PSU_H = 159.0, 97.0, 30.0
 PSU_HOLE_FROM_END, PSU_HOLE_PITCH, PSU_HOLE_FROM_SIDE = 24.0, 78.0, 32.0
 
+PSU_RECESS_D, PSU_RECESS_DEEP = 10.0, 2.0     # draft: in the wood behind each of its two screws, so a head may stick out a little
+
 # --- the plywood on the machine's front ----------------------------------------------------------
 WOOD_T = 18.0            # the owner's plywood
 WOOD_POCKET_T = 5.0      # left where it is milled down behind the electronics box, as the owner suggested

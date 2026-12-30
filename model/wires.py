@@ -29,21 +29,21 @@ def wires():
     il, in_, ol, on = parts.switch_tabs()
     (xl, y, z), (xn, _, _), (xe, _, _) = (parts.psu_terminal(t) for t in ("L", "N", "earth"))
     a, b, c = hx + 2.9, hx, hx - 2.9
+    low = z - 4.9                                           # along the floor, under the 48 V wires
     for name, col, pts in [
         ("L to the switch", BROWN, [(a, y0, hz), (a, il[1], hz), il]),
         ("N to the switch", BLUE, [(b, y0, hz), (b, in_[1], hz), in_]),
-        ("L to the supply", BROWN, [ol, (24, *ol[1:]), (24, ol[1], z), (xl, ol[1], z), (xl, y, z)]),
-        ("N to the supply", BLUE, [on, (20, *on[1:]), (20, on[1], z), (20, -45.2, z), (xn, -45.2, z), (xn, y, z)]),
-        ("earth", EARTH, [(c, y0, hz), (c, -20, hz), (c, -20, -180), (c, -48.4, -180), (c, -48.4, z), (xe, -48.4, z), (xe, y, z)]),
+        ("L to the supply", BROWN, [ol, (24, *ol[1:]), (24, ol[1], low), (xl, ol[1], low), (xl, ol[1], z), (xl, y, z)]),
+        ("N to the supply", BLUE, [on, (20, *on[1:]), (20, on[1], low), (20, -45.2, low), (xn, -45.2, low), (xn, -45.2, z), (xn, y, z)]),
+        ("earth", EARTH, [(c, y0, hz), (c, -20, hz), (c, -20, -180), (c, -48.4, -180), (c, -48.4, low), (xe, -48.4, low), (xe, -48.4, z), (xe, y, z)]),
     ]:
         out.append(("Mains", f"Mains {name}", route(pts, 2.6, 1.6), col))
     # 48 V from the supply straight up to the card's lower edge
     plus, minus = card.plug_ends("J1")
-    for t, col, (ex, ey, ez), lane, forward in [("-V 2", BLACK, minus, 12, 4), ("+V 1", RED, plus, 12, 0)]:     # they cross
+    for t, col, (ex, ey, ez), lane in [("-V 1", BLACK, minus, 12), ("+V 1", RED, plus, 17)]:
         x, y, z = parts.psu_terminal(t)
         out.append(("48 V", f"48 V {'minus' if t[0] == '-' else 'plus'}",
-                    route([(x, y, z), (x, ey - forward, z), (x, ey - forward, z + lane), (ex, ey - forward, z + lane),
-                           *([(ex, ey - forward, ez - 12), (ex, ey, ez - 12)] if forward else []), (ex, ey, ez)], 2.6, 1.6), col))
+                    route([(x, y, z), (x, ey, z), (x, ey, z + lane), (ex, ey, z + lane), (ex, ey, ez)], 2.6, 1.6), col))
     # motor to the card, between the supply and the plugs
     side, low = d.GB_WORM_OFFSET - d.M_SQ / 2, -d.GB_AXIS_TO_MOTOR - d.M_LEN + 5
     for i, (pin, (ex, ey, ez)) in enumerate(zip(["B+", "B-", "A+", "A-"], card.plug_ends("J2")[::-1])):

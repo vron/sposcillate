@@ -25,7 +25,7 @@ Leave extra room for cables and for screwdriver access at the terminals.
 - Case 159 × 97 × 30. The screw terminals are on a short side (97).
 - Bottom: two M3 threads, 78 apart along the length, 24 from the terminal end and 32 from the long side with the voltage screw. Screws may go in at most 3.
 - Side: three M3 threads (depth at most 5). One is 22 from the terminal end and 15 up; two are 139 from the terminal end, 6 and 24 up.
-- Terminals in order: L, N, earth, −V, −V, +V, +V.
+- Terminals in order: L, N, earth, −V, −V, +V, +V, from left to right with the terminals down and the mesh towards you.
 - 48 V, 3.3 A. Output adjustable from 43.2 to 52.8 V.
 - Open mesh case, so it must be kept away from sawdust and still get air. The earth terminal must be connected.
 
