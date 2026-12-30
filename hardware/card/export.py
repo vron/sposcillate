@@ -28,7 +28,7 @@ LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,
 
 # JLCPCB counts some packages' turn from another side than KiCad does. Compared pad by pad with JLCPCB's
 # own footprints (EasyEDA's library) on 2026-12-30.
-TURN = [("AO_DFN-8", 270), ("LQFP-", 270), ("TQFP-", 270), ("SOIC-", 270), ("Texas_HSOP-8", 270),
+TURN = [("IR_PQFN-8", 270), ("LQFP-", 270), ("TQFP-", 270), ("SOIC-", 270), ("Texas_HSOP-8", 270),
         ("SOT-23-5", 270), ("SOT-23-6", 270), ("SOT-23", 180)]
 # This one part lies the other way round in their library than other diodes do.
 TURN_PART = {"C209597": 180}

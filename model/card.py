@@ -15,7 +15,7 @@ HEIGHTS = {
     "KEFA_KF2EDGR-5.08": (15.1, "#1d5c33"), "KEFA_KF2EDGR-3.5": (11.1, "#1d5c33"), "CP_Elec_16x17.5": (d.CAPACITOR_H, CAN),
     "C_0603": (0.9, TAN), "C_0805": (1.4, TAN), "C_1206": (1.8, TAN), "C_1210": (2.7, TAN), "R_0603": (0.5, CHIP), "R_2512": (0.7, CHIP),
     "D_SMC": (2.6, CHIP), "D_SOD-123": (1.3, CHIP), "LED_0805": (1.0, "#8fd694"), "SOT-23": (1.4, CHIP), "SOIC-8": (1.75, CHIP),
-    "Texas_HSOP-8": (1.7, CHIP), "LQFP-48": (1.6, CHIP), "TQFP-48": (1.2, CHIP), "AO_DFN-8": (1.1, CHIP), "L_Sunlord": (4.5, CHIP),
+    "Texas_HSOP-8": (1.7, CHIP), "LQFP-48": (1.6, CHIP), "TQFP-48": (1.2, CHIP), "IR_PQFN-8": (0.9, CHIP), "D_SOD-323": (1.1, CHIP), "L_Sunlord": (4.5, CHIP),
     "Fuse_0805": (1.1, "#d9c9a3"), "Fuseholder": (4.0, "#d9c9a3"), "USB_C": (3.3, METAL), "SW_Push": (2.0, METAL),
 }
 FRONT = ("Bourns_PEC11H",)                                  # soldered by hand on the front, drawn below
