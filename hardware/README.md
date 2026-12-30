@@ -11,8 +11,8 @@ The new circuit card is in [card](card/README.md).
 | 9 V supply | SL Power GB20S09K01 | Removed; the new card makes its own low voltage from 48 V |
 | Motor | 57HS76-3004A08-A20-02 | Reused |
 | Worm gearbox, 10:1 | RATTMMOTOR NMRV030, for a NEMA 23 motor | New, ordered; check the sizes when it arrives |
-| Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. The owner solders it on the card |
-| Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. The owner solders it on the card |
+| Knob with push button | Bourns PEC11H-4120F-S0020 | Same as on the planer; in stock. Sits on the lid, with four wires to the card |
+| Display | AZDelivery TM1637, 6 digits, 0.56 inch, blue | Same as on the planer; two in stock, one used and one spare. Sits on the lid, with four wires to the card |
 
 ## Dimensions for the box
 
@@ -68,7 +68,7 @@ Leave extra room for cables and for screwdriver access at the terminals.
 
 ### Display AZDelivery TM1637, 6 digits
 
-- **No maker's drawing found.** Check with a caliper before you solder it on the card.
+- **No maker's drawing found.** Check with a caliper before you print the lid. The card doesn't depend on it.
 - Four holes 84 × 20 apart, and digits 76 × 19 standing 8 above the module's board: from the CAD model of the planer's lid, which this display is mounted in.
 - Board about 90 × 26, and four pins 2.54 apart, centred on the left short side seen from the front, about 0.6 outside the line between the holes: scaled from a photo, ±0.5.
 - Pins from the photo, from the top: VCC, GND, DIO, CLK. Runs on 5 V.
