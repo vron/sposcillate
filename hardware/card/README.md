@@ -38,17 +38,17 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
 
 3. Turn on **PCB Assembly**: *Economic*, assembly side **Bottom**, quantity 2. If a part is marked "Standard only", choose *Standard* instead.
    Turn on **Confirm parts placement**.
-4. Upload [bom.csv](jlcpcb/bom.csv) and [placement.csv](jlcpcb/placement.csv). All 53 lines should be found. The list has only what the factory
+4. Upload [bom.csv](jlcpcb/bom.csv) and [placement.csv](jlcpcb/placement.csv). All 54 lines should be found. The list has only what the factory
    solders; the knob is missing on purpose. If a part has run out, pick one with the same value, size and at
    least the same voltage. That is not enough for
-   U3, U5, U7, Q2 to Q9, D1, D6, L1, F1, R9, R10, R56, R57, C1, C2, C43, C45, C47, C49 and J1 to J5: ask someone who knows the design. Above all, don't change Q2 to Q9
+   U3, U5, U7, Q2 to Q9, D1, D6, D7 to D14, L1, F1, R9, R10, R48 to R61, C1, C2, C43, C45, C47, C49 and J1 to J5: ask someone who knows the design. Above all, don't change Q2 to Q9
    for something similar, see [the simulation](#simulated-before-building).
    If JLCPCB asks about the oval holes for the knob, answer "make as drawn".
 5. **Check the placement picture against the picture of the back above**, since JLCPCB turns some parts differently than KiCad does. The file
    allows for that, but nobody has seen the result on their page yet. **The plus on C1 and C2 matters most: turned around, they burst.** Look at
-   the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6, the plus on C1 and C2, the green dot of D2 and D5, that the
+   the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6 to D14, the plus on C1 and C2, the green dot of D2 and D5, that the
    USB socket J5 faces the edge, and that the openings of the green plugs J1 to J4 point out over the edge. Turn what is wrong, there on the page.
-   Look in the picture of the bare board for the oval opening, the two holes for the cable tie and the four screw holes too. All must be there.
+   In the picture of the bare board's layers, `In1` must be layer 2 and `In2` layer 3: layer 3 is almost only ground. Look there for the oval opening, the two holes for the cable tie and the four screw holes too. All must be there.
 6. Order the loose halves of the plugs too: they are in the [parts list](../bom.csv).
 
 **Cost, estimated 2026-12-30:** parts about USD 30 per card, and assembly fees about USD 115 per order
@@ -56,7 +56,7 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
 
 ## When it arrives
 
-- Look into the wall of the oval opening. The copper inside the card, some of it 48 V, ends only 0.2 mm from it. If you see copper there, cover it with varnish or tape.
+- Look into the wall of the oval opening. The copper inside the card, some of it 48 V, ends 0.5 mm from it, and from the screw holes. If you see copper in any of them, cover it with varnish or tape.
 - Look at C1 and C2: the cans must be flat on top. A bulging one was overheated when it was soldered, so don't switch on.
 
 ## Solder the knob, and wires to the display
@@ -82,10 +82,10 @@ To take the card out again, loosen its four screws and cut the cable tie. The wi
 
 Before the card meets the motor. The first three steps need no display. You need a multimeter, and preferably an adjustable supply with a current limit. The test points are along the upper edge of the back.
 
-1. Nothing connected. Measure resistance from GND to 48V, 5V and 3V3: none may be near zero.
+1. Nothing connected. Measure resistance from GND to 48V, 5V and 3V3: none may be near zero. Measure the same way from each of the four pins of the motor plug J2 to GND and to 48V. This finds a short under Q2 to Q9.
 2. Connect only USB to a computer. 3V3 should read 3.3 V. [Load the firmware](../../software/README.md#load-it), the first time with the BOOT and RESET buttons. One green lamp starts to blink. The
    display stays dark, since it gets its power from the 48 V.
-3. Take USB out. With the supply **off**, connect 48 V to the 48 V plug, with plus on **+48V**. Then switch the supply on. Plugging in a live supply blows F1. Use 0.2 A as the current limit if you have one. The two green lamps light, one steady and one blinking. 5V reads
+3. Take USB out. With the supply **off**, connect 48 V to the 48 V plug, with plus on **+48V**. Then switch the supply on. Plugging in a live supply sparks and may blow F1. Use 0.2 A as the current limit if you have one. The two green lamps light, one steady and one blinking. 5V reads
    5.0 V and 3V3 reads 3.3 V.
 4. The display shows `0.00`: the motor driver has answered. `Err  1` means that it hasn't, and `LOC` that the emergency switches aren't connected
    yet. For this test, put a short wire from each switch input to the 0 V next to it.
@@ -152,15 +152,15 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 
 | Part of the schematic | What it does |
 |---|---|
-| Input: F1, D1, C1, C2 | 3 A fast fuse in a holder (spare: Littelfuse 0451003.MRL). The hardest use takes an estimated 2.8 A; if the fuse blows in normal use, 0451004.MRL with 4 A fits. D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
+| Input: F1, D1, C1, C2 | 3 A slow fuse in a holder (spare: Littelfuse 0452003.MRL). The hardest use takes an estimated 2.8 A. D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
 | Overvoltage guard: U1, U2, Q1, R9, R10 | If a braking motor raises the voltage above about 54.7 V, the guard loads the supply with R9 and R10 until it is back at about 52.6 V. They take up to 2 W each, which is harmless during a stop, a fraction of a second. **They must not stay on:** their solder would reach 175 °C or more, and nothing on the card reports it. The motor has only about 0.4 J to give back, estimated, which the capacitors can hold. **Set the 48 V supply to 48.0 V, never above 50 V**; the driver chip's limit is 60 V |
 | 5 V and 3.3 V: U3, U4 | From the 48 V. 5 V for the display and the old driver's inputs, 3.3 V for the processor. USB feeds only the 3.3 V, through D4, so the display is dark without 48 V |
 | Processor: U5 | STM32F072, with its own USB loader. PA9, PA10 and PA15 are left free, since that loader also listens there and a pin held at 0 V could keep it from USB. Its pins are listed at the top of [main.rs](../../software/src/main.rs) and in the schematic |
-| Motor driver: U7, Q2 to Q9, R56, R57 | TMC5160A with eight separate transistors. R58 to R61 with C44, C46, C48 and C50 damp the ringing when they switch. R56 and R57 limit the current to 3.06 A rms. The enable pin has a pull-up, so the motor is off while the processor starts |
+| Motor driver: U7, Q2 to Q9, R56, R57 | TMC5160A with eight separate transistors. R48 to R55 make them switch on gently, and D7 to D14 let them switch off fast. R58 to R61 with C44, C46, C48 and C50 damp the ringing. R56 and R57 limit the current to 3.06 A rms. The enable pin has a pull-up, so the motor is off while the processor starts |
 | Height switches, knob | Filters against noise and static on the long wires |
 | Old driver: Q10 to Q12 | Pull PUL−, DIR− and ENA− to 0 V |
 
-**Heat, estimated:** the card gives off about 7 W, and everything in the box about 46 W while oscillating (4 Nm, 1 turn per second). At 6 Nm and
+**Heat, estimated:** the card gives off about 7.5 W, and everything in the box about 46 W while oscillating (4 Nm, 1 turn per second). At 6 Nm and
 2 turns per second it is about 77 W; use that only for short times, since the box has no fan. The gearbox's 75 % efficiency is assumed.
 
 ## Simulated before building
@@ -169,23 +169,26 @@ The card has never been built, but this much was calculated, with unfavourable v
 
 | What | Result | Limit |
 |---|---|---|
-| Voltage spikes at the driver's motor pins, typical | 2.1 V below 0 V, 1.9 V above the supply | 5 V below, 6 V above |
-| The same with four things unfavourable at once: 57 V, a slower diode, a 50 % stronger gate drive, twice the wiring inductance of the board | 2.6 V below, 2.4 V above | the same |
-| The same without R58 to R61 | 8.7 V below, 9.2 V above | the same |
-| The same with the first choice of transistor, AON6298, and no R58 to R61 | 21 V below, 32 V above | the same |
+| Voltage spikes at the driver's motor pins, typical | 2.1 V below 0 V, 1.8 V above the supply | 5 V below, 6 V above |
+| The same with 57 V, a slower diode, a 50 % stronger gate drive and nearly twice the wiring inductance of the board | 2.6 V below, 2.4 V above | the same |
+| The same with everything against us: also twice the normal gate drive, transistors fast in every way and diodes that stop abruptly | 2.7 V below, 2.4 V above | the same |
+| 120 random cards with a wide spread | None outside, at most 3.0 V below and 2.6 V above | the same |
+| From the driver's signal until a transistor is on | 0.21 µs, slowest case 0.32 µs | About 0.75 µs, then the driver takes it for a short circuit |
 | Current from the driver's 12 V regulator | 15 mA | 20 mA |
 | Supply voltage in a stop from top speed, if the motor lost nothing as heat and C1 and C2 were 20 % small | 58 V | 60 V |
 
-The first four come from [motor_stage.py](simulation/motor_stage.py), run with ngspice. The inductance of the current's way through transistors,
-sense resistor and ceramic capacitor is taken from the copper of this board by [current_loop.py](simulation/current_loop.py): 4.1 to 4.4 nH, and
-up to 5.3 nH if the current runs unusually high up in the parts. The table uses 4.4 and 8 nH. The transistor models are fitted to the data sheets' gate charge and diode recovery.
+The first five come from [motor_stage.py](simulation/motor_stage.py), run with ngspice. The inductance of the current's way through transistors,
+sense resistor and ceramic capacitor is taken from the copper of this board by [current_loop.py](simulation/current_loop.py): 4.2 to 4.6 nH, and
+up to 5.5 nH if the current runs unusually high up in the parts. The table uses 4.4 and 8 nH. The transistor models are fitted to the data sheets' gate charge and diode recovery.
+How abruptly the diodes stop, and how much the driver's strength varies, is not in the data sheets, so those values are guesses on the bad side.
 
-The table is not the worst case. It leaves out a diode that stops more abruptly and transistors that switch faster than typical. An independent reviewer included them: at most 2.8 V below and 3.3 V above
-with data sheet values at 3 A, and none of 250 simulated cards with realistic spread broke the limits. With very wide spread about 5 % did, against about 20 % for the driver maker's own example.
+**Why 82 Ω with a diode at each gate (R48 to R55, D7 to D14).** Revision 1 had 10 Ω and no diode. In the same worst case it gave 23 to 27 V above the supply, and 8 of the 120 random cards broke the limit.
+With 82 Ω the transistors switch on more slowly, for an estimated 0.3 to 0.5 W more heat on the whole card. The diode lets them switch off as fast as before. **Never fit 82 Ω without the diodes:** both transistors of a pair would
+then conduct at once and burn.
 
 The firmware runs in an [emulated processor](../../software/README.md) with a simulated card around it. KiCad compares the board with the schematic.
 
 **Only a real card can show** whether JLCPCB soldered every part the right way, how warm it gets in the closed box, whether USB stays connected while the motor runs, and how
 strong the motor is. If you have an oscilloscope, measure the spikes before the motor works for real: between 0 V and the motor side (MOT_…) of C37 to C40, close to the driver chip, first with the motor powered and standing still, then moving.
 
-**Remaining remarks from KiCad's design rule check** are warnings about the printed text and one thin sliver of ground copper. They do no harm.
+**Remaining remarks from KiCad's design rule check** are warnings about the printed text and a few thin slivers of ground copper. They do no harm.

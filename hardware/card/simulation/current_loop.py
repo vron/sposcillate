@@ -50,13 +50,13 @@ def loop(col,phase,verbose=False):
             for k in range(len(line)-1):
                 a=nm('B',n1,line[0]) if k==0 else ('S',z,line[k]);b=nm('B',n2,line[-1]) if k==len(line)-2 else ('S',z,line[k+1])
                 fil.append((d,line[k][0],line[k][1],z,a,b))
-    for cy,n1,n2 in ((112.7,'/VM','/MOT_'+col),(120.5,'/MOT_'+col,'/SENSE_'+phase)):
+    for cy,n1,n2 in ((112.1,'/VM','/MOT_'+col),(120.5,'/MOT_'+col,'/SENSE_'+phase)):
         i0,j0=ij(qx,cy-.5);_,j1=ij(qx,cy+2.75)
         i0-=1
         strip(1,[[(i,j) for j in range(j0,j1+1)] for i in range(i0,i0+6)],hf,n1,n2)
     a,_=ij(rx-2.96,0);b,_=ij(rx+2.96,0);_,y=ij(0,127)
     strip(0,[[(i,j) for i in range(a,b+1)] for j in range(y-3,y+4)],hr,'GND','/SENSE_'+phase)
-    a,_=ij(qx-1.47,0);b,_=ij(qx+1.47,0);_,y=ij(0,107.6)
+    a,_=ij(qx-1.47,0);b,_=ij(qx+1.47,0);_,y=ij(0,106.7)
     cap=len(fil)
     strip(0,[[(i,j) for i in range(a,b+1)] for j in range(y-2,y+3)],hc,'GND_CUT','/VM')
     # the source sits between the capacitor's ground end and the ground pad

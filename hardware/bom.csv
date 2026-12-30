@@ -12,7 +12,7 @@ Electronics,1,"Loose plug, 48 V","KF2EDGK-5.08-2P, JLCPCB C440880",Pulls off the
 Electronics,1,"Loose plug, motor","KF2EDGK-5.08-4P, JLCPCB C440882",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, height switches","KF2EDGK-3.5-8P, JLCPCB C440853",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, old driver","KF2EDGK-3.5-6P, JLCPCB C440851",Pulls off the card,Only needed if the driver on the card fails,LCSC or JLCPCB
-Electronics,2,Spare fuse,Littelfuse 0451003.MRL,"3 A 125 V fast, for the holder F1 on the card. 0451004.MRL, 4 A, if 3 A blows in normal use",Optional,Any electronics distributor
+Electronics,2,Spare fuse,Littelfuse 0452003.MRL,"3 A 125 V slow, for the holder F1 on the card",Optional,Any electronics distributor
 Electronics,1,Thermal switch,"70 °C, normally closed, insulated, for example KSD9700","Heat guard, in series with an emergency switch wire",To buy,Any electronics distributor
 Electronics,1,USB cable,USB-C to your computer,Loads the firmware and shows messages,Any,Any electronics store
 Electronics,1,Dust plug,"Silicone, for a USB-C socket",Keeps sawdust out of the card's socket in the box's left side,To buy,Any electronics shop
