@@ -12,11 +12,11 @@
 //!
 //! A short press shows the next page. Holding the knob for a second starts the oscillation, or,
 //! on the height page, makes the present height zero. While it oscillates, turning changes the
-//! speed and any press stops it.
+//! speed. A press stops every movement.
 
 use crate::config::*;
 use crate::input::Press;
-use crate::motion::{steps, units};
+use crate::motion::{Closed, steps, units};
 use crate::screen::{self, Digits};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,8 +44,7 @@ pub struct Input {
     /// Where the motor would stand still if it braked hard now, in steps.
     pub nearest_stop: i32,
     pub is_moving: bool,
-    pub at_low: bool,
-    pub at_high: bool,
+    pub closed: Closed,
 }
 
 /// What it wants.
@@ -113,11 +112,8 @@ impl Ui {
             self.ignore_press = false;
         }
         match (self.mode, i.press) {
-            (Mode::Oscillating { .. }, Some(Press::Down)) => {
-                self.mode = Mode::Still;
-                self.page = Page::Height;
-                self.target = i.nearest_stop;
-                self.hard = true;
+            (mode, Some(Press::Down)) if mode != Mode::Still || i.is_moving => {
+                self.stop(i.nearest_stop);
                 self.ignore_press = true;
             }
             _ if self.ignore_press => {}
@@ -147,9 +143,9 @@ impl Ui {
             // A height switch counts as the turning point.
             let end = steps(if *up { self.high } else { self.low });
             let done = if *up {
-                i.position >= end || i.at_high
+                i.position >= end || i.closed.up
             } else {
-                i.position <= end || i.at_low
+                i.position <= end || i.closed.down
             };
             if done {
                 *up = !*up;
@@ -157,21 +153,17 @@ impl Ui {
             self.target = steps(if *up { self.high } else { self.low });
         }
 
-        // The height switches: never further that way, but always back.
-        let blocked =
-            |target: i32| i.at_high && target > i.position || i.at_low && target < i.position;
-        if blocked(self.target) && !self.hard {
-            self.target = if i.is_moving && blocked(i.nearest_stop) {
-                i.nearest_stop
-            } else {
-                i.position
-            };
-            self.hard = true;
+        // The planner stops the motor at a height switch. Here it is only about what comes after.
+        let is_closed = |target: i32| {
+            i.closed.up && target > i.position || i.closed.down && target < i.position
+        };
+        if is_closed(self.target) {
+            if self.mode != Mode::Still {
+                // The way back is closed too, or there is nothing to do there.
+                self.stop(i.nearest_stop);
+            }
+            self.target = i.nearest_stop;
         }
-        // Oscillating onto a switch: brake hard, but start back gently.
-        let onto_switch =
-            i.at_high && i.nearest_stop > i.position || i.at_low && i.nearest_stop < i.position;
-        let hard = self.hard || onto_switch;
 
         let digits = match (self.mode, self.page) {
             _ if self.show_speed_ms > 0 => screen::number('S', self.speed),
@@ -189,10 +181,23 @@ impl Ui {
         Output {
             target: self.target,
             speed,
-            hard,
+            hard: self.hard,
             set_zero,
             digits,
         }
+    }
+
+    /// The motor has been off. The height is still known, but nothing moves by itself.
+    pub fn motor_was_off(&mut self, position: i32) {
+        self.stop(position);
+        self.hard = false;
+    }
+
+    fn stop(&mut self, at: i32) {
+        self.mode = Mode::Still;
+        self.page = Page::Height;
+        self.target = at;
+        self.hard = true;
     }
 
     fn turned(&mut self, clicks: i32, position: i32) {

@@ -28,7 +28,7 @@ use embassy_stm32::{Config, adc, bind_interrupts, pac, peripherals};
 use embassy_time::{Duration, Ticker, Timer};
 use sposcillate_logic::config::*;
 use sposcillate_logic::input::{Button, Debouncer};
-use sposcillate_logic::motion::Planner;
+use sposcillate_logic::motion::{Closed, Planner};
 use sposcillate_logic::report::Report;
 use sposcillate_logic::screen::{self, Digits};
 use sposcillate_logic::tmc::Trouble;
@@ -64,6 +64,7 @@ impl Stop {
             Stop::Driver(Failure::Trouble(Trouble::Short)) => "Err  2",
             Stop::Driver(Failure::Trouble(Trouble::TooHot)) => "Err  3",
             Stop::Driver(Failure::Restarted) => "Err  4",
+            Stop::Driver(Failure::SwitchedOff) => "Err  5",
             Stop::EmergencyLow => "LOC  L",
             Stop::EmergencyHigh => "LOC  H",
         }
@@ -73,11 +74,12 @@ impl Stop {
     fn reason(self) -> &'static str {
         match self {
             Stop::LowVoltage => "less than 40 V",
-            Stop::HighVoltage => "more than 53 V",
+            Stop::HighVoltage => "more than 51 V",
             Stop::Driver(Failure::Silent) => "the driver does not answer",
             Stop::Driver(Failure::Trouble(Trouble::Short)) => "short circuit",
             Stop::Driver(Failure::Trouble(Trouble::TooHot)) => "the driver is too hot",
             Stop::Driver(Failure::Restarted) => "the driver lost its power for a moment",
+            Stop::Driver(Failure::SwitchedOff) => "the driver switched itself off",
             Stop::EmergencyLow => "emergency switch low",
             Stop::EmergencyHigh => "emergency switch high",
         }
@@ -140,7 +142,9 @@ async fn main(spawner: Spawner) {
     let p = embassy_stm32::init(config);
     // Off first of all.
     let enable_low = Output::new(p.PB0, Level::High, Speed::Low);
-    let mut old_driver_enable = Output::new(p.PC14, Level::Low, Speed::Low);
+    // High switches the old driver off. It is on while this pin is low or its plug is out.
+    let old_driver_is_used = cfg!(feature = "old-driver");
+    let mut old_driver_off = Output::new(p.PC14, old_driver_is_used.into(), Speed::Low);
 
     let mut watchdog = IndependentWatchdog::new(p.IWDG, 200_000);
     watchdog.unleash();
@@ -248,7 +252,7 @@ async fn main(spawner: Spawner) {
         if usb::LOAD_WISH.load(Relaxed) {
             step_timer::stop();
             driver.switch_off();
-            old_driver_enable.set_low();
+            old_driver_off.set_level(old_driver_is_used.into());
             load(&mut watchdog).await;
         }
         t = t.wrapping_add(1);
@@ -282,7 +286,7 @@ async fn main(spawner: Spawner) {
         critical_section::with(|cs| usb::REPORT.borrow(cs).set(report));
 
         // Is there a reason to switch the motor off?
-        let is_card_driver = !cfg!(feature = "old-driver");
+        let is_card_driver = !old_driver_is_used;
         let reason = if stop.is_some_and(|s| !s.may_restart()) {
             stop
         } else if hit_low {
@@ -291,8 +295,13 @@ async fn main(spawner: Spawner) {
             Some(Stop::EmergencyHigh)
         } else if supply_mv < SUPPLY_MIN_MV {
             Some(Stop::LowVoltage)
-        } else if supply_mv > SUPPLY_MAX_MV && !planner.is_moving() {
-            // While it brakes the voltage may rise for a moment.
+        } else if supply_mv
+            > if planner.is_moving() {
+                SUPPLY_MAX_MOVING_MV
+            } else {
+                SUPPLY_MAX_MV
+            }
+        {
             Some(Stop::HighVoltage)
         } else if stop.is_none() && is_card_driver && (driver.reports_error() || t % 100 == 0) {
             driver.check().err().map(Stop::Driver)
@@ -303,7 +312,7 @@ async fn main(spawner: Spawner) {
         if let Some(reason) = reason {
             step_timer::stop();
             driver.switch_off();
-            old_driver_enable.set_low();
+            old_driver_off.set_level(old_driver_is_used.into());
             planner.reset();
             supply_good_ms = 0;
             if stop.is_none_or(Stop::may_restart) {
@@ -321,23 +330,26 @@ async fn main(spawner: Spawner) {
             stop = if is_card_driver {
                 driver.start().err().map(Stop::Driver)
             } else {
+                old_driver_off.set_low();
                 None
             };
-            // Start over: nothing moves until the knob is used.
-            ui = Ui::default();
-            step_timer::set_position(0);
+            // The lift hardly moves by itself in this time, so the height still counts.
+            ui.motor_was_off(step_timer::position());
             continue;
         }
 
         let position = step_timer::position();
+        let closed = Closed {
+            up: at_high,
+            down: at_low,
+        };
         let wish = ui.update(ui::Input {
             clicks: if CLOCKWISE_IS_UP { clicks } else { -clicks },
             press,
             position,
             nearest_stop: planner.nearest_stop(position, true),
             is_moving: planner.is_moving(),
-            at_low,
-            at_high,
+            closed,
         });
         show(wish.digits);
         target = wish.target;
@@ -345,7 +357,7 @@ async fn main(spawner: Spawner) {
             step_timer::set_position(0);
             continue;
         }
-        match planner.update(position, wish.target, wish.speed, wish.hard) {
+        match planner.update(position, wish.target, wish.speed, wish.hard, closed) {
             None => step_timer::stop(),
             Some(order) => {
                 if !step_timer::is_running() {

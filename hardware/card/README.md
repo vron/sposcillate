@@ -40,7 +40,8 @@ You need no KiCad for this. The part numbers were in stock on 2026-12-29.
 4. Upload [bom.csv](jlcpcb/bom.csv) and [placement.csv](jlcpcb/placement.csv). All 52 lines should be found. The list has only what the factory
    solders; the display and the knob are missing on purpose. If a part has run out, pick one with the same value, size and at
    least the same voltage. Ask or redraw for U3, U5, U7 and Q2 to Q9.
-5. **Check the placement picture against the picture of the back above**, since JLCPCB turns some parts differently than KiCad does. Look at
+5. **Check the placement picture against the picture of the back above**, since JLCPCB turns some parts differently than KiCad does. The file
+   allows for that, but nobody has seen the result on their page yet. **The plus on C1 and C2 matters most: turned around, they burst.** Look at
    the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6, the plus on C1 and C2, the green dot of D2 and D5, that the
    USB socket J5 faces the edge, and that the openings of the green plugs J1 to J4 point out over the edge. Turn what is wrong, there on the page.
 6. Order the loose halves of the plugs too: they are in the [parts list](../bom.csv).
@@ -91,6 +92,9 @@ its own number of poles, so none fits in another's place. The names are printed 
 | J4, old driver | KF2EDGR-3.5-6P | KF2EDGK-3.5-6P, C440851 | From above: PUL+, PUL−, DIR+, DIR−, ENA+, ENA− |
 
 - Each height switch goes between its own wire and the 0 V next to it. It doesn't matter which way.
+- **Extra contacts that stop the lift**, such as the 70 °C thermal switch in the box or a spare contact on the machine's red emergency stop: normally closed, in series
+  with the wire of an emergency switch (E.LOW or E.HIGH). The motor goes off when one opens, and stays off until the power has been off and all are closed again. This needs
+  emergency switches that are closed until pressed. It works through the firmware, so it is a help and not a safety stop.
 - A and B are the motor's two windings. If the motor turns the wrong way, swap A− and A+, or change a setting in the firmware.
 - USB-C (J5) loads firmware and carries messages, through an opening in the box's left side. It may be connected while the 48 V is on: D3 and D4
   keep USB's 5 V and the card's own apart. See [the firmware](../../software/README.md#see-what-it-does).
@@ -126,8 +130,8 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 
 | Part of the schematic | What it does |
 |---|---|
-| Input: F1, D1, C1, C2 | 5 A fuse in a holder. D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
-| Overvoltage guard: U1, U2, Q1, R9, R10 | A braking motor sends current back and raises the voltage. At about 54.7 V the guard burns it off in R9 and R10, and stops at about 52.6 V. **Set the 48 V supply to 48 V, never above 50 V**, or the guard works all the time and overheats |
+| Input: F1, D1, C1, C2 | 3 A fast fuse in a holder (spare: Littelfuse 0451003.MRL). D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
+| Overvoltage guard: U1, U2, Q1, R9, R10 | If a braking motor raises the voltage above about 54.7 V, the guard loads the supply with R9 and R10 until it is back at about 52.6 V. They take 1.8 W each and can stay on. The motor has only about 0.4 J to give back, estimated, which the capacitors can hold. **Set the 48 V supply to 48 V, never above 50 V**; the driver chip's limit is 60 V |
 | 5 V and 3.3 V: U3, U4 | From the 48 V. 5 V for the display and the old driver's inputs, 3.3 V for the processor. USB feeds only the 3.3 V, through D4, so the display is dark without 48 V |
 | Processor: U5 | STM32F072, with its own USB loader. PA9, PA10 and PA15 are left free, since that loader also listens there and a pin held at 0 V could keep it from USB. Its pins are listed at the top of [main.rs](../../software/src/main.rs) and in the schematic |
 | Motor driver: U7, Q2 to Q9, R56, R57 | TMC5160A with eight separate transistors. R56 and R57 limit the current to 3.06 A rms. The enable pin has a pull-up, so the motor is off while the processor starts |

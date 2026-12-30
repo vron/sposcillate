@@ -1,10 +1,13 @@
 //! The user interface, the planner and a make-believe step timer, tested together.
 
 use crate::config::*;
-use crate::input::Press;
-use crate::motion::{Order, Planner, steps, units};
+use crate::input::{Debouncer, Press};
+use crate::motion::{Closed, Order, Planner, steps, units};
 use crate::screen::number;
 use crate::ui::{Input, Output, Ui};
+
+/// The spindle may go this far past a height switch, in 0.01 mm.
+const BEYOND: i32 = 25;
 
 struct Machine {
     ui: Ui,
@@ -13,6 +16,10 @@ struct Machine {
     position: i32,
     low_switch: i32,
     high_switch: i32,
+    /// A broken wire looks the same as a pressed switch.
+    broken: bool,
+    low: Debouncer,
+    high: Debouncer,
     order: Option<Order>,
     /// Part of a step, in millionths.
     phase: u64,
@@ -29,6 +36,9 @@ impl Machine {
             position: 0,
             low_switch: steps(-5000),
             high_switch: steps(5000),
+            broken: false,
+            low: Debouncer::new(false, SWITCH_STEADY_MS),
+            high: Debouncer::new(false, SWITCH_STEADY_MS),
             order: None,
             phase: 0,
             last_up: true,
@@ -51,14 +61,21 @@ impl Machine {
                 }
             }
         }
+        let closed = Closed {
+            up: self
+                .high
+                .update(self.broken || self.position >= self.high_switch),
+            down: self
+                .low
+                .update(self.broken || self.position <= self.low_switch),
+        };
         let out = self.ui.update(Input {
             clicks,
             press,
             position: self.position,
             nearest_stop: self.planner.nearest_stop(self.position, true),
             is_moving: self.planner.is_moving(),
-            at_low: self.position <= self.low_switch,
-            at_high: self.position >= self.high_switch,
+            closed,
         });
         if out.set_zero {
             self.low_switch -= self.position;
@@ -68,7 +85,7 @@ impl Machine {
         let before = self.order;
         let now = self
             .planner
-            .update(self.position, out.target, out.speed, out.hard);
+            .update(self.position, out.target, out.speed, out.hard, closed);
         if let Some(o) = now {
             assert!(o.steps_per_second <= steps(MAX_SPEED) as u32);
             if let Some(b) = before {
@@ -200,7 +217,7 @@ fn a_height_switch_stops_the_motor_but_lets_it_back() {
     m.wait(5000);
     let over = m.position - m.high_switch;
     assert!(
-        (0..=steps(15)).contains(&over),
+        (0..=steps(BEYOND)).contains(&over),
         "{} units over",
         units(over)
     );
@@ -215,7 +232,7 @@ fn a_height_switch_stops_the_motor_but_lets_it_back() {
 #[test]
 fn oscillation_turns_at_a_height_switch() {
     let mut m = Machine::new();
-    m.turn(50, 50);
+    m.turn(50, 100);
     m.wait(5000);
     m.high_switch = steps(1000);
     m.low_switch = steps(200);
@@ -228,18 +245,22 @@ fn oscillation_turns_at_a_height_switch() {
         high = high.max(m.position);
     }
     assert!(
-        (steps(1000)..steps(1015)).contains(&high),
+        (steps(1000)..steps(1000 + BEYOND)).contains(&high),
         "{}",
         units(high)
     );
-    assert!((steps(185)..=steps(200)).contains(&low), "{}", units(low));
+    assert!(
+        (steps(200 - BEYOND)..=steps(200)).contains(&low),
+        "{}",
+        units(low)
+    );
 }
 
 #[test]
 fn zero_is_set_only_when_still() {
     let mut m = Machine::new();
     m.turn(5, 100);
-    m.press(Press::Hold);
+    m.ms(0, Some(Press::Hold));
     m.wait(1000);
     assert_eq!(m.position, steps(50));
     m.press(Press::Hold);
@@ -264,4 +285,95 @@ fn speed_changes_while_it_oscillates() {
     m.turn(20, 100);
     m.wait(2000);
     assert_eq!(m.fastest, steps(MAX_SPEED) as u32);
+}
+
+#[test]
+fn a_press_stops_a_move() {
+    let mut m = Machine::new();
+    m.turn(20, 20);
+    m.wait(1000);
+    let here = m.position;
+    m.press(Press::Short);
+    m.wait(3000);
+    assert!((0..steps(20)).contains(&(m.position - here)));
+    // And the page is still the same.
+    assert_eq!(m.out.unwrap().digits, number(' ', units(m.position)));
+}
+
+#[test]
+fn turning_on_does_not_pass_a_height_switch() {
+    for way in [1, -1] {
+        let mut m = Machine::new();
+        m.high_switch = steps(300);
+        m.low_switch = steps(-300);
+        m.turn(way * 100, 20);
+        m.wait(5000);
+        let over = m.position.abs() - steps(300);
+        assert!((0..=steps(BEYOND)).contains(&over), "{}", units(over));
+    }
+}
+
+#[test]
+fn oscillation_ends_if_both_turning_points_are_behind_a_switch() {
+    let mut m = Machine::new();
+    m.high_switch = steps(1000);
+    m.press(Press::Short);
+    m.wait(100);
+    m.ms(150, None); // the lower turning point to 15 mm
+    assert_eq!(m.out.unwrap().digits, number('L', 1500));
+    m.press(Press::Hold);
+    m.wait(30_000);
+    let over = m.position - m.high_switch;
+    assert!((0..=steps(BEYOND)).contains(&over), "{}", units(over));
+    assert!(!m.planner.is_moving());
+}
+
+#[test]
+fn broken_wires_stop_everything() {
+    let mut m = Machine::new();
+    m.start();
+    m.wait(3000);
+    let here = m.position;
+    m.broken = true;
+    m.wait(5000);
+    assert!((0..steps(BEYOND)).contains(&(m.position - here)));
+    m.turn(30, 20);
+    m.turn(-30, 20);
+    assert!((0..steps(BEYOND)).contains(&(m.position - here)));
+    m.broken = false;
+    m.wait(5000);
+    assert!((0..steps(BEYOND)).contains(&(m.position - here)));
+}
+
+#[test]
+fn random_use_stays_between_the_switches() {
+    let mut random = 1u32;
+    let mut next = |n: u32| {
+        random ^= random << 13;
+        random ^= random >> 17;
+        random ^= random << 5;
+        random % n
+    };
+    for _ in 0..300 {
+        let mut m = Machine::new();
+        m.high_switch = steps(200 + next(3000) as i32);
+        m.low_switch = -steps(200 + next(3000) as i32);
+        let (mut every, mut way) = (100, 1);
+        for ms in 0..60_000 {
+            if next(1500) == 0 {
+                every = 10 + next(400);
+                way = [1, 1, -1, 0][next(4) as usize];
+            }
+            let clicks = if ms % every == 0 { way } else { 0 };
+            let press = match next(4000) {
+                0 => Some(Press::Down),
+                1 => Some(Press::Short),
+                2 => Some(Press::Hold),
+                _ => None,
+            };
+            m.ms(clicks, press);
+            let beyond = (m.position - m.high_switch).max(m.low_switch - m.position);
+            assert!(beyond <= steps(BEYOND), "{} beyond", units(beyond));
+        }
+    }
 }

@@ -27,6 +27,8 @@ pub enum Failure {
     Trouble(Trouble),
     /// It lost power for a moment and forgot its settings.
     Restarted,
+    /// It switched the motor off by itself, for example because its gate supply was too low.
+    SwitchedOff,
 }
 
 impl Driver {
@@ -93,9 +95,10 @@ impl Driver {
         if let Some(trouble) = tmc::trouble(self.last_status) {
             return Err(Failure::Trouble(trouble));
         }
-        if self.read(GSTAT) & 1 != 0 {
-            return Err(Failure::Restarted);
+        match self.read(GSTAT) {
+            errors if errors & 0b001 != 0 => Err(Failure::Restarted),
+            errors if errors & 0b110 != 0 => Err(Failure::SwitchedOff),
+            _ => Ok(()),
         }
-        Ok(())
     }
 }

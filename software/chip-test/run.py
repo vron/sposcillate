@@ -90,6 +90,10 @@ class Card:
             display = display.replace("O", "0").replace("S", "5").replace("I", "1")  # they look the same
         self.expected.append((display, position, highest, lowest, on, fastest))
 
+    def old_driver_is_off(self, wanted):
+        self.do("sysbus.card OldDriver")
+        self.expected.append(("old driver off", wanted))
+
     def setting(self, address, value):
         self.do(f"sysbus.card Setting {address:#x}")
         self.expected.append((address, value))
@@ -106,6 +110,9 @@ class Card:
         assert len(reports) == len(self.expected), output
         for report, wanted in zip(reports, self.expected):
             print("   ", report)
+            if wanted[0] == "old driver off":
+                assert report == f"old driver off {wanted[1]}", wanted
+                continue
             if len(wanted) == 2:
                 assert report == "setting %02X|%08X" % wanted, wanted
                 continue
@@ -182,6 +189,60 @@ def height_switches():
 
 
 @scenario
+def height_switch_while_turning():
+    """The hand goes on turning. The spindle may go 0.25 mm further, not more."""
+    c = Card()
+    c.turn(12, gap=0.02)
+    c.pin("SwitchHigh", True)
+    c.turn(20, gap=0.02)
+    c.wait(3)
+    c.expect(None, (1, STEPS), on=True)
+    c.turn(20, gap=0.02)
+    c.wait(3)
+    c.expect(None, (1, STEPS))
+    c.turn(-20, gap=0.02)
+    c.pin("SwitchHigh", False)
+    c.pin("SwitchLow", True)
+    c.turn(-20, gap=0.02)
+    c.wait(3)
+    c.expect(None, (-STEPS, STEPS))
+    c.run()
+
+
+@scenario
+def broken_wires():
+    """Both height switches seem pressed during the oscillation."""
+    c = Card()
+    c.press()
+    c.press(1.2)
+    c.wait(2)
+    c.expect("o .*", (3 * STEPS, 5 * STEPS))
+    c.pin("SwitchLow", True)
+    c.pin("SwitchHigh", True)
+    c.wait(3)
+    c.expect(" .*", (3 * STEPS, 6 * STEPS), on=True)
+    c.run()
+
+
+@scenario
+def supply_dip():
+    """The height stays known as long as the processor runs."""
+    c = Card()
+    c.turn(5)
+    c.wait(1)
+    c.supply(20)
+    c.wait(0.3)
+    c.expect("LO U  ", STEPS // 2, on=False)
+    c.supply(48)
+    c.wait(0.8)
+    c.expect("   0.50", STEPS // 2, on=True)
+    c.turn(1)
+    c.wait(0.5)
+    c.expect("   0.60", STEPS * 6 // 10)
+    c.run()
+
+
+@scenario
 def oscillate():
     c = Card()
     c.press()
@@ -232,6 +293,17 @@ def driver_errors():
     c.wait(0.3)
     c.expect("Err  3", on=False)
     c.run()
+    c = Card()
+    c.do("sysbus.card DriverErrors 4")  # uv_cp, its gate supply failed
+    c.wait(0.3)
+    c.expect("Err  5", on=False)
+    c.run()
+    c = Card()
+    c.do("sysbus.card DriverStatus 0x08000000")  # s2ga, a short circuit
+    c.pin("DriverErrorLow", False)  # tells at once
+    c.wait(0.02)
+    c.expect("Err  2", on=False)
+    c.run()
 
 
 @scenario
@@ -267,6 +339,10 @@ def old_driver():
     c.turn(5)
     c.wait(1)
     c.expect("   0.50", STEPS // 2, on=False)
+    c.pin("EmergencyLow", True)
+    c.wait(0.1)
+    c.expect("LOC  L", STEPS // 2, on=False)
+    c.old_driver_is_off(True)
     c.run()
 
 

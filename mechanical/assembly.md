@@ -71,19 +71,23 @@ Three cables end in green plugs: 48 V, motor and height switches. The wires in e
 
 ## 8. First start
 
-Do this with the lid beside the box and nobody touching the inside.
+**Lock the spindle's main motor off first**, at the machine's main switch or by its plug, and keep it off through all of this. The lift can start by itself if something is wrong. Do it with
+the lid beside the box and nobody touching the inside. If the machine has a clamp for the height, release it.
 
 1. With the mains unplugged, check with a multimeter: earth to the supply's case and the white plate below 1 ohm, no connection between L or N and earth.
 2. Turn the lift shaft by hand if you can. Nothing should scrape.
-3. Plug in and switch on. Measure the loose 48 V plug: plus on the wire marked plus. Turn the screw on the supply until it reads 48.0 V. **Never above 50 V.**
+3. Plug in and switch on. Measure the loose 48 V plug: plus on the wire marked plus, 48.0 V. The voltage was set on the bench, in step 3; if it is wrong, switch off, unplug and take the
+   supply out to set it. Never turn its screw inside the box, beside the 230 V terminals.
 4. Switch off, unplug, and wait until the supply's lamp is out. If it isn't done, [load the firmware](../software/README.md#load-it). Connect the 48 V plug and the
    height switch plug. Hold the knob in while you switch on: this starts the [test of the height switches](../software/README.md#test-of-the-height-switches). Press each switch by
    hand, and change the settings if it says so.
-5. Switch off, unplug, wait for the lamps, and connect the motor plug. Switch on. Turn the knob **one click** clockwise: the spindle should go up 0.1 mm. If it goes down, swap A− and A+
+5. Switch off, unplug, wait for the lamps, and connect the motor plug. Switch on. Make sure that the spindle is well away from both ends. Turn the knob **ten clicks** slowly clockwise: the spindle should go up 1 mm. If it goes down, swap A− and A+
    with the mains off. **Don't go further before this is right**, because the height switches only stop the motor in the direction they belong to.
-6. Go slowly towards the upper switch, press it by hand on the way, and see that the motor stops and can go back. Do the same with the lower one, and with each emergency switch. After an
+6. Go slowly towards the upper switch, press it on the way with a wooden stick, not your hand, and see that the motor stops and can go back. Do the same with the lower one, and with each emergency switch. After an
    emergency switch, the power has to be off for a moment.
-7. Try the oscillation with a small stroke and low speed, for ten minutes. Switch off, unplug, and feel how warm the motor, the card and the gearbox are. [How to use it](../software/README.md#using-it).
-8. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
+7. Drive the spindle a few centimetres up with the knob, note the height, switch off and wait an hour. If it has sunk, the lift doesn't hold by itself without power:
+   the worm gear alone can't be trusted to. Then always lower the spindle before you switch off.
+8. Try the oscillation with a small stroke and low speed, for ten minutes. Switch off, unplug, and feel how warm the motor, the card and the gearbox are. [How to use it](../software/README.md#using-it).
+9. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
 
 **To open it later:** unplug the mains and the USB cable before pulling a plug. Pulling the motor plug with the power on can destroy the driver.
