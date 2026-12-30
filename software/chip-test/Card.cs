@@ -49,6 +49,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return report;
         }
 
+        public string OldDriver() => $"## old driver off {pins[OldDriverOff]}";
+
         public string Setting(int address) => $"## setting {address:X2}|{settings[address]:X8}";
 
         public bool DriverIsSilent { get; set; }
@@ -56,6 +58,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public bool HasOldDriver { get; set; }
         /// Written to DRV_STATUS, which the firmware reads.
         public uint DriverStatus { get; set; }
+        /// GSTAT. Writing ones clears it, as in the driver.
+        public uint DriverErrors { get; set; }
         public GPIO IRQ { get; } = new GPIO();
         public GPIO SwitchLow { get; } = new GPIO();
         public GPIO SwitchHigh { get; } = new GPIO();
@@ -101,11 +105,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 if((address & 0x80) != 0)
                 {
                     settings[register] = value;
+                    DriverErrors &= register == 0x01 ? ~value : ~0u;
                 }
                 else
                 {
                     // Sent with the next message.
-                    answer = register == 0x04 ? 0x30000000 : register == 0x6F ? DriverStatus : 0;
+                    answer = register == 0x04 ? 0x30000000 : register == 0x6F ? DriverStatus : register == 0x01 ? DriverErrors : 0;
                 }
             }
             index = 0;
@@ -186,6 +191,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             highest = Math.Max(highest, position);
             lowest = Math.Min(lowest, position);
+            if((control & 2) != 0)
+            {
+                // UDIS: no update, so no new period and no interrupt.
+                return;
+            }
             timer.Limit = registers[0x2C] + 1;
             flag = true;
             IRQ.Set(true);

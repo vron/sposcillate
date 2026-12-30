@@ -10,6 +10,7 @@ Writes to jlcpcb/:
 and schematic.pdf and the two pictures beside this file.
 """
 import csv
+import math
 import re
 import shutil
 import subprocess
@@ -25,10 +26,12 @@ MAC = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 CLI = shutil.which("kicad-cli") or MAC
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts"
 
-# JLCPCB counts some packages' turn from another side than KiCad does. The numbers are the ones other
-# KiCad users have collected: github.com/bennymeg/Fabrication-Toolkit, plugins/transformations.csv.
+# JLCPCB counts some packages' turn from another side than KiCad does. Compared pad by pad with JLCPCB's
+# own footprints (EasyEDA's library) on 2026-12-30.
 TURN = [("AO_DFN-8", 270), ("LQFP-", 270), ("TQFP-", 270), ("SOIC-", 270), ("Texas_HSOP-8", 270),
-        ("SOT-23", 180), ("CP_Elec_", 180), ("USB_C_Receptacle_HRO", 180)]
+        ("SOT-23-5", 270), ("SOT-23-6", 270), ("SOT-23", 180)]
+# Their USB socket has its middle this much further in from the card's edge, in mm.
+USB_IN = 1.5
 
 
 def kicad(*args):
@@ -93,7 +96,11 @@ def main():
                 if row["Side"] == "bottom":                 # JLCPCB looks at the part from the back
                     turn = 180 - turn
                 turn += next((t for start, t in TURN if row["Package"].startswith(start)), 0)
-                w.writerow([row["Ref"], f'{float(row["PosX"]):.3f}mm', f'{float(row["PosY"]):.3f}mm',
+                x = float(row["PosX"])
+                if row["Package"].startswith("USB_C_Receptacle_HRO"):
+                    assert float(row["Rot"]) in (90, -90), "USB_IN is only worked out for a side edge"
+                    x += math.copysign(USB_IN, float(row["Rot"]))
+                w.writerow([row["Ref"], f'{x:.3f}mm', f'{float(row["PosY"]):.3f}mm',
                             row["Side"].capitalize(), f"{turn % 360:g}"])
                 placed.add(row["Ref"])
     if placed != factory:

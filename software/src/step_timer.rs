@@ -53,6 +53,8 @@ pub fn is_running() -> bool {
 
 pub fn stop() {
     cortex_m::interrupt::free(|_| {
+        // A pulse that has begun is a step: let it end, so that it is counted.
+        while is_running() && pac::GPIOA.idr().read().idr(2) == pac::gpio::vals::Idr::HIGH {}
         TIMER.cr1().modify(|w| w.set_cen(false));
         TIMER.cnt().write(|w| w.set_cnt(0));
     });
@@ -73,11 +75,17 @@ pub fn run(order: Order) {
                 return;
             }
         }
-        // Both take effect together, when the next period starts.
-        TIMER.cr1().modify(|w| w.set_udis(true));
-        TIMER.arr().write(|w| w.set_arr(period as u16 - 1));
-        TIMER.ccr(0).write(|w| w.set_ccr((period - PULSE) as u16));
-        TIMER.cr1().modify(|w| w.set_udis(false));
+        // Each takes effect when the next period starts. If one starts in between, the pulse must
+        // still be long enough, so the longer distance between the two comes first.
+        // Holding both back with UDIS would lose the interrupt for a step.
+        let write_pulse = || TIMER.ccr(0).write(|w| w.set_ccr((period - PULSE) as u16));
+        if period < u32::from(TIMER.arr().read().arr()) + 1 {
+            write_pulse();
+            TIMER.arr().write(|w| w.set_arr(period as u16 - 1));
+        } else {
+            TIMER.arr().write(|w| w.set_arr(period as u16 - 1));
+            write_pulse();
+        }
         if !TIMER.cr1().read().cen() {
             TIMER.egr().write(|w| w.set_ug(true));
             TIMER.cr1().modify(|w| w.set_cen(true));

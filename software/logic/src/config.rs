@@ -51,7 +51,8 @@ pub const MIN_STROKE: i32 = 100;
 pub const UNITS_PER_CLICK: i32 = 10;
 /// While the knob is turned fast.
 pub const UNITS_PER_FAST_CLICK: i32 = 100;
-pub const FAST_CLICK_MS: u32 = 40;
+/// The knob has 20 clicks per turn and may be turned once per second, which is 50 ms per click.
+pub const FAST_CLICK_MS: u32 = 70;
 pub const HOLD_MS: u32 = 1000;
 /// `false` if clockwise counts down.
 pub const CLOCKWISE_IS_UP: bool = true;
@@ -59,20 +60,24 @@ pub const CLOCKWISE_IS_UP: bool = true;
 // ---- Motor current
 // The sense resistors on the card limit it to 3.06 A rms, whatever is written here.
 
-/// While moving, in mA rms. 2 A gives roughly 10 Nm at the lift shaft; the printed
-/// adapter has not been tested, so raise this with care.
+/// While moving, in mA rms. 2 A gives an estimated 7 to 12 Nm at the lift shaft, and less near the
+/// top speed; the lift needs about 6. The card doesn't notice lost steps. The printed adapter
+/// has not been tested, so raise this with care.
 pub const RUN_MA: u32 = 2000;
-/// Standing still. The worm gear holds by itself.
+/// Standing still. The machine's own lift screw holds the spindle; the worm gear alone may not.
 pub const HOLD_MA: u32 = 600;
-/// Quiet mode below this speed, stronger mode above. In 0.01 mm per second.
-pub const QUIET_BELOW: i32 = 60;
+/// Quiet mode below this speed, stronger mode above. In 0.01 mm per second. The change gives a jerk
+/// if the motor turns faster than some tens of turns per minute; this is 30.
+pub const QUIET_BELOW: i32 = 10;
 
 // ---- Supply, in mV
 
 /// Below this the motor stays off, for example when only USB is connected.
 pub const SUPPLY_MIN_MV: u32 = 40_000;
-/// The supply is set too high. The overvoltage guard starts at about 54 V.
-pub const SUPPLY_MAX_MV: u32 = 53_000;
+/// The supply is set too high: 48 V is right, and 50 V the limit.
+pub const SUPPLY_MAX_MV: u32 = 51_000;
+/// While the motor moves, since it may push the voltage up when it brakes.
+pub const SUPPLY_MAX_MOVING_MV: u32 = 56_000;
 
 // ---- Display
 

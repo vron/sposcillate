@@ -9,6 +9,13 @@ use crate::config::{ACCELERATION, MAX_SPEED, STEPS_PER_UNIT, STOP_ACCELERATION};
 const START_RATE: i32 = 200;
 const RUNS_PER_SECOND: i32 = 1000;
 
+/// The ways that are closed because a height switch is pressed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Closed {
+    pub up: bool,
+    pub down: bool,
+}
+
 /// What the step timer does until the next run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Order {
@@ -50,7 +57,33 @@ impl Planner {
     }
 
     /// `position` and `target` in steps, `speed` in 0.01 mm per second. `None` means stand still.
-    pub fn update(&mut self, position: i32, target: i32, speed: i32, hard: bool) -> Option<Order> {
+    ///
+    /// Whatever the target is, a closed way ends in the shortest braking, and never starts again.
+    pub fn update(
+        &mut self,
+        position: i32,
+        target: i32,
+        speed: i32,
+        hard: bool,
+        closed: Closed,
+    ) -> Option<Order> {
+        let is_closed = |way: i32| way > 0 && closed.up || way < 0 && closed.down;
+        if is_closed(self.rate) {
+            let rate = self.rate.abs() - steps(STOP_ACCELERATION) / RUNS_PER_SECOND;
+            if rate <= START_RATE {
+                self.rate = 0;
+                return None;
+            }
+            self.rate = rate * self.rate.signum();
+            return Some(Order {
+                up: self.rate > 0,
+                steps_per_second: rate as u32,
+                stop_at: None,
+            });
+        }
+        if self.rate == 0 && is_closed(target - position) {
+            return None;
+        }
         let a = steps(if hard {
             STOP_ACCELERATION
         } else {
