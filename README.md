@@ -58,8 +58,8 @@ The old firmware, for an Arduino Nano, is in the history, for example in the bra
 ## Safety
 
 The box holds 230 V, and the motor can move the spindle without warning. Unplug the machine before opening it. The height
-switches are read by the firmware, so they are not an emergency stop. The machine's red stop button doesn't stop the lift unless you
-[connect it](mechanical/assembly.md#7-cables-to-the-lid-and-the-lid).
+switches are read by the firmware, so they are not an emergency stop. The machine's red stop button cuts its incoming mains, so it stops the lift too,
+but only if the lift's mains is [taken after the button](mechanical/assembly.md#6-mains).
 
 ## License
 
