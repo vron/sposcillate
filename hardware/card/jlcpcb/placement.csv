@@ -62,7 +62,7 @@ J3,176.300mm,-136.100mm,Bottom,0
 J4,192.100mm,-101.800mm,Bottom,270
 J5,105.150mm,-104.000mm,Bottom,90
 L1,150.600mm,-65.000mm,Bottom,0
-Q1,124.500mm,-59.000mm,Bottom,180
+Q1,130.800mm,-54.100mm,Bottom,180
 Q2,134.750mm,-112.700mm,Bottom,0
 Q3,134.750mm,-120.500mm,Bottom,0
 Q4,128.250mm,-112.700mm,Bottom,0
@@ -82,8 +82,8 @@ R5,142.800mm,-59.400mm,Bottom,0
 R6,142.800mm,-57.800mm,Bottom,0
 R7,130.200mm,-58.300mm,Bottom,0
 R8,142.800mm,-54.400mm,Bottom,0
-R9,116.600mm,-53.500mm,Bottom,0
-R10,116.600mm,-57.600mm,Bottom,0
+R9,123.800mm,-53.500mm,Bottom,0
+R10,123.800mm,-57.600mm,Bottom,0
 R11,164.200mm,-73.400mm,Bottom,0
 R12,152.500mm,-78.000mm,Bottom,90
 R13,157.900mm,-78.000mm,Bottom,90
@@ -107,8 +107,8 @@ R30,161.200mm,-116.000mm,Bottom,0
 R31,161.200mm,-114.400mm,Bottom,0
 R32,161.200mm,-112.400mm,Bottom,0
 R33,161.200mm,-110.800mm,Bottom,0
-R34,114.000mm,-61.400mm,Bottom,0
-R35,114.000mm,-63.000mm,Bottom,0
+R34,118.500mm,-61.400mm,Bottom,0
+R35,118.500mm,-63.000mm,Bottom,0
 R36,142.400mm,-95.000mm,Bottom,0
 R37,142.400mm,-100.400mm,Bottom,0
 R38,142.400mm,-105.800mm,Bottom,0

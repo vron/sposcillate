@@ -1,7 +1,7 @@
 # The card
 
-One circuit card runs the whole lift. It takes 48 V, drives the motor, reads the height switches and carries the display and
-the knob. It hangs on the inside of the box's lid.
+One circuit card runs the whole lift. It takes 48 V, drives the motor, reads the height switches and carries
+the knob. The display beside it hangs on four wires. It hangs on the inside of the box's lid.
 
 **Status: designed and checked on a computer, ready to order, never built.** KiCad's electrical and design rule checks find no
 errors. Expect to find something on a first card, so follow the [first power-up](#first-power-up) before the motor is connected.
@@ -39,11 +39,11 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
 3. Turn on **PCB Assembly**: *Economic*, assembly side **Bottom**, quantity 2. If a part is marked "Standard only", choose *Standard* instead.
    Turn on **Confirm parts placement**.
 4. Upload [bom.csv](jlcpcb/bom.csv) and [placement.csv](jlcpcb/placement.csv). All 53 lines should be found. The list has only what the factory
-   solders; the display and the knob are missing on purpose. If a part has run out, pick one with the same value, size and at
+   solders; the knob is missing on purpose. If a part has run out, pick one with the same value, size and at
    least the same voltage. That is not enough for
    U3, U5, U7, Q2 to Q9, D1, D6, L1, F1, R9, R10, R56, R57, C1, C2, C43, C45, C47, C49 and J1 to J5: ask someone who knows the design. Above all, don't change Q2 to Q9
    for something similar, see [the simulation](#simulated-before-building).
-   If JLCPCB asks about the oval holes for the display and the knob, answer "make as drawn".
+   If JLCPCB asks about the oval holes for the knob, answer "make as drawn".
 5. **Check the placement picture against the picture of the back above**, since JLCPCB turns some parts differently than KiCad does. The file
    allows for that, but nobody has seen the result on their page yet. **The plus on C1 and C2 matters most: turned around, they burst.** Look at
    the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6, the plus on C1 and C2, the green dot of D2 and D5, that the
@@ -53,23 +53,28 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
 **Cost, estimated 2026-12-30:** parts about USD 30 per card, and assembly fees about USD 115 per order
 ([price list](https://jlcpcb.com/help/article/pcb-assembly-price)). With bare cards, freight and VAT, about USD 240 to 300 for five cards of which two have parts.
 
-## Solder the display and the knob
+## Solder the knob, and wires to the display
 
-Both sit on the **front**, the side without parts, and are soldered on the back.
+The knob sits on the **front**, the side without parts. The display sits on the lid and never touches the card: four wires go from it through the
+card and are soldered on the back. So its size and the place of its pins don't matter to the card, and the card can be ordered before the display is measured.
 
-1. **Measure the display first:** its holes should be 84 × 20 mm apart, and the row of pins level with the two holes on that side. This was read from a photo, so
-   the holes for the pins are slots with 0.7 mm to spare sideways and 0.15 mm up and down.
-2. The display's four pins go to the **left**, seen from the front. From the top: **VCC, GND, DIO, CLK. Compare with the text on the
-   display.** If the order is another, don't solder it.
-3. Put a 3 mm spacer between the display and the card at each of the four holes and hold it all together with M3 screws, so that it sits straight. Then solder the pins.
-   The spacers stay when the card goes into the lid.
-4. Push the knob flat against the card and solder it. Keep it short, at most 3 seconds per pin.
-5. Clean off the flux. If the box can get sawdust in it, spray the back with **conformal coating** after the first start has worked. Cover the
+1. Push the knob flat against the front of the card and solder it on the back. Keep it short, at most 3 seconds per pin.
+2. Solder four thin stranded wires, 0.14 to 0.25 mm² and about 12 cm long, to the display. **Go by the names printed on the display**, VCC, GND, DIO and CLK, not by the
+   order of the pins, and use four colours. VCC and GND swapped destroys the display.
+3. Do steps 1 to 3 of the [first power-up](#first-power-up) now. The rest needs the display, so do it when the wires are soldered.
+4. Screw the display to the lid, thread the wires through the large oval opening from the front, and screw the card to the lid with its own four screws. The
+   [assembly](../../mechanical/assembly.md) shows this.
+5. On the back, tie the wires down with a cable tie through the two holes above the opening, at most 2.5 mm wide, so that a pull on them doesn't reach the solder.
+6. Put each wire in the hole with its name and solder it from the back. **The names run VCC, GND, DIO, CLK from the edge inwards.** The wire may stick out at most 2 mm on the front, where the
+   display's board is 5 mm away.
+7. Clean off the flux. If the box can get sawdust in it, spray the back with **conformal coating** after the first start has worked. Cover the
    plugs, the USB socket and the buttons with tape. The maker of the driver chip advises it above 30 V, since dirt between the pins can destroy it.
+
+To take the card out again, loosen its four screws and cut the cable tie. The wires are long enough to lift it without unsoldering them.
 
 ## First power-up
 
-Before the card meets the motor. You need a multimeter, and preferably an adjustable supply with a current limit. The test points are along the upper edge of the back.
+Before the card meets the motor. The first three steps need no display. You need a multimeter, and preferably an adjustable supply with a current limit. The test points are along the upper edge of the back.
 
 1. Nothing connected. Measure resistance from GND to 48V, 5V and 3V3: none may be near zero.
 2. Connect only USB to a computer. 3V3 should read 3.3 V. [Load the firmware](../../software/README.md#load-it), the first time with the BOOT and RESET buttons. One green lamp starts to blink. The
@@ -121,10 +126,11 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 
 | What | Where |
 |---|---|
-| Middle of the display | x 50, y 79 |
-| The display's pins | x 7.9, y 75.2 to 82.8 |
+| Opening for the display's wires | 5 wide and 11 high, middle at x 7.9, y 78.2 |
+| Holes for the cable tie | (4.4, 86.4) and (11.4, 86.4), 2.6 across |
+| Solder holes VCC, GND, DIO, CLK | x 2.8, 6.6, 10.4 and 14.2, y 90 |
 | Knob shaft | x 50, y 24 |
-| M3 screws | (4, 4) and (96, 4), and through the display's own holes at x 8 and 92, y 69 and 89 |
+| M3 screws | (4, 4), (96, 4), (4, 60) and (96, 60) |
 | J1, J2 and J3, lower edge | x 39, 19.3 and 76.3 in the middle |
 | J4, right edge | y 42.2 in the middle |
 | USB-C, left edge | y 40 in the middle, its face level with the edge |
