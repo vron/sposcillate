@@ -18,15 +18,15 @@ HEIGHTS = {
     "Texas_HSOP-8": (1.7, CHIP), "LQFP-48": (1.6, CHIP), "TQFP-48": (1.2, CHIP), "AO_DFN-8": (1.1, CHIP), "L_Sunlord": (4.5, CHIP),
     "Fuse_0805": (1.1, "#d9c9a3"), "Fuseholder": (4.0, "#d9c9a3"), "USB_C": (3.3, METAL), "SW_Push": (2.0, METAL),
 }
-FRONT = ("Bourns_PEC11H", "TM1637")                         # soldered by hand on the front, drawn below
-EMPTY = ("PinHeader", "MountingHole", "TestPoint")          # nothing is fitted
+FRONT = ("Bourns_PEC11H",)                                  # soldered by hand on the front, drawn below
+EMPTY = ("Display_wires", "PinHeader", "MountingHole", "TestPoint")          # nothing is fitted
 TOGETHER = {"R": "Resistors", "C": "Small capacitors"}      # one line each in the viewer's list
 PLUGS = {"J1": ("48 V plug", 10.0), "J2": ("Motor plug", 10.0), "J3": ("Height switches plug", 9.0)}     # and how far it sticks out
 SIZE, PARTS = board.read(PCB)
 
 # card frame: x right and y up seen from the front, z towards the viewer, z = 0 at the card's front face
 PLACE = Pos(d.CARD_X, d.CARD_FRONT_Y, d.CARD_Z) * Rot(90, 0, 0)
-DISPLAY_PLACE = Pos(d.DISPLAY_X, d.CARD_FRONT_Y, d.DISPLAY_Z) * Rot(90, 0, 0)     # same, from the display's middle
+DISPLAY_PLACE = Pos(d.DISPLAY_X, d.DISPLAY_BOARD_Y, d.DISPLAY_Z) * Rot(90, 0, 0)     # from the front of the display's board, behind the digits' middle
 LOW = (Align.MIN, Align.MIN, Align.MIN)
 
 
@@ -38,10 +38,12 @@ def world(x, y, z):
 def check():
     """The box is drawn for these places. Stop if the board has moved away from them."""
     holes = {(round(p[1], 1), round(p[2], 1)) for f in PARTS for p in f["pads"] if p[3] == 3.2}
-    want = {(round(x, 1), round(y, 1)) for x, y in d.CARD_HOLES + [(x - d.CARD_X, z - d.CARD_Z) for x, z in d.DISPLAY_HOLES]}
     knob = next(f["at"] for f in PARTS if f["kind"].startswith(FRONT[0]))
-    if SIZE != (d.CARD_W, d.CARD_H) or holes != want or max(abs(a - b) for a, b in zip(knob, d.KNOB)) > 0.05:
+    if SIZE != (d.CARD_W, d.CARD_H) or holes != set(d.CARD_HOLES) or max(abs(a - b) for a, b in zip(knob, d.KNOB)) > 0.05:
         raise SystemExit(f"The KiCad board and dimensions.py differ: size {SIZE}, screw holes {sorted(holes)}, knob {knob}")
+    gap = d.CARD_FRONT_Y - d.DISPLAY_BOARD_Y - d.DISPLAY_BOARD[2]
+    if gap < d.DISPLAY_GAP_MIN:
+        raise SystemExit(f"Only {gap:.1f} mm between the display and the card")
 
 
 def bare_board():
@@ -50,7 +52,14 @@ def bare_board():
         for _, x, y, w, h in f["pads"]:
             if w:
                 b -= Pos(x, y) * (Cylinder(w / 2, 10) if w == h else Box(w, h, 10))
-    return b
+    (x, y), (w, h) = d.WIRE_OPENING
+    return b - Pos(x, y) * Box(w, h, 10)
+
+
+def display_pads():
+    """Where the display's wires are soldered on the card's back."""
+    f = next(f for f in PARTS if f["kind"].startswith("Display_wires"))
+    return [world(p[1], p[2], -d.CARD_T) for p in f["pads"] if p[0]]
 
 
 def _block(x0, x1, y0, y1, height):
@@ -111,20 +120,21 @@ def components():
 
 def front_parts():
     """What the owner solders on the front: the display module and the knob."""
-    module = extrude(Pos(0, 0, 3) * Rectangle(90, 26), 1.6)
+    (w, h, t), (sx, sz) = d.DISPLAY_BOARD, d.DISPLAY_SHIFT
+    module = extrude(Pos(sx, sz, -t) * Rectangle(w, h), t)
     for hx, hz in d.DISPLAY_HOLES:
-        module -= Pos(hx - d.DISPLAY_X, hz - d.DISPLAY_Z, 3) * Cylinder(1.6, 10)
-    digits = Pos(0, 0, 4.6 + 4) * Box(76, 19, 8)
+        module -= Pos(hx - d.DISPLAY_X, hz - d.DISPLAY_Z, 0) * Cylinder(1.6, 10)
+    digits = Pos(0, 0, d.DIGITS[2] / 2) * Box(*d.DIGITS)
     seg = None
     for i in range(6):                                      # six lit eights, 0.2 into the face
-        c = Pos(-31.75 + 12.7 * i, 0, d.DISPLAY_FACE - 0.1)
+        c = Pos(-31.75 + 12.7 * i, 0, d.DIGITS[2] - 0.1)
         eight = Rectangle(7.6, 14.2) - Pos(0, 3.4) * Rectangle(4.6, 5) - Pos(0, -3.4) * Rectangle(4.6, 5)
         s = c * extrude(eight, 0.1)
         digits -= s
         seg = s if seg is None else seg + s
     pins = None
     for i in range(4):
-        p = Pos(-42.4, -3.81 + 2.54 * i, 0.5) * Box(0.6, 0.6, 8)
+        p = Pos(-42.4, -3.81 + 2.54 * i, -1.2) * Box(0.6, 0.6, 3)
         pins = p if pins is None else pins + p
     module -= pins
     K = Pos(*d.KNOB)
@@ -142,7 +152,7 @@ def front_parts():
 
 def knob():
     """Printed knob with grip grooves; pushes on the encoder's shaft, 6 mm with a flat."""
-    z0 = d.DISPLAY_FACE + 2                                 # 2 mm from the panel, so that it can be pushed
+    z0 = d.CARD_BEHIND + 2                                 # 2 mm from the panel, so that it can be pushed
     r = d.KNOB_D / 2
     k = chamfer(extrude(Pos(0, 0, z0) * Circle(r), d.KNOB_H).edges().sort_by(Axis.Z)[-1], 1.5)
     k += Pos(0, 0, z0 - 2 + d.KNOB_RIM_GAP) * extrude(Circle(r) - Circle(r - 4), 2 - d.KNOB_RIM_GAP)      # the rim rests on the lid before the shaft tips

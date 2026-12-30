@@ -79,6 +79,7 @@ SLEEVE_L = 18.0
 # --- printed parts (draft) -------------------------------------------------------------------------
 PRINTER = 250.0          # the owner's printer: 250 x 250 on the bed
 RIB_W, RIB_H = 2.4, 5.0  # stiffening ribs on the large sides
+RIB_HIGH, RIB_LOW = 8.0, 3.0     # on the lid: where nothing is behind it, and in front of the motor
 M3_PRINT_D = 2.6         # the owner's baseline for M3 straight into the print, no inserts
 M3_CLEAR_D, M5_CLEAR_D = 3.4, 6.0     # M5 is wide, so that the shaft can centre the whole front before the screws are tightened
 M5_TAP_D = 4.2           # threads cut in the white plate, so that nobody has to reach behind it
@@ -99,20 +100,30 @@ PSU_X, PSU_Z = -140.0, -176.0       # the supply's lower left corner; terminals 
 # --- the card (checked against the KiCad board) ------------------------------------------------------------------
 CARD_W, CARD_H, CARD_T = 100.0, 94.0, 1.6
 CARD_X, CARD_Z = -140.5, -136.5      # lower left corner seen from the front
-DISPLAY_FACE = 3.0 + 1.6 + 8.0      # the display's face, from the plane of the card's front
-CARD_FRONT_Y = PANEL_OUT_Y + DISPLAY_FACE
+CARD_BEHIND = 14.6                  # the card's front, from the lid's outside. It leaves 5 mm behind the display
+CARD_FRONT_Y = PANEL_OUT_Y + CARD_BEHIND
 KNOB = (50.0, 24.0)                 # on the card, from its lower left corner seen from the front
 KNOB_D, KNOB_H = 80.0, 17.0         # the diameter is the owner's wish
 KNOB_RIM_GAP = 1.2                  # the button travels up to 0.8 (Bourns); a knock on the rim then lands on the lid
-CARD_HOLES = [(4.0, 4.0), (96.0, 4.0)]      # the display's four screws hold the card's upper end
+CARD_HOLES = [(4.0, 4.0), (96.0, 4.0), (4.0, 60.0), (96.0, 60.0)]      # the upper two are just below the display
 USB_W, USB_H = 14.0, 8.0            # opening in the box's left side: a plug's housing is at most 12.4 x 6.5 (USB standard)
 USB_RELIEF = 1.5                    # the wall is this much thinner around it, for thick plugs and a dust plug's rim
 CAPACITOR_H = 16.5                  # the supply is right behind: nothing on the back may be higher than 22
 
-# --- the display, soldered to the card again ---------------------------------------------------------------
-DISPLAY_ON_CARD = 79.0              # its middle, from the card's lower edge: 5 mm between the knob and the window
-DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + DISPLAY_ON_CARD      # its middle, straight above the knob
-DISPLAY_HOLES = [(DISPLAY_X + x, DISPLAY_Z + z) for x in (-42.0, 42.0) for z in (-10.0, 10.0)]
+# --- the display, screwed to the lid by itself; four wires go through the card ----------------------------------------
+# Measure the real one with a caliper, correct this block and build again. Only the lid changes, never the card.
+DISPLAY_ON_CARD = 79.0              # the digits' middle, from the card's lower edge: 5 mm between the knob and the window
+DISPLAY_X, DISPLAY_Z = CARD_X + KNOB[0], CARD_Z + DISPLAY_ON_CARD      # straight above the knob
+DISPLAY_PITCH = 84.0, 20.0          # CAD model of the planer's lid: between the screw holes
+DISPLAY_SHIFT = 0.0, 0.0            # the screw holes' middle, right of and above the digits' middle
+DISPLAY_BOARD = 90.0, 26.0, 1.6     # estimate from a photo: width, height, thickness
+DIGITS = 76.0, 19.0, 8.0            # CAD model: width, height, how far they stand out from the board
+DIGITS_PLAY = 0.4                   # around them in the lid's window
+WIRE_OPENING = (7.9, 78.2), (5.0, 11.0)      # in the card, middle and size: right behind the display's pins
+DISPLAY_GAP_MIN = 4.5               # at least this much between the display's board and the card
+DISPLAY_HOLES = [(DISPLAY_X + DISPLAY_SHIFT[0] + sx * DISPLAY_PITCH[0] / 2, DISPLAY_Z + DISPLAY_SHIFT[1] + sz * DISPLAY_PITCH[1] / 2)
+                 for sx in (-1, 1) for sz in (-1, 1)]
+DISPLAY_BOARD_Y = PANEL_OUT_Y + DIGITS[2]      # its front; the digits end level with the lid's outside
 
 # --- mains switch Marquardt 1935.3112, two-pole (maker's drawing; the tabs' places are estimates) ----------
 SW_Y, SW_Z = -47.0, -165.0          # in the box's right side, below the motor
@@ -133,3 +144,18 @@ GLAND_D, GLAND_HEX, GLAND_IN = 16.2, 22.0, 22.0      # M16 cable gland: hole in 
 GLAND_WOOD_D = 30.0                 # hole in the wood for its nut
 CABLE_STEEL_D = 12.0                # hole in the white plate, for a rubber grommet
 EARTH_HOLE_D = 20.0                 # through box and wood, so that the earth screw sits on the white plate itself
+
+# --- stiffening ribs on the inside of the box's walls (draft) -----------------------------------------------------
+# wall, middle of each rib along it, how far they stand out. They run from the back wall towards the lid, and where there
+# are air slots they stand between two of them. Low where the supply, the gearbox or the motor is close.
+SIDE_RIB_END_Y = -65.0
+SIDE_RIBS = [
+    ("left", [32.5, 18.5, 4.5, -9.5], 8.0),
+    ("left", [-23.5, -37.5, -50.0, -60.0, -70.0, -80.0, -108.0, -118.0, -128.0, -138.0, -152.0, -166.0], 2.0),
+    ("left", [-181.5], 8.0),
+    ("right", [30.0, 18.0, -3.0, -20.0, -35.0], 3.4),
+    ("right", [-56.5, -63.5, -70.5, -77.5, -84.5, -91.5, -98.5, -105.5, -112.5, -119.5], 2.0),
+    ("right", [-140.0], 8.0),
+    ("top", [-125.0, -106.0, -87.0, -68.0, -50.0], 8.0),
+    ("bottom", [44.5 - 21.0 * i for i in range(9)], 5.0),
+]

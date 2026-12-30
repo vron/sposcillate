@@ -29,12 +29,12 @@ def wires():
     il, in_, ol, on = parts.switch_tabs()
     (xl, y, z), (xn, _, _), (xe, _, _) = (parts.psu_terminal(t) for t in ("L", "N", "earth"))
     a, b, c = hx + 2.9, hx, hx - 2.9
-    low = d.BOX_Z[0] + 4                                    # along the floor, then up into the supply's terminals from below
+    low = d.BOX_Z[0] + 6.8                                  # along the floor, on its ribs, then up into the supply's terminals from below
     ex, ez = parts.EARTH
     for name, col, pts in [
         ("L to the switch", BROWN, [(a, y0, hz), (a, il[1], hz), il]),
         ("N to the switch", BLUE, [(b, y0, hz), (b, in_[1], hz), in_]),
-        ("L to the supply", BROWN, [ol, (24, *ol[1:]), (24, ol[1], low + 3.2), (24, -58, low + 3.2), (xl, -58, low + 3.2), (xl, y, low + 3.2), (xl, y, z)]),
+        ("L to the supply", BROWN, [ol, (24, *ol[1:]), (24, ol[1], low + 3.2), (24, -61, low + 3.2), (xl, -61, low + 3.2), (xl, y, low + 3.2), (xl, y, z)]),
         ("N to the supply", BLUE, [on, (20, *on[1:]), (20, on[1], low), (xn, on[1], low), (xn, y, low), (xn, y, z)]),
         ("earth to the white plate", EARTH, [(c, y0, hz), (c, y0 - 3, hz), (c, y0 - 3, ez + 4), (ex + 1, y0 - 3, ez + 4), (ex + 1, -20, ez + 4), (ex + 7, -20, ez), (ex + 7, -2, ez)]),
         ("earth to the supply", EARTH, [(ex - 7, -2, ez), (ex - 7, -32, ez), (ex - 7, -32, low), (xe, -32, low), (xe, y, low), (xe, y, z)]),
@@ -61,4 +61,10 @@ def wires():
         lane = d.CARD_Z - 20.5 - 1.4 * i
         out.append(("Height switch wires", f"Switch wire, pin {8 - i}",
                     route([s, (s[0], -63, lane), (ex, -63, lane), (ex, ey, lane), (ex, ey, ez)], 1.2, 3), c))
+    # the display's four wires, through the opening in the card to the pads on its back
+    (ox, oy), _ = d.WIRE_OPENING
+    for i, (name, c, (ex, ey, ez)) in enumerate(zip(("VCC", "GND", "DIO", "CLK"), (RED, BLACK, GREEN, BLUE), sorted(card.display_pads()))):
+        x, z, y = d.CARD_X + ox, d.CARD_Z + oy + 3.9 - 2.6 * i, ey + 2 + 1.3 * i
+        out.append(("Display wires", f"Display wire {name}",
+                    route([(x, d.CARD_FRONT_Y - 3, z), (x, y, z), (ex, y, ez), (ex, ey + 0.1, ez)], 1.0, 1.0), c))
     return out

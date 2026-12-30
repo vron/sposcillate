@@ -45,7 +45,7 @@ screws from inside the box then hold it all on the white plate, in threads cut t
 
 The motor points down from the gearbox, with the supply standing to the left of both. There are 25 mm below the supply, because its wires come in from that end.
 The box is 211 mm wide and 247.8 mm high, just inside the owner's 250 mm printer. If the gearbox is up to 0.6 mm larger upwards it still fits; beyond that the box can grow
-2 mm, or its floor can move up a little. The card carries the display and, straight below it, the 80 mm knob, whose rim
+2 mm, or its floor can move up a little. The card carries the 80 mm knob, straight below the display, which is screwed to the lid by itself. The knob's rim
 is 1.2 mm from the lid (the button travels 0.8), so that a knock on it lands on the lid and not on the encoder's solder joints. It hangs on the front panel in front of
 the supply, so parts on its back must stay under 22 mm.
 
@@ -54,6 +54,22 @@ and the bottom, so none is seen from the front. No mains goes to it. Three cable
 a screw terminal block that pulls off the card's lower edge as a whole, with 2, 4 and 8 poles, so they can't be mixed up. Make these cables
 about 15 cm longer than drawn, so that the lid can be turned over before the blocks are pulled off. Always switch off first: a
 motor plug pulled under power can destroy the driver.
+
+**Ribs** on the inside stiffen the walls and the lid (`SIDE_RIBS` and `front_panel`). They are 8 mm high where nothing is behind, and 2 to 3.4 mm beside the supply, the motor and
+the gearbox. In front of the gearbox there is no room for any. A linear calculation with solid plastic, pushing with 50 N in one place at a time and the box's back held still, gave:
+
+| Pushed at | Without wall ribs, mm | With, mm |
+|---|---|---|
+| Box, front edge of the left wall, middle | 6.0 | 3.7 |
+| Box, front edge of the right wall, middle | 7.7 | 3.9 |
+| Box, front edge of the top wall, middle | 5.3 | 1.9 |
+| Box, front edge of the bottom, middle | 10.7 | 3.2 |
+| Lid, middle | 2.4 | 1.1 |
+| Lid, by the knob | 0.95 | 0.57 |
+| Lid, over the gearbox | 0.65 | 0.61 |
+
+The lid is off in the first four, so the closed box is stiffer still. The ribs add about 9 % plastic to the box and 10 % to the lid. A real print is softer than these numbers, so
+only compare them with each other. "Without" for the lid means its first, sparser grid.
 
 The **mains switch** is a Marquardt 1935.3112, which cuts both L and N. It sits in the box's right side, below the motor, and
 needs about 35 mm behind the wall. Where its tabs sit is a guess.

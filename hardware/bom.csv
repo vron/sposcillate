@@ -16,8 +16,8 @@ Electronics,2,Spare fuse,Littelfuse 0451003.MRL,"3 A 125 V fast, for the holder 
 Electronics,1,Thermal switch,"70 °C, normally closed, insulated, for example KSD9700","Heat guard, in series with an emergency switch wire",To buy,Any electronics distributor
 Electronics,1,USB cable,USB-C to your computer,Loads the firmware and shows messages,Any,Any electronics store
 Electronics,1,Dust plug,"Silicone, for a USB-C socket",Keeps sawdust out of the card's socket in the box's left side,To buy,Any electronics shop
-Printed,1,Box,"mechanical/stl/box.stl, ASA, about 330 g","Holds drive, supply and switch",To print; see mechanical/README.md,
-Printed,1,Front panel,"mechanical/stl/front-panel.stl, ASA, about 200 g",The lid; carries the card,To print; see mechanical/README.md,
+Printed,1,Box,"mechanical/stl/box.stl, ASA, about 360 g","Holds drive, supply and switch",To print; see mechanical/README.md,
+Printed,1,Front panel,"mechanical/stl/front-panel.stl, ASA, about 220 g",The lid; carries the card,To print; see mechanical/README.md,
 Printed,1,"Knob cap, 80 mm","mechanical/stl/knob.stl, PETG or ASA, about 45 g",Pushes on the knob's shaft,To print; see mechanical/README.md,
 Printed,1,Shaft adapter,"mechanical/stl/shaft-adapter.stl, carbon fibre nylon (PAHT-CF), about 36 g",Lift shaft to gearbox,To print; see mechanical/README.md,
 Printed,1,Centring ring,"mechanical/stl/centring-ring.stl, any plastic",Tool for drilling the white plate,To print; see mechanical/README.md,
@@ -35,9 +35,7 @@ Screws,1,Countersunk screw,M5 x 70,Through the shaft adapter,To buy,Any hardware
 Screws,1,Washer,M5,"In the gearbox, at most 10 mm across",To buy,Any hardware store
 Screws,4,Socket head screw,M4 x 16,Motor to gearbox,To buy,Any hardware store
 Screws,7,Countersunk screw,M3 x 8,Lid,To buy,Any hardware store
-Screws,4,Socket head screw,M3 x 12,Display and card to the lid,To buy,Any hardware store
-Screws,4,Spacer,"M3, 3 mm long",Between the display and the card,To buy,Any hardware store
-Screws,2,Socket head screw,M3 x 6,"Card to the lid, lower corners",To buy,Any hardware store
+Screws,8,Socket head screw,M3 x 6,"Display and card to the lid, four each",To buy,Any hardware store
 Screws,2,Countersunk screw,M3 x 5,"Supply, from behind; may go at most 3 mm into it",To buy,Any hardware store
 Wiring,1 m,"Wire, 230 V rated","1 mm², brown, blue and yellow/green",Mains inside the box,To buy; sizes are suggestions,Any hardware store
 Wiring,1 m,Wire,"1 mm², red and black",48 V to the card,To buy; sizes are suggestions,Any hardware store
@@ -50,4 +48,5 @@ Wiring,1 set,Ferrules,0.25 to 1 mm²,Wires in the loose plugs,To buy,Any hardwar
 Wiring,2,Cable gland with nut,"M16 x 1.5, plastic, for cables of 5 to 10 mm",Holds the mains cable and the height switch cable,To buy,Any hardware store
 Wiring,2,Rubber grommet,"For a 12 mm hole in 3 mm plate, 8 mm inside",Protects the cables in the white plate,To buy,Any hardware store
 Wiring,2 m,Mains cable,"3 x 1 mm², round",From the machine to the box,To buy if the old one is too short,Any hardware store
+Wiring,4,Thin wire,"0.14 to 0.25 mm², stranded, about 12 cm",From the display through the card,To buy; sizes are suggestions,Any electronics distributor
 Wiring,1,Two-component epoxy,,Glues the sleeve on the motor's shaft,To buy; sizes are suggestions,Any hardware store

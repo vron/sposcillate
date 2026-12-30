@@ -32,7 +32,8 @@ Correct `model/dimensions.py` where something differs, and run `model/build`. Ta
 | M6 threads in the round face | 65 mm apart, 11 mm deep | `GB_BOLT_CIRCLE`, `GB_BOLT_DEEP` | The four gearbox screws |
 | Thickness of the motor flange, here and on the motor | 6.5 mm; 9 mm | | Length of the M4 screws |
 | **Other** | | | |
-| Display, its holes and outline | 84 × 20 mm; 90 × 26 mm | `DISPLAY_HOLES` | Lid and card |
+| Display: screw holes, board, digits and where they sit | 84 × 20 mm; 90 × 26 mm; 76 × 19 mm, 8 mm high | the block with `DISPLAY_PITCH` | Only the lid. The card can be ordered before this is measured |
+| Display, how far anything stands out on its back | Less than 5 mm | `DISPLAY_GAP_MIN` | It must not touch the card |
 | The plywood's real thickness | 18 mm | `WOOD_T` | How deep to mill |
 
 If the input hole is 8 mm, the sleeve isn't needed.
@@ -44,7 +45,7 @@ The files lie the right way up on the bed. The box needs a printer with at least
 | File | Size on the bed, mm | Material | How it lies | Settings |
 |---|---|---|---|---|
 | [box](stl/box.stl) | 211 × 248 × 70 | ASA | Back down | 4 walls, 20 % infill. Support only in the hole for the mains switch |
-| [front-panel](stl/front-panel.stl) | 211 × 248 × 13 | ASA | Front down | 4 walls, 20 % infill, no support |
+| [front-panel](stl/front-panel.stl) | 211 × 248 × 15 | ASA | Front down | 4 walls, 20 % infill, no support |
 | [knob](stl/knob.stl) | 80 × 80 × 18 | PETG or ASA | Face down | 4 walls, no support |
 | [shaft-adapter](stl/shaft-adapter.stl) | 37 × 37 × 90 | Carbon fibre nylon, such as Bambu PAHT-CF | Standing on its wide end | Solid, with a brim and no support. Dry the filament first |
 | [motor-sleeve](stl/motor-sleeve.stl) | 13 × 11 × 18 | Same as the adapter | Standing | Solid |
@@ -55,6 +56,7 @@ The files lie the right way up on the bed. The box needs a printer with at least
 - First print the sleeve, and cut the adapter in the slicer to test only its two ends. They have to fit the gearbox and the lift shaft.
 - The shaft adapter carries the whole load. It is strong enough at the 6 Nm measured on the machine, but tight if the motor stalls
   at full current. Limit the motor current, or have the part made in metal. The numbers are in [model](../model/README.md).
+- Box and lid have ribs on the inside only. They stand on the bed like the walls, so they need no support.
 - The M3 screws cut their own thread in 2.6 mm holes. No inserts.
 
 ## Plywood
