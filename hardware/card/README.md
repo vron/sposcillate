@@ -48,10 +48,16 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
    allows for that, but nobody has seen the result on their page yet. **The plus on C1 and C2 matters most: turned around, they burst.** Look at
    the dot or bevel at pin 1 of U1 to U7 and Q2 to Q9, the stripe on D1, D3, D4 and D6, the plus on C1 and C2, the green dot of D2 and D5, that the
    USB socket J5 faces the edge, and that the openings of the green plugs J1 to J4 point out over the edge. Turn what is wrong, there on the page.
+   Look in the picture of the bare board for the oval opening, the two holes for the cable tie and the four screw holes too. All must be there.
 6. Order the loose halves of the plugs too: they are in the [parts list](../bom.csv).
 
 **Cost, estimated 2026-12-30:** parts about USD 30 per card, and assembly fees about USD 115 per order
 ([price list](https://jlcpcb.com/help/article/pcb-assembly-price)). With bare cards, freight and VAT, about USD 240 to 300 for five cards of which two have parts.
+
+## When it arrives
+
+- Look into the wall of the oval opening. The copper inside the card, some of it 48 V, ends only 0.2 mm from it. If you see copper there, cover it with varnish or tape.
+- Look at C1 and C2: the cans must be flat on top. A bulging one was overheated when it was soldered, so don't switch on.
 
 ## Solder the knob, and wires to the display
 
@@ -62,7 +68,7 @@ card and are soldered on the back. So its size and the place of its pins don't m
 2. Solder four thin stranded wires, 0.14 to 0.25 mm² and about 12 cm long, to the display. **Go by the names printed on the display**, VCC, GND, DIO and CLK, not by the
    order of the pins, and use four colours. VCC and GND swapped destroys the display.
 3. Do steps 1 to 3 of the [first power-up](#first-power-up) now. The rest needs the display, so do it when the wires are soldered.
-4. Screw the display to the lid, thread the wires through the large oval opening from the front, and screw the card to the lid with its own four screws. The
+4. Screw the display to the lid, put a sleeve around the four wires where they pass the card, thread them through the large oval opening from the front, and screw the card to the lid with its own four screws. The
    [assembly](../../mechanical/assembly.md) shows this.
 5. On the back, tie the wires down with a cable tie through the two holes above the opening, at most 2.5 mm wide, so that a pull on them doesn't reach the solder.
 6. Put each wire in the hole with its name and solder it from the back. **The names run VCC, GND, DIO, CLK from the edge inwards.** The wire may stick out at most 2 mm on the front, where the
@@ -83,8 +89,14 @@ Before the card meets the motor. The first three steps need no display. You need
    5.0 V and 3V3 reads 3.3 V.
 4. The display shows `0.00`: the motor driver has answered. `Err  1` means that it hasn't, and `LOC` that the emergency switches aren't connected
    yet. For this test, put a short wire from each switch input to the 0 V next to it.
-5. Turn the knob: the number changes. Nothing may get hot.
+5. Turn the knob: the number changes. Nothing may get hot. **R9 and R10 must be cold after a minute.** If they are warm, switch off at once: the supply is set too high or the overvoltage guard is faulty.
 6. Switch off, and wait until the lamps are out before you connect anything.
+7. Before you plug in J3, measure the loose plug's wires against 0 V and against each other: no voltage. A voltage there would destroy the processor.
+
+Later, when the motor has run for a few minutes, compare Q2 to Q9: none may be much hotter than the others. Pairs of them conduct together for an instant when they switch, which costs about 1 W
+in all, and up to 6 W with the worst parts. Don't touch them with the power on; switch off first, or use an infrared thermometer.
+
+If the knob buzzes while the spindle runs, its heavy cap is swinging. Use a lighter cap, or fasten the knob to the lid with its own nut, if the lid's hole is made to fit its thread.
 
 ## Plugs
 
@@ -141,7 +153,7 @@ In mm from the card's lower left corner, seen from the front. The box is drawn a
 | Part of the schematic | What it does |
 |---|---|
 | Input: F1, D1, C1, C2 | 3 A fast fuse in a holder (spare: Littelfuse 0451003.MRL). The hardest use takes an estimated 2.8 A; if the fuse blows in normal use, 0451004.MRL with 4 A fits. D1 lets nothing through if 48 V is connected backwards. C1 and C2 carry the motor's current pulses |
-| Overvoltage guard: U1, U2, Q1, R9, R10 | If a braking motor raises the voltage above about 54.7 V, the guard loads the supply with R9 and R10 until it is back at about 52.6 V. They take 1.8 W each and can stay on. The motor has only about 0.4 J to give back, estimated, which the capacitors can hold. **Set the 48 V supply to 48 V, never above 50 V**; the driver chip's limit is 60 V |
+| Overvoltage guard: U1, U2, Q1, R9, R10 | If a braking motor raises the voltage above about 54.7 V, the guard loads the supply with R9 and R10 until it is back at about 52.6 V. They take up to 2 W each, which is harmless during a stop, a fraction of a second. **They must not stay on:** their solder would reach 175 °C or more, and nothing on the card reports it. The motor has only about 0.4 J to give back, estimated, which the capacitors can hold. **Set the 48 V supply to 48.0 V, never above 50 V**; the driver chip's limit is 60 V |
 | 5 V and 3.3 V: U3, U4 | From the 48 V. 5 V for the display and the old driver's inputs, 3.3 V for the processor. USB feeds only the 3.3 V, through D4, so the display is dark without 48 V |
 | Processor: U5 | STM32F072, with its own USB loader. PA9, PA10 and PA15 are left free, since that loader also listens there and a pin held at 0 V could keep it from USB. Its pins are listed at the top of [main.rs](../../software/src/main.rs) and in the schematic |
 | Motor driver: U7, Q2 to Q9, R56, R57 | TMC5160A with eight separate transistors. R58 to R61 with C44, C46, C48 and C50 damp the ringing when they switch. R56 and R57 limit the current to 3.06 A rms. The enable pin has a pull-up, so the motor is off while the processor starts |
@@ -158,7 +170,7 @@ The card has never been built, but this much was calculated, with unfavourable v
 | What | Result | Limit |
 |---|---|---|
 | Voltage spikes at the driver's motor pins, typical | 2.1 V below 0 V, 1.9 V above the supply | 5 V below, 6 V above |
-| The same with everything unfavourable at once: 57 V, a slower diode, a 50 % stronger gate drive, twice the wiring inductance of the board | 2.6 V below, 2.4 V above | the same |
+| The same with four things unfavourable at once: 57 V, a slower diode, a 50 % stronger gate drive, twice the wiring inductance of the board | 2.6 V below, 2.4 V above | the same |
 | The same without R58 to R61 | 8.7 V below, 9.2 V above | the same |
 | The same with the first choice of transistor, AON6298, and no R58 to R61 | 21 V below, 32 V above | the same |
 | Current from the driver's 12 V regulator | 15 mA | 20 mA |
@@ -168,9 +180,12 @@ The first four come from [motor_stage.py](simulation/motor_stage.py), run with n
 sense resistor and ceramic capacitor is taken from the copper of this board by [current_loop.py](simulation/current_loop.py): 4.1 to 4.4 nH, and
 up to 5.3 nH if the current runs unusually high up in the parts. The table uses 4.4 and 8 nH. The transistor models are fitted to the data sheets' gate charge and diode recovery.
 
+The table is not the worst case. It leaves out a diode that stops more abruptly and transistors that switch faster than typical. An independent reviewer included them: at most 2.8 V below and 3.3 V above
+with data sheet values at 3 A, and none of 250 simulated cards with realistic spread broke the limits. With very wide spread about 5 % did, against about 20 % for the driver maker's own example.
+
 The firmware runs in an [emulated processor](../../software/README.md) with a simulated card around it. KiCad compares the board with the schematic.
 
 **Only a real card can show** whether JLCPCB soldered every part the right way, how warm it gets in the closed box, whether USB stays connected while the motor runs, and how
-strong the motor is. If you have an oscilloscope, look at the motor pins too, before the motor works for real.
+strong the motor is. If you have an oscilloscope, measure the spikes before the motor works for real: between 0 V and the motor side (MOT_…) of C37 to C40, close to the driver chip, first with the motor powered and standing still, then moving.
 
 **Remaining remarks from KiCad's design rule check** are warnings about the printed text and one thin sliver of ground copper. They do no harm.
