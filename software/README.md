@@ -75,7 +75,7 @@ place per switch: low, high, emergency low, emergency high.
 - **A digit**, 1 to 4: the wire is open.
 
 Press each switch by hand. `t ----` when nothing is pressed means that the switches are closed until pressed, and the settings
-are right as they are. If a digit goes away when you press its switch, set that pair to `false`. A digit that never changes is a
+are right as they are. The machine's switches work like that. If a digit goes away when you press its switch, set that pair to `false`. A digit that never changes is a
 broken wire. End the test by switching the power off.
 
 ## Using it

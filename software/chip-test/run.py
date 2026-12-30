@@ -144,7 +144,8 @@ def power():
     c.wait(0.6)
     c.expect("   0.00", 0, on=True)
     c.setting(0x00, 0x2C)  # quiet mode allowed, step filter, error pin
-    c.setting(0x6C, 0x1501_00C3)  # 8 microsteps, smoothed
+    c.setting(0x09, 0x0001_0C08)  # short detection
+    c.setting(0x6C, 0x1501_00C5)  # 8 microsteps, smoothed
     c.supply(55)
     c.wait(0.3)
     c.expect("HI U  ", 0, on=False)
