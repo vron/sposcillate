@@ -30,6 +30,8 @@ LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,
 # own footprints (EasyEDA's library) on 2026-12-30.
 TURN = [("AO_DFN-8", 270), ("LQFP-", 270), ("TQFP-", 270), ("SOIC-", 270), ("Texas_HSOP-8", 270),
         ("SOT-23-5", 270), ("SOT-23-6", 270), ("SOT-23", 180)]
+# This one part lies the other way round in their library than other diodes do.
+TURN_PART = {"C209597": 180}
 # Their USB socket has its middle this much further in from the card's edge, in mm.
 USB_IN = 1.5
 
@@ -70,11 +72,12 @@ def main():
 
         kicad("sch", "export", "bom", "--fields", "Reference,Value,Footprint,LCSC,MPN", "--labels", "ref,value,fp,lcsc,mpn",
               "--ref-range-delimiter", "", "-o", tmp / "bom.csv", SCH)
-        groups, factory = {}, set()
+        groups, factory, number = {}, set(), {}
         for row in csv.DictReader(open(tmp / "bom.csv", newline="")):
             if row["lcsc"]:                                 # the rest is soldered by hand, or no part at all
                 refs = row["ref"].split(",")
                 factory.update(refs)
+                number.update(dict.fromkeys(refs, row["lcsc"]))
                 group = groups.setdefault((row["lcsc"], row["fp"].split(":")[-1], row["mpn"]), ([], []))
                 group[0].append(row["value"])
                 group[1].extend(refs)
@@ -96,6 +99,7 @@ def main():
                 if row["Side"] == "bottom":                 # JLCPCB looks at the part from the back
                     turn = 180 - turn
                 turn += next((t for start, t in TURN if row["Package"].startswith(start)), 0)
+                turn += TURN_PART.get(number[row["Ref"]], 0)
                 x = float(row["PosX"])
                 if row["Package"].startswith("USB_C_Receptacle_HRO"):
                     assert float(row["Rot"]) in (90, -90), "USB_IN is only worked out for a side edge"

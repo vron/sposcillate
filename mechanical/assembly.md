@@ -103,7 +103,7 @@ Three cables end in green plugs: 48 V, motor and height switches. The wires in e
 - The motor's wire colours are on its label or data sheet. Two wires with about 1 ohm between them belong to the same winding: one winding is A, the other B.
 - Each height switch has two wires: one to its own terminal, one to the 0 V beside it. Low and high are the ordinary switches, E.LOW and E.HIGH the emergency ones.
 - **Heat guard:** put the 70 °C thermal switch in series with the wire to E.HIGH, and fasten it high up on the box's back wall, left of the gearbox. If the box gets too hot, the motor stops as for an emergency switch.
-- It needs emergency switches that are closed until pressed. Measure that first.
+- This works because the machine's switches conduct until they are pressed.
 
 Then the lid:
 
@@ -130,8 +130,8 @@ the lid beside the box and nobody touching the inside. If the machine has a clam
    with the mains off. **Don't go further before this is right**, because the height switches only stop the motor in the direction they belong to.
 6. Go slowly towards the upper switch, press it on the way with a wooden stick, not your hand, and see that the motor stops and can go back. Do the same with the lower one, and with each emergency switch. After an
    emergency switch, the power has to be off for a moment.
-7. Drive the spindle a few centimetres up with the knob, note the height, switch off and wait an hour. If it has sunk, the lift doesn't hold by itself without power:
-   the worm gear alone can't be trusted to. Then always lower the spindle before you switch off.
+7. Drive the spindle a few centimetres up with the knob, note the height, switch off and wait an hour. It stays up by itself on this machine without the
+   motor, and should do so with it too.
 8. Try the oscillation with a small stroke and low speed, for ten minutes. Switch off, unplug, and feel how warm the motor, the card and the gearbox are. [How to use it](../software/README.md#using-it).
 9. Switch off, unplug, close the lid with seven M3 × 8 countersunk screws from the sides and the bottom, and push the knob cap on.
 

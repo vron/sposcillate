@@ -22,9 +22,6 @@ Correct `model/dimensions.py` where something differs, and run `model/build`. Ta
 | The plate's round hole and side lobes | 48 mm | `PLATE_HOLE_D` | The adapter turns in it |
 | Place and size of the red stop button's plate | 110 mm right of the shaft | `emergency_stop` in `parts.py` | Opening in the plywood |
 | How far one can reach behind the plate | | | For the two cables |
-| Height switches: contact with nothing pressed | Closed | | The heat guard needs it |
-| Does the spindle stay up by itself, and is there a height clamp? | Stays; none | | The gearbox doesn't hold it |
-| 230 V for the lift, with the red stop button pressed | Dead, both L and N | | The button cuts the machine's incoming mains. The lift must be connected after it |
 | Which supply feeds the lift today, and from where | LRS-150F-48 | | The one seen in the machine's opening looks like another type |
 | **Gearbox** | | | |
 | Between its two round faces | 63 mm | `GB_FACE_D` | Box and lid |

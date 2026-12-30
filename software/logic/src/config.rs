@@ -17,7 +17,7 @@ pub const STEPS_PER_UNIT: i32 = STEPS_PER_MOTOR_TURN * GEAR_RATIO / (UM_PER_SHAF
 pub const UNITS_PER_MM: i32 = 100;
 
 // ---- Height switches
-// Not checked on the machine yet: see `t` in software/README.md for a test.
+// The machine's switches conduct until they are pressed (its owner, 2026-12-30). See `t` in software/README.md for a test.
 
 /// `true` if a switch connects its wire to 0 V until it is pressed (normally closed).
 /// Then a broken wire also stops the motor.
@@ -64,7 +64,7 @@ pub const CLOCKWISE_IS_UP: bool = true;
 /// top speed; the lift needs about 6. The card doesn't notice lost steps. The printed adapter
 /// has not been tested, so raise this with care.
 pub const RUN_MA: u32 = 2000;
-/// Standing still. The machine's own lift screw holds the spindle; the worm gear alone may not.
+/// Standing still. The machine's own lift screw holds the spindle, also with the motor off.
 pub const HOLD_MA: u32 = 600;
 /// Quiet mode below this speed, stronger mode above. In 0.01 mm per second. The change gives a jerk
 /// if the motor turns faster than some tens of turns per minute; this is 30.

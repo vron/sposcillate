@@ -42,7 +42,7 @@ pub const fn current(run_ma: u32, hold_ma: u32) -> (u32, u32) {
 }
 
 /// Written in this order at start and after a power loss.
-pub fn settings() -> [(u8, u32); 10] {
+pub fn settings() -> [(u8, u32); 11] {
     let (scaler, hold) = current(RUN_MA, HOLD_MA);
     let resolution = 8 - MICROSTEPS.ilog2(); // MRES: 8 is full steps, 0 is 256
     let quiet_microsteps_per_s = steps(QUIET_BELOW) as u32 * (256 / MICROSTEPS as u32);
@@ -50,14 +50,20 @@ pub fn settings() -> [(u8, u32); 10] {
         (GSTAT, 0b111), // clear old errors
         // StealthChop allowed, step filter, DIAG0 low on a driver error
         (0x00, 1 << 2 | 1 << 3 | 1 << 5),
-        // Weakest gate drive: the transistors' Miller charge is 3 nC. Default dead time.
+        // A motor wire counts as shorted above 12 (upper transistor) and 8 (lower one with its sense resistor),
+        // about 1.25 and 0.8 V. The data sheet asks for 12 if the supply can pass 52 V, as it can while the motor
+        // brakes. Normal is 0.45 V at most. 1 us filter.
+        (0x09, 1 << 16 | 12 << 8 | 8),
+        // Weakest gate drive, right for the transistors' Miller charge of 11 nC. Default dead time.
         (0x0A, 4 << 8),
         (0x0B, scaler),
         (0x10, 6 << 16 | 31 << 8 | hold),
         (0x11, 10), // wait about 0.2 s before going down to the hold current
         (0x13, CLOCK_HZ / quiet_microsteps_per_s),
-        // Data sheet's starting values (TOFF 3, HSTRT 4, HEND 1, TBL 2), smoothed to 256 steps
-        (0x6C, 0x0001_00C3 | resolution << 24 | 1 << 28),
+        // Data sheet's starting values (HSTRT 4, HEND 1, TBL 2), smoothed to 256 steps. TOFF is 5 as in its quick
+        // start guide, not 3: about 30 instead of 45 kHz, so that charging the gates loads the driver's 12 V
+        // regulator with at most 15 of the allowed 20 mA.
+        (0x6C, 0x0001_00C5 | resolution << 24 | 1 << 28),
         (0x70, 0xC40C_001E), // StealthChop tunes itself
         (0x14, 0),           // no CoolStep
     ]
@@ -96,7 +102,7 @@ mod tests {
     #[test]
     fn eight_microsteps() {
         let chopconf = settings().iter().find(|s| s.0 == 0x6C).unwrap().1;
-        assert_eq!(chopconf, 0x1501_00C3);
+        assert_eq!(chopconf, 0x1501_00C5);
     }
 
     #[test]
