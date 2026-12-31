@@ -12,7 +12,7 @@ const fn letter(c: u8) -> u8 {
         b'5' | b'S' => 0x6D, b'6' => 0x7D, b'7' => 0x07, b'8' => 0x7F, b'9' => 0x6F,
         b'-' => 0x40, b'A' => 0x77, b'C' => 0x39, b'E' => 0x79, b'F' => 0x71, b'H' => 0x76, b'I' => 0x06,
         b'L' => 0x38, b'O' => 0x3F, b'U' => 0x3E, b'o' => 0x5C, b'r' => 0x50, b't' => 0x78,
-        b'd' => 0x5E, b'n' => 0x54, b'_' => 0x08,
+        b'?' => 0x53, b'd' => 0x5E, b'n' => 0x54, b'_' => 0x08,
         _ => 0,
     }
 }
@@ -72,7 +72,7 @@ mod tests {
     pub fn read(d: Digits) -> String {
         let mut s = String::new();
         for x in d {
-            let c = "0123456789-ACEFHLUortdn_ "
+            let c = "0123456789-ACEFHLUortdn_? "
                 .bytes()
                 .find(|c| letter(*c) == x & 0x7F);
             s.push(c.unwrap() as char);
@@ -90,6 +90,7 @@ mod tests {
         assert_eq!(read(number('H', -5)), "H -0.05");
         assert_eq!(read(number('H', -1234)), "H-12.34");
         assert_eq!(read(number(' ', 12345)), " 123.45");
+        assert_eq!(read(number('?', 1250)), "? 12.50");
         assert_eq!(read(number(' ', 100_000)), "------");
     }
 }

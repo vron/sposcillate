@@ -36,8 +36,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
+        /// Of the processor. That stops the timer; the motor stays where it is.
         public void Reset()
         {
+            timer.Enabled = false;
+            control = 0;
+            flag = false;
+            IRQ.Set(false);
         }
 
         public string Report(string label)
@@ -115,6 +120,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             index = 0;
         }
+
+        public bool IsStepping => timer.Enabled;
+
+        public void Complain(bool isRight, string problem) => Check(isRight, problem);
 
         private bool IsOn => !pins[EnableLow];
 
@@ -301,10 +310,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const int Data = 4;
         private const int OldDriverOff = 5;
 
-        private const string Letters = "0123456789 -LUCErtoHAd";
+        private const string Letters = "0123456789 -LUCErtoHAd?";
         private static readonly int[] Segments =
         {
-            0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00, 0x40, 0x38, 0x3E, 0x39, 0x79, 0x50, 0x78, 0x5C, 0x76, 0x77, 0x5E,
+            0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x00, 0x40, 0x38, 0x3E, 0x39, 0x79, 0x50, 0x78, 0x5C, 0x76, 0x77, 0x5E, 0x53,
         };
 
         private readonly IMachine machine;

@@ -87,11 +87,13 @@ Before the card meets the motor. The first three steps need no display. You need
    display stays dark, since it gets its power from the 48 V.
 3. Take USB out. With the supply **off**, connect 48 V to the 48 V plug, with plus on **+48V**. Then switch the supply on. Plugging in a live supply sparks and may blow F1. Use 0.2 A as the current limit if you have one. The two green lamps light, one steady and one blinking. 5V reads
    5.0 V and 3V3 reads 3.3 V.
-4. The display shows `0.00`: the motor driver has answered. `Err  1` means that it hasn't, and `LOC` that the emergency switches aren't connected
+4. The display shows `?  0.00`: the motor driver has answered. `Err  1` means that it hasn't, and `LOC` that the emergency switches aren't connected
    yet. For this test, put a short wire from each switch input to the 0 V next to it.
 5. Turn the knob: the number changes. Nothing may get hot. **R9 and R10 must be cold after a minute.** If they are warm, switch off at once: the supply is set too high or the overvoltage guard is faulty.
-6. Switch off, and wait until the lamps are out before you connect anything.
-7. Before you plug in J3, measure the loose plug's wires against 0 V and against each other: no voltage. A voltage there would destroy the processor.
+6. Set a height other than zero, wait two seconds and switch off. **When you switch on again, the same height must show.** Then do it once more, but switch off while the number is changing: now a `?` shows before the height, and the height must be close to
+   the last one you saw, not the one it started from.
+7. Switch off, and wait until the lamps are out before you connect anything.
+8. Before you plug in J3, measure the loose plug's wires against 0 V and against each other: no voltage. A voltage there would destroy the processor.
 
 Later, when the motor has run for a few minutes, compare Q2 to Q9: none may be much hotter than the others. Pairs of them conduct together for an instant when they switch, which costs about 1 W
 in all, and up to 6 W with the worst parts. Don't touch them with the power on; switch off first, or use an infrared thermometer.
@@ -175,12 +177,14 @@ The card has never been built, but this much was calculated, with unfavourable v
 | 120 random cards with a wide spread | None outside, at most 3.0 V below and 2.6 V above | the same |
 | From the driver's signal until a transistor is on | 0.21 µs, slowest case 0.32 µs | About 0.75 µs, then the driver takes it for a short circuit |
 | Current from the driver's 12 V regulator | 15 mA | 20 mA |
+| Time for the processor to save the height after the 48 V has gone, at the hardest use and with C1 and C2 20 % small | 105 ms | 1.5 ms is needed |
 | Supply voltage in a stop from top speed, if the motor lost nothing as heat and C1 and C2 were 20 % small | 58 V | 60 V |
 
 The first five come from [motor_stage.py](simulation/motor_stage.py), run with ngspice. The inductance of the current's way through transistors,
 sense resistor and ceramic capacitor is taken from the copper of this board by [current_loop.py](simulation/current_loop.py): 4.2 to 4.6 nH, and
 up to 5.5 nH if the current runs unusually high up in the parts. The table uses 4.4 and 8 nH. The transistor models are fitted to the data sheets' gate charge and diode recovery.
 How abruptly the diodes stop, and how much the driver's strength varies, is not in the data sheets, so those values are guesses on the bad side.
+The time to save the height comes from [power_loss.py](simulation/power_loss.py).
 An independent reviewer's own model, with even harsher values, gives at most 4.5 V below and 4.0 V above.
 
 **Why 82 Ω with a diode at each gate (R48 to R55, D7 to D14).** Revision 1 had 10 Ω and no diode. In the same worst case it gave 23 to 27 V above the supply, and 8 of the 120 random cards broke the limit.

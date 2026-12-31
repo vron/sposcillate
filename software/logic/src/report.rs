@@ -13,6 +13,10 @@ pub struct Report {
     pub is_moving: bool,
     /// In steps.
     pub position: i32,
+    /// The height can be trusted.
+    pub is_sure: bool,
+    /// The memory works.
+    pub is_saved: bool,
     /// In steps.
     pub target: i32,
     /// Low, high, emergency low, emergency high.
@@ -28,6 +32,8 @@ impl Report {
         off_because: Some("just started"),
         is_moving: false,
         position: 0,
+        is_sure: true,
+        is_saved: true,
         target: 0,
         pressed: [false; 4],
         driver_status: 0,
@@ -59,6 +65,12 @@ impl fmt::Display for Report {
         write!(f, "at {} mm", Mm(self.position))?;
         if self.is_moving {
             write!(f, ", going to {}", Mm(self.target))?;
+        }
+        if !self.is_sure {
+            f.write_str(" (not sure)")?;
+        }
+        if !self.is_saved {
+            f.write_str("  NOT SAVED")?;
         }
         match self.off_because {
             None => f.write_str("  motor on")?,
@@ -133,10 +145,11 @@ mod tests {
         r.is_moving = false;
         r.off_because = Some("too hot");
         r.pressed = [true, false, false, true];
+        r.is_sure = false;
         assert!(r.is_news(&last));
         assert_eq!(
             r.to_string(),
-            "   83.4 s  48.0 V  at -0.050 mm  motor off: too hot  [low]  [emergency high]  driver 80000000"
+            "   83.4 s  48.0 V  at -0.050 mm (not sure)  motor off: too hot  [low]  [emergency high]  driver 80000000"
         );
     }
 
