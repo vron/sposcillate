@@ -11,9 +11,11 @@ Nothing is loaded into a real card.
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,16 +34,31 @@ def build(*options):
     return built
 
 
+def remembered(memory):
+    """Writes one record, in the way of logic/src/memory.rs."""
+    if memory is None:
+        return
+    position, is_sure = memory
+    record = struct.pack("<IiihhhBx", 1, position, -2**31, 0, 2500, 200, is_sure)
+    start = 1 << 16 ^ STEPS // 100
+    # The checksum of zlib, but with a start value of our own.
+    record += struct.pack("<I", zlib.crc32(record, start))
+    for i, word in enumerate(struct.unpack("<6I", record)):
+        yield f"sysbus WriteDoubleWord {0x0801_C000 + 4 * i:#x} {word:#x}"
+
+
 class Card:
     """Collects what happens, runs it, and checks the reports."""
 
-    def __init__(self, firmware=None, volts=48.0, before=()):
+    def __init__(self, firmware=None, volts=48.0, before=(), memory=(0, True)):
+        """`memory`: the saved position in steps, and whether it can be trusted. None for a new chip."""
         self.count = 0
         self.expected = []
         self.commands = [
             "logLevel 3",
             f"include @{HERE}/ClockTimer.cs",
             f"include @{HERE}/Card.cs",
+            f"include @{HERE}/Flash.cs",
             f"include @{HERE}/Converter.cs",
             'mach create "sposcillate"',
             f"machine LoadPlatformDescription @{HERE}/board.repl",
@@ -52,6 +69,8 @@ class Card:
             # The pins forget their levels as well.
             'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.card Prepare"',
             "sysbus.card Prepare",
+            "sysbus.flashSettings EraseMemory",
+            *remembered(memory),
             *(f"sysbus WriteDoubleWord {0x1FFF_C800 + 4 * i:#x} {word:#x}" for i, word in enumerate(LOADER)),
             *before,
         ]
@@ -69,6 +88,22 @@ class Card:
 
     def pin(self, name, level):
         self.do(f"sysbus.card {name} Set {str(level).lower()}")
+
+    def power_cut(self, volts_per_ms=5):
+        """The capacitors run empty, the processor stops at 5 V, and then the power comes back."""
+        volts = 48
+        while volts > 5:
+            self.supply(volts)
+            self.wait(0.001)
+            volts -= volts_per_ms
+        self.stop_dead()
+
+    def stop_dead(self):
+        """The processor stops at once, and starts again."""
+        self.do("sysbus.card Reset")  # first, since the emulator resets one thing after another
+        self.do("machine Reset")
+        self.supply(48)
+        self.wait(0.6)
 
     def press(self, seconds=0.1):
         self.pin("Button", False)
@@ -89,6 +124,11 @@ class Card:
         if display:
             display = display.replace("O", "0").replace("S", "5").replace("I", "1")  # they look the same
         self.expected.append((display, position, highest, lowest, on, fastest))
+
+    def expect_true_height(self, display, within):
+        """The display must agree with where the motor really is, in steps."""
+        self.expect(display)
+        self.expected[-1] += (within,)
 
     def old_driver_is_off(self, wanted):
         self.do("sysbus.card OldDriver")
@@ -123,6 +163,9 @@ class Card:
                 if want is not None:
                     low, high = want if isinstance(want, tuple) else (want, want)
                     assert low <= int(value) <= high, f"{name} {value}, not {want}"
+            if len(wanted) == 7:
+                error = float(shown[1:]) * STEPS - int(position)
+                assert abs(error) <= wanted[6], f"the height is {error} steps wrong"
             assert wanted[4] is None or on == str(wanted[4]), "the motor driver is " + ("on" if on == "True" else "off")
             assert wanted[5] is None or wanted[5][0] <= float(fastest) <= wanted[5][1], f"{fastest} us per step"
 
@@ -244,6 +287,85 @@ def supply_dip():
 
 
 @scenario
+def new_chip():
+    """Nothing is remembered yet. A new zero makes the height known."""
+    c = Card(memory=None)
+    c.expect(r"\?  0.00", 0, on=True)
+    c.press(1.2)
+    c.expect("   0.00", 0)
+    c.wait(1.2)
+    c.power_cut()
+    c.expect("   0.00", 0, on=True)
+    c.run()
+
+
+@scenario
+def remembers_when_still():
+    c = Card(memory=(-3 * STEPS, True))
+    c.expect("  -3.00", 0)
+    c.turn(5)
+    c.wait(2)
+    # No chance to save now: the processor stops at once.
+    c.stop_dead()
+    c.expect("  -2.50", STEPS // 2, on=True)
+    c.turn(1)
+    c.wait(0.2)
+    c.power_cut()  # before a second has passed
+    c.expect("  -2.40", STEPS * 6 // 10, on=True)
+    c.run()
+
+
+@scenario
+def power_cut_while_moving():
+    c = Card()
+    c.turn(10, gap=0.02)
+    c.wait(1)
+    c.power_cut()
+    c.expect_true_height(r"\? .*", within=STEPS // 100)
+    c.wait(1)
+    c.expect(None, (STEPS, 5 * STEPS), on=True)  # and it doesn't go on by itself
+    c.run()
+
+
+@scenario
+def stopped_dead_while_moving():
+    """No time to save at all. Then the height is wrong, and must say so."""
+    c = Card()
+    c.turn(10, gap=0.02)
+    c.wait(1)
+    c.stop_dead()
+    c.expect(r"\?  0.00", (STEPS, 5 * STEPS), on=True)
+    c.run()
+
+
+@scenario
+def check_the_height():
+    """Against the lower height switch, twice. What it finds is tested in logic/."""
+    c = Card()
+    for _ in range(2):
+        for _ in range(4):
+            c.press()
+        c.expect("CHEC  ")
+        c.press(1.2)
+        c.wait(1)
+        c.pin("SwitchLow", True)
+        c.wait(0.5)
+        c.expect("C .*", on=True)
+        c.pin("SwitchLow", False)
+        c.wait(3.5)  # up to 0.5 mm above, and slowly down
+        c.pin("SwitchLow", True)
+        c.wait(0.3)
+        c.pin("SwitchLow", False)
+        c.wait(2)
+        c.expect("[Cd] .*")
+        c.wait(1)
+        c.expect(None)
+        c.wait(3)
+        c.expect("   .*", on=True)
+    c.run()
+
+
+@scenario
 def oscillate():
     c = Card()
     c.press()
@@ -329,7 +451,7 @@ def load():
     # In the loader. The emulator doesn't know the pull-up that keeps the motor off here.
     c.expect("LOAd  ", highest=(1, 8000))
     c.wait(1.5)
-    c.expect("   0.00", (1, 8000), on=True)  # started again
+    c.expect_true_height(r"\? .*", within=STEPS // 100)  # started again, and remembers
     c.run()
 
 
@@ -352,6 +474,6 @@ if __name__ == "__main__":
     for f in SCENARIOS:
         if sys.argv[1:] and f.__name__ not in sys.argv[1:]:
             continue
-        print(f.__name__)
+        print(f.__name__, flush=True)
         f()
     print("All as they should be.")

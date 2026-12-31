@@ -36,8 +36,8 @@ loader: Memory.MappedMemory @ sysbus 0x1FFFC800
 power: Memory.MappedMemory @ sysbus 0x40007000
     size: 0x400
 
-flashSettings: Memory.MappedMemory @ sysbus 0x40022000
-    size: 0x400
+flashSettings: Miscellaneous.Flash @ sysbus 0x40022000
+    card: card
 
 adc: @ none
 

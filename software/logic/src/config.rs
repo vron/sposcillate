@@ -46,6 +46,28 @@ pub const SPEED_PER_CLICK: i32 = 25;
 /// The turning points are at least this far apart.
 pub const MIN_STROKE: i32 = 100;
 
+/// The turning points stay within what the display can show.
+pub const LOWEST: i32 = -9_999;
+pub const HIGHEST: i32 = 30_000;
+
+// ---- Check of the height against the lower switch, in units of 0.01 mm
+
+/// On the way down to the switch, and back again.
+pub const CHECK_SPEED: i32 = 200;
+/// While it measures. The switch needs `SWITCH_STEADY_MS`, so this gives 0.001 mm.
+pub const CHECK_SLOW_SPEED: i32 = 20;
+/// It gives up if the switch hasn't been reached after this distance.
+pub const CHECK_FURTHEST: i32 = 20_000;
+/// So far above the switch it turns around, to measure on the way down.
+pub const CHECK_ABOVE: i32 = 50;
+/// The switch must let go within this distance.
+pub const CHECK_LET_GO: i32 = 500;
+
+// ---- Memory
+
+/// The height is saved when the spindle has stood still for this long, and also when the power goes.
+pub const SAVE_AFTER_MS: u32 = 1000;
+
 // ---- Knob
 
 pub const UNITS_PER_CLICK: i32 = 10;
@@ -74,6 +96,9 @@ pub const QUIET_BELOW: i32 = 10;
 
 /// Below this the motor stays off, for example when only USB is connected.
 pub const SUPPLY_MIN_MV: u32 = 40_000;
+/// So many measurements in a row below it, one per millisecond, mean that the power has gone.
+/// At full load the capacitors on the card lose several volts per millisecond, so don't wait longer.
+pub const SUPPLY_GONE_MS: u32 = 2;
 /// The supply is set too high: 48 V is right, and 50 V the limit.
 pub const SUPPLY_MAX_MV: u32 = 51_000;
 /// While the motor moves, since it may push the voltage up when it brakes.

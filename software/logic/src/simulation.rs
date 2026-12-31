@@ -2,8 +2,9 @@
 
 use crate::config::*;
 use crate::input::{Debouncer, Press};
+use crate::memory::Kept;
 use crate::motion::{Closed, Order, Planner, steps, units};
-use crate::screen::number;
+use crate::screen::{number, text};
 use crate::ui::{Input, Output, Ui};
 
 /// The spindle may go this far past a height switch, in 0.01 mm.
@@ -31,7 +32,14 @@ struct Machine {
 impl Machine {
     fn new() -> Self {
         Self {
-            ui: Ui::default(),
+            ui: {
+                let mut ui = Ui::default();
+                ui.restore(Kept {
+                    is_sure: true,
+                    ..ui.kept(0)
+                });
+                ui
+            },
             planner: Planner::default(),
             position: 0,
             low_switch: steps(-5000),
@@ -77,10 +85,13 @@ impl Machine {
             is_moving: self.planner.is_moving(),
             closed,
         });
-        if out.set_zero {
-            self.low_switch -= self.position;
-            self.high_switch -= self.position;
-            self.position = 0;
+        if let Some(position) = out.set_position {
+            assert!(!self.planner.is_moving() && self.order.is_none());
+            // The switches stay where they are.
+            self.low_switch += position - self.position;
+            self.high_switch += position - self.position;
+            self.position = position;
+            return out;
         }
         let before = self.order;
         let now = self
@@ -267,6 +278,147 @@ fn zero_is_set_only_when_still() {
     assert_eq!(m.position, 0);
     m.wait(1000);
     assert_eq!(m.position, 0);
+}
+
+/// Four short presses lead to the check page.
+fn check(m: &mut Machine) {
+    for _ in 0..4 {
+        m.press(Press::Short);
+    }
+    assert_eq!(m.out.unwrap().digits, text("CHEC"));
+    m.press(Press::Hold);
+}
+
+#[test]
+fn a_check_finds_a_wrong_height() {
+    for wrong in [-steps(37), 0, 5, steps(212)] {
+        let mut m = Machine::new();
+        m.low_switch = steps(-1000);
+        check(&mut m);
+        m.wait(60_000);
+        // The first one only learns where the switch is.
+        assert_eq!(m.position, 0);
+        assert_eq!(m.low_switch, steps(-1000));
+        assert!(m.ui.is_sure());
+
+        // The firmware believes something else after a power failure.
+        m.position += wrong;
+        m.low_switch += wrong;
+        m.high_switch += wrong;
+        m.ui.motor_was_off(m.position);
+        m.ui.height_is_doubtful();
+        m.ms(0, None);
+        assert_eq!(m.out.unwrap().digits, number('?', units(m.position)));
+        check(&mut m);
+        let mut shown = false;
+        for _ in 0..60_000 {
+            m.ms(0, None);
+            shown |= m.out.unwrap().digits == number('d', units(-wrong));
+        }
+        assert!(shown);
+        // Within 0.001 mm, and back where it was.
+        assert!(m.position.abs() <= 8, "{}", m.position);
+        assert!((m.low_switch - steps(-1000)).abs() <= 8);
+        assert!(m.ui.is_sure());
+        assert!(!m.planner.is_moving());
+    }
+}
+
+#[test]
+fn a_new_zero_moves_the_known_switch_too() {
+    let mut m = Machine::new();
+    m.low_switch = steps(-300);
+    check(&mut m);
+    m.wait(30_000);
+    m.turn(10, 100);
+    m.wait(2000);
+    m.press(Press::Hold); // zero is now 1 mm higher
+    let low = m.low_switch;
+    check(&mut m);
+    m.wait(30_000);
+    assert!(m.position.abs() <= 8, "{}", m.position);
+    assert!((m.low_switch - low).abs() <= 8);
+}
+
+#[test]
+fn a_doubtful_height_is_not_compared_with() {
+    let mut m = Machine::new();
+    m.low_switch = steps(-300);
+    check(&mut m);
+    m.wait(30_000);
+    m.ui.height_is_doubtful();
+    m.press(Press::Hold); // a new zero, by hand
+    assert!(m.ui.is_sure());
+    assert_eq!(m.ui.kept(0).switch, None);
+
+    m.ui.height_is_doubtful();
+    check(&mut m);
+    assert_eq!(m.out.unwrap().digits, text("CHEC E"));
+    m.wait(5000);
+    assert_eq!(m.position, 0);
+}
+
+#[test]
+fn a_check_that_begins_on_the_switch() {
+    let mut m = Machine::new();
+    m.low_switch = 0;
+    m.wait(10);
+    check(&mut m);
+    m.wait(30_000);
+    assert!(!m.planner.is_moving());
+    assert!((steps(CHECK_ABOVE) - 80..=steps(CHECK_ABOVE)).contains(&m.position));
+}
+
+#[test]
+fn a_press_ends_a_check() {
+    // At any moment.
+    for ms in (0..12_000).step_by(250) {
+        let mut m = Machine::new();
+        m.low_switch = steps(-300);
+        check(&mut m);
+        m.wait(ms);
+        m.press(Press::Short);
+        m.wait(200);
+        let here = m.position;
+        m.wait(5000);
+        assert_eq!(m.position, here);
+        assert!(!m.planner.is_moving());
+    }
+}
+
+#[test]
+fn a_check_fails_without_a_working_switch() {
+    // Never reached, never lets go, or both wires broken.
+    for case in 0..3 {
+        let mut m = Machine::new();
+        match case {
+            0 => m.low_switch = i32::MIN,
+            1 => m.low_switch = i32::MAX,
+            _ => m.broken = true,
+        }
+        m.wait(10);
+        check(&mut m);
+        let mut failed = false;
+        for _ in 0..130_000 {
+            m.ms(0, None);
+            failed |= m.out.unwrap().digits == text("CHEC E");
+        }
+        assert!(failed, "{case}");
+        assert!(!m.planner.is_moving());
+        assert_eq!(m.ui.kept(0).switch, None);
+    }
+}
+
+#[test]
+fn everything_comes_back_after_a_restart() {
+    let mut m = Machine::new();
+    m.press(Press::Short);
+    m.turn(3, 100);
+    let kept = m.ui.kept(1234);
+    assert_eq!((kept.low, kept.position, kept.is_sure), (30, 1234, true));
+    let mut ui = Ui::default();
+    ui.restore(kept);
+    assert_eq!(ui.kept(1234), kept);
 }
 
 #[test]

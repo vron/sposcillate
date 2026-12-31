@@ -7,6 +7,7 @@ mod display;
 mod driver;
 mod restart;
 mod step_timer;
+mod storage;
 mod usb;
 
 use core::sync::atomic::Ordering::Relaxed;
@@ -15,6 +16,7 @@ use display::{DIGITS, Display, display_task};
 use driver::{Driver, Failure};
 use embassy_executor::Spawner;
 use embassy_stm32::adc::{Adc, SampleTime};
+use embassy_stm32::flash::Flash;
 use embassy_stm32::gpio::{
     AfType, Flex, Input, Level, Output, OutputOpenDrain, OutputType, Pull, Speed,
 };
@@ -28,6 +30,7 @@ use embassy_stm32::{Config, adc, bind_interrupts, pac, peripherals};
 use embassy_time::{Duration, Ticker, Timer};
 use sposcillate_logic::config::*;
 use sposcillate_logic::input::{Button, Debouncer};
+use sposcillate_logic::memory::Memory;
 use sposcillate_logic::motion::{Closed, Planner};
 use sposcillate_logic::report::Report;
 use sposcillate_logic::screen::{self, Digits};
@@ -212,12 +215,21 @@ async fn main(spawner: Spawner) {
 
     let mut led = Output::new(p.PC13, Level::High, Speed::Low);
 
+    let mut memory = Memory::new(storage::ChipFlash(Flash::new_blocking(p.FLASH)));
+    let mut is_saved = true;
+    let mut still_ms = 0;
+    let mut low_ms = 0;
+
     let mut ui = Ui::default();
+    if let Some(kept) = memory.newest() {
+        step_timer::set_position(kept.position);
+        ui.restore(kept);
+    }
     let mut planner = Planner::default();
     let mut stop = Some(Stop::LowVoltage);
     let mut supply_good_ms = 0;
     let mut t: u32 = 0;
-    let mut target = 0;
+    let mut target = step_timer::position();
     let mut ticker = Ticker::every(Duration::from_millis(1));
 
     // Knob held in at the start: show the switches instead, and leave the motor off.
@@ -253,6 +265,10 @@ async fn main(spawner: Spawner) {
             step_timer::stop();
             driver.switch_off();
             old_driver_off.set_level(old_driver_is_used.into());
+            if planner.is_moving() {
+                ui.height_is_doubtful();
+            }
+            memory.save(ui.kept(step_timer::position()));
             load(&mut watchdog).await;
         }
         t = t.wrapping_add(1);
@@ -262,6 +278,8 @@ async fn main(spawner: Spawner) {
         let raw = u32::from(adc.read(&mut supply_pin, SampleTime::CYCLES239_5).await);
         let mv = raw * 3300 / 4095 * 1047 / 47;
         supply_mv = (supply_mv * 15 + mv) / 16;
+        // The average is too slow to notice that the power goes.
+        low_ms = if mv < SUPPLY_MIN_MV { low_ms + 1 } else { 0 };
 
         // The knob: four counts per click.
         let count = knob.count();
@@ -279,6 +297,8 @@ async fn main(spawner: Spawner) {
             off_because: stop.map(Stop::reason),
             is_moving: planner.is_moving(),
             position: step_timer::position(),
+            is_sure: ui.is_sure(),
+            is_saved,
             target,
             pressed: [at_low, at_high, hit_low, hit_high],
             driver_status: driver.last_status,
@@ -293,7 +313,7 @@ async fn main(spawner: Spawner) {
             Some(Stop::EmergencyLow)
         } else if hit_high {
             Some(Stop::EmergencyHigh)
-        } else if supply_mv < SUPPLY_MIN_MV {
+        } else if supply_mv < SUPPLY_MIN_MV || low_ms >= SUPPLY_GONE_MS {
             Some(Stop::LowVoltage)
         } else if supply_mv
             > if planner.is_moving() {
@@ -313,6 +333,13 @@ async fn main(spawner: Spawner) {
             step_timer::stop();
             driver.switch_off();
             old_driver_off.set_level(old_driver_is_used.into());
+            if stop.is_none() {
+                // The capacitors keep the processor going for long enough, with the motor off.
+                if planner.is_moving() {
+                    ui.height_is_doubtful();
+                }
+                is_saved = memory.save(ui.kept(step_timer::position()));
+            }
             planner.reset();
             supply_good_ms = 0;
             if stop.is_none_or(Stop::may_restart) {
@@ -353,14 +380,32 @@ async fn main(spawner: Spawner) {
         });
         show(wish.digits);
         target = wish.target;
-        if wish.set_zero {
-            step_timer::set_position(0);
+        if let Some(position) = wish.set_position {
+            step_timer::set_position(position);
+            still_ms = 0;
             continue;
         }
         match planner.update(position, wish.target, wish.speed, wish.hard, closed) {
-            None => step_timer::stop(),
+            None => {
+                step_timer::stop();
+                // Writing and erasing hold up everything, so only when nothing moves.
+                still_ms += 1;
+                if still_ms == SAVE_AFTER_MS {
+                    still_ms = 0;
+                    is_saved = memory.save(ui.kept(position));
+                    memory.tidy();
+                }
+            }
             Some(order) => {
+                still_ms = 0;
                 if !step_timer::is_running() {
+                    // If the power goes and there is no time to save, the next start must know that
+                    // the spindle has moved. Takes 1 ms, and only once until the next standstill.
+                    let mut kept = memory.newest().unwrap_or(ui.kept(position));
+                    if kept.is_sure {
+                        kept.is_sure = false;
+                        is_saved = memory.save(kept);
+                    }
                     direction.set_level((order.up == UP_IS_DIR_HIGH).into());
                     // The old driver wants the direction 5 µs before the step.
                     embassy_time::block_for(Duration::from_micros(10));
