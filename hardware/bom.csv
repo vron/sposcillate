@@ -5,9 +5,9 @@ Removed,1,9 V supply,SL Power GB20S09K01,"Powered the old electronics, 9 V 2.0 A
 Drive,1,Stepper motor,57HS76-3004A08-A20-02,"Lifts the spindle, 2 Nm, 3 A, 8 mm shaft",Label read from photo; reused. Sold by JB CNC as p-806,https://www.jbcnc.se/en/motors-and-drivers-c-138/stepper-motors-c-2/steppermotor-2nm-nema-23-p-806
 Drive,1,Worm gearbox,RATTMMOTOR NMRV030 10:1,10:1 between motor and lift shaft,Ordered; input bore probably 11 mm so the 8 mm motor shaft needs a sleeve; measure on arrival,"AliExpress, RATTMMOTOR store: NMRV030, 10:1, for a NEMA 23 motor"
 Electronics,1,Knob with push button,Bourns PEC11H-4120F-S0020,"Sets the height, 20 clicks per turn",In stock. Soldered on the card by hand,Any electronics distributor
-Electronics,1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,In stock. Soldered on the card by hand,"Amazon, AZDelivery"
+Electronics,1,Display,"AZDelivery TM1637, 6 digits, 0.56 inch, blue",Shows the height,"In stock. Screwed to the lid, with four wires to the card","Amazon, AZDelivery"
 Electronics,1,Mains switch,Marquardt 1935.3112,"Cuts both mains wires; two-pole, for a 22.1 x 30.5 mm hole in a 3 mm wall",To buy,https://www.buerklin.com/en/p/marquardt/rocker-switches/1935-3112/11G2872
-Electronics,1,Circuit card,Made from card/jlcpcb/,"Driver and processor; carries display and knob","Ready to order, never built; at least 2 with parts per order",JLCPCB; see card/README.md
+Electronics,1,Circuit card,Made from card/jlcpcb/,"Driver and processor; carries the knob","Ready to order, never built; at least 2 with parts per order",JLCPCB; see card/README.md
 Electronics,1,"Loose plug, 48 V","KF2EDGK-5.08-2P, JLCPCB C440880",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, motor","KF2EDGK-5.08-4P, JLCPCB C440882",Pulls off the card,To buy,LCSC or JLCPCB
 Electronics,1,"Loose plug, height switches","KF2EDGK-3.5-8P, JLCPCB C440853",Pulls off the card,To buy,LCSC or JLCPCB

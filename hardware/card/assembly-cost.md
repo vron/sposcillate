@@ -3,14 +3,15 @@
 Looked up at JLCPCB on 2026-12-30, for revision 2 before the swaps (commit 2fb6905): five boards, two with parts.
 Prices are in USD before VAT.
 
-JLCPCB takes 3.09 for each part type that is neither *Basic* nor *Preferred*. 37 of the 54 types are "Extended". Three of them are Preferred and
-the four green plugs are soldered by hand, so 30 types pay: 92.70.
+JLCPCB takes 3.09 for each part type that is neither *Basic* nor *Preferred*. 37 of the 54 types are "Extended". Three of them were Preferred and
+the four green plugs are soldered by hand, so 30 types paid: 92.70.
 
-**Six part numbers were swapped for ones without the fee on 2026-12-31, nothing else.** Same footprints, same turns; `gerbers.zip` and `placement.csv` are
-byte for byte the ones approved for revision 2. It saves 20.70, or about 26 with 25 % VAT. An independent reviewer approved the swaps on 2026-12-30, and KiCad's checks gave no errors.
+**Six part numbers were swapped for ones without the fee, nothing else.** Same footprints, same turns; `gerbers.zip` and `placement.csv` are
+byte for byte the ones approved for revision 2. It saves 20.70, or about 26 with 25 % VAT. The swaps were proposed and approved by an independent reviewer on 2026-12-30, with no errors in KiCad's checks, and merged on 2026-12-31.
 The part numbers were changed as text, and in `schematic.pdf` the same six were corrected directly in the file, since KiCad was not at hand. `export.py` makes that file again.
 
-Preferred parts can change from month to month, so look at the class again on the day of the order.
+**Preferred parts can change, and one did:** on 2026-12-31, D7 to D14 (C64886) had become plain Extended. So 25 types carry the fee now, 77.25, instead of
+24. Look at the class again on the day of the order.
 
 | Parts | Before the swap | Class | Fee | Cost for 2 cards | Verdict |
 |---|---|---|---|---|---|
@@ -31,7 +32,7 @@ Preferred parts can change from month to month, so look at the class again on th
 | D2, D5 | green 48 V / green status, C2297 | Basic | – | 0.33 | Free already |
 | D3, D4 | B5819W, C8598 | Basic | – | 0.47 | Free already |
 | D6 | 10V 1W, C209597 | Extended | 3.09 | 0.36 | Keep. The fee-free 1 W type (C22395527) gives 375 °C/W, too hot for this place, and lies the other way round |
-| D7 … D14 (8) | B5819WS, C64886 | Preferred | – | 0.63 | Free already |
+| D7 … D14 (8) | B5819WS, C64886 | Extended | 3.09 | 0.63 | Keep: motor stage. Was Preferred, and free, on 2026-12-30 |
 | F1 | 3A 125V slow, C206913 | Extended | 3.09 | 3.55 | Keep. A 5 x 20 mm holder by hand needs a redraw |
 | F2 | 200mA 16V, C70057 | Extended | 3.09 | 0.27 | Keep. No fee-free one |
 | J1 | 48 V in, C441204 | Extended | – | 0.14 | No fee. Can be soldered by hand |

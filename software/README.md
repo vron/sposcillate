@@ -68,7 +68,8 @@ They are all in [logic/src/config.rs](logic/src/config.rs). Change, then load ag
 
 ### Test of the height switches
 
-Hold the knob in while the 48 V comes on. The motor stays off, and the display shows `t` and one
+Unplug USB first, and wait until the lamps on the card are out: the test only starts if the knob is held in when the processor starts, and USB alone keeps it running.
+Then hold the knob in while the 48 V comes on. The motor stays off, and the display shows `t` and one
 place per switch: low, high, emergency low, emergency high.
 
 - **A dash**: the switch connects its wire to 0 V.
