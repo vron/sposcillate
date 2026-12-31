@@ -52,7 +52,7 @@ the same chip in the same package, on a small and a large reel ([TI](https://www
 6. Order the loose halves of the plugs too: they are in the [parts list](../bom.csv).
 
 **Cost, estimated 2026-12-30:** parts about USD 30 per card, and assembly fees about USD 115 per order
-([price list](https://jlcpcb.com/help/article/pcb-assembly-price)). With bare cards, freight and VAT, about USD 240 to 300 for five cards of which two have parts.
+([price list](https://jlcpcb.com/help/article/pcb-assembly-price)). With bare cards, freight and VAT, about USD 240 to 300 for five cards of which two have parts. [What each part costs and why](assembly-cost.md).
 
 ## When it arrives
 
